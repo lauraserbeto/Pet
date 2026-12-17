@@ -8,7 +8,7 @@ import { Sidebar } from "./Sidebar";
 import { authService } from "../../lib/services/authService";
 import { Dialog, DialogContent, DialogTitle } from "../ui/dialog";
 import { useCompleteness } from "../../lib/hooks/useCompleteness";
-import { requiredFieldLabel } from "../../lib/profileCompleteness";
+import { missingFieldActions, requiredFieldLabel } from "../../lib/profileCompleteness";
 
 export function DashboardLayout() {
   const { pathname } = useLocation();
@@ -267,12 +267,22 @@ export function DashboardLayout() {
                   </p>
                 </div>
               </div>
-              <Button asChild variant="outline" size="sm" className="bg-white border-amber-200 text-amber-800 hover:bg-amber-100 hover:text-amber-900 transition-all flex-shrink-0 gap-2">
-                <Link to="/dashboard/perfil">
-                  Completar Perfil
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </Button>
+              <div className="flex flex-shrink-0 flex-wrap gap-2">
+                {missingFieldActions(completeness.missingFields).map((action) => (
+                  <Button
+                    key={action.to}
+                    asChild
+                    variant="outline"
+                    size="sm"
+                    className="gap-2 border-amber-200 bg-white text-amber-800 hover:bg-amber-100 hover:text-amber-900"
+                  >
+                    <Link to={action.to}>
+                      {action.label}
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                  </Button>
+                ))}
+              </div>
             </div>
           </div>
         )}

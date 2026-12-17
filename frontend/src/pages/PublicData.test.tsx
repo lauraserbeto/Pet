@@ -10,6 +10,7 @@ import { productService } from "../lib/services/productService";
 
 const addItem = vi.hoisted(() => vi.fn());
 vi.mock("../components/cart/CartContext", () => ({ useCart: () => ({ addItem }) }));
+vi.mock("../contexts/AuthContext", () => ({ useAuth: () => ({ user: null }) }));
 vi.mock("../contexts/FavoritesContext", () => ({ useFavorites: () => ({ isFavorite: () => false, toggle: vi.fn() }) }));
 vi.mock("../components/layout/AnimatedHeroIllustration", () => ({ AnimatedHeroIllustration: () => null }));
 vi.mock("../components/layout/HeroSearch", () => ({ HeroSearch: () => null }));
@@ -54,9 +55,11 @@ it("hotel usa preço e unidade do serviço ativo mais barato e não inventa rest
     { id: "c", name: "Oculto QA", price: "1", is_active: false, billing_unit: "DIARIA" },
   ] });
   mount("/hotels/h", <HotelDetailsPage />);
-  expect(await screen.findByText("a partir de · por hora")).toBeTruthy();
-  expect(screen.getByText("Animais aceitos não informados")).toBeTruthy();
-  expect(screen.queryByText("Não aceita Cães")).toBeNull();
+  const card = await screen.findByRole("region", { name: "Reserva" });
+  expect(card.textContent).toMatch(/25,00\s*por hora/);
+  expect((screen.getByRole("radio", { name: /Hora QA/ }) as HTMLInputElement).checked).toBe(true);
+  // Sem a informação do hotel, a página não afirma nada sobre animais.
+  expect(screen.queryByText(/Aceita/)).toBeNull();
   expect(screen.queryByText("menor preço por diária")).toBeNull();
   expect(screen.queryByText("Oculto QA")).toBeNull();
 });
@@ -64,7 +67,9 @@ it("hotel usa preço e unidade do serviço ativo mais barato e não inventa rest
 it("hotel sem serviços não recebe preço padrão", async () => {
   vi.spyOn(providerService, "fetchProviderDetails").mockResolvedValue(hotel);
   mount("/hotels/h", <HotelDetailsPage />);
-  await screen.findByText("Hotel QA");
+  await screen.findByRole("heading", { name: "Hotel QA" });
+  expect(screen.getByText("Sem serviços disponíveis")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: /Reservar agora/ })).toBeNull();
   expect(screen.queryByText("menor preço por diária")).toBeNull();
   expect(screen.queryByText(/150,00/)).toBeNull();
 });
@@ -81,24 +86,22 @@ it("produto sem estoque não anuncia disponibilidade nem permite adicionar", asy
   await waitFor(() => expect(addItem).not.toHaveBeenCalled());
 });
 
-it("barra fixa do hotel separa preço e unidade (revisão E-17)", async () => {
+it("barra fixa do hotel mostra quantidade e total", async () => {
   vi.spyOn(providerService, "fetchProviderDetails").mockResolvedValue({ ...hotel, services: [
     { id: "b", name: "Hora QA", price: "25", is_active: true, billing_unit: "HORA" },
   ] });
   mount("/hotels/h", <HotelDetailsPage />);
-  await screen.findByText("a partir de · por hora");
-  const bar = Array.from(document.querySelectorAll("p")).find((p) => /25,00/.test(p.textContent || "") && /por hora/.test(p.textContent || ""));
-  expect(bar?.textContent).toMatch(/25,00\s+por hora/);
+  const button = await screen.findByRole("button", { name: "Reservar agora, barra inferior" });
+  expect(button.parentElement?.textContent).toMatch(/Total, 1 hora\s*R\$\s*25,00/);
 });
 
-it("destaque esgotado na landing não oferece adicionar (revisão E-17)", async () => {
+it("produto esgotado não entra nos destaques da landing", async () => {
   vi.spyOn(productService, "fetchAllPublicProducts").mockResolvedValue([
     { id: "x", name: "Esgotado QA", price: "10", status: "ACTIVE", stock_quantity: 0, rating_count: 0, rating_avg: null },
+    { id: "y", name: "Disponível QA", price: "10", status: "ACTIVE", stock_quantity: 3, rating_count: 0, rating_avg: null },
   ] as never);
   mount("/", <LandingPage />);
-  await screen.findAllByText("Esgotado QA");
-  const button = screen.getByRole("button", { name: /Esgotado$/ }) as HTMLButtonElement;
-  expect(button.disabled).toBe(true);
-  fireEvent.click(button);
-  await waitFor(() => expect(addItem).not.toHaveBeenCalled());
+  await screen.findAllByText("Disponível QA");
+  expect(screen.queryByText("Esgotado QA")).toBeNull();
+  expect(screen.queryByRole("button", { name: /Esgotado$/ })).toBeNull();
 });

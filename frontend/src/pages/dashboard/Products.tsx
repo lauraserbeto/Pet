@@ -10,6 +10,10 @@ import {
 } from "../../components/ui/table";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
+import { RequiredMark, RequiredNote } from "../../components/ui/form-field";
+import { MoneyInput } from "../../components/ui/money-input";
+import { Textarea } from "../../components/ui/textarea";
+import { formatMoney, parseMoney } from "../../lib/utils/masks";
 import { Label } from "../../components/ui/label";
 import { 
   Dialog, 
@@ -92,26 +96,6 @@ export function Products() {
     setIsLoading(false);
   };
 
-  const formatPrice = (value: string) => {
-    // Remove everything that is not a digit
-    const numbers = value.replace(/\D/g, '');
-    if (!numbers) return '';
-    // Convert to float with 2 decimal places
-    const floatValue = parseInt(numbers, 10) / 100;
-    // Format to BRL
-    return new Intl.NumberFormat('pt-BR', {
-      style: 'currency',
-      currency: 'BRL'
-    }).format(floatValue);
-  };
-
-  const handlePriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const rawValue = e.target.value;
-    const formatted = formatPrice(rawValue);
-    setPriceInput(formatted);
-    // Para o submit, vamos converter depois
-  };
-
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value, type } = e.target;
     setFormData(prev => ({
@@ -164,7 +148,7 @@ export function Products() {
       price: product.price,
       image_url: product.image_url || ""
     });
-    setPriceInput(formatPrice(Number(product.price).toFixed(2).replace('.', '')));
+    setPriceInput(formatMoney(product.price));
     setIsModalOpen(true);
   };
 
@@ -177,20 +161,15 @@ export function Products() {
       toast.error("Selecione a categoria e o tipo de pet.");
       return;
     }
+    if (parseMoney(priceInput) <= 0) {
+      toast.error("Informe um preço maior que zero.");
+      return;
+    }
 
     try {
       setIsSubmitLoading(true);
       
-      // Converte preço formatado (R$ 1.234,50) para float (1234.50)  
-      let numericPrice: number | string = 0;
-      if (priceInput) {
-        const strVal = priceInput.replace(/[R$\s]/g, '').replace(/\./g, '').replace(',', '.');
-        numericPrice = parseFloat(strVal);
-      } else {
-        numericPrice = Number(formData.price);
-      }
-
-      const payload = { ...formData, price: numericPrice };
+      const payload = { ...formData, price: parseMoney(priceInput) };
 
       if (editingProductId) {
         const updatedProduct = await productService.updateProduct(editingProductId, payload);
@@ -320,6 +299,7 @@ export function Products() {
                 </DialogDescription>
               </DialogHeader>
               <form onSubmit={handleSubmit} className="space-y-5 py-4">
+                <RequiredNote />
                 
                 {/* Upload Imagem Dropzone */}
                 <div className="space-y-2">
@@ -356,13 +336,13 @@ export function Products() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="name">Nome do Produto</Label>
+                  <Label htmlFor="name">Nome do Produto<RequiredMark /></Label>
                   <Input id="name" name="name" required value={formData.name} onChange={handleInputChange} placeholder="Ex: Ração Golden 15kg" />
                 </div>
                 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2 flex flex-col">
-                    <Label htmlFor="category">Categoria</Label>
+                    <Label htmlFor="category">Categoria<RequiredMark /></Label>
                     <Select
                       value={formData.category || undefined}
                       onValueChange={(value) => setFormData(prev => ({ ...prev, category: value }))}
@@ -378,7 +358,7 @@ export function Products() {
                     </Select>
                   </div>
                   <div className="space-y-2 flex flex-col">
-                    <Label htmlFor="pet_type">Tipo de Pet</Label>
+                    <Label htmlFor="pet_type">Tipo de Pet<RequiredMark /></Label>
                     <Select
                       value={formData.pet_type || undefined}
                       onValueChange={(value) => setFormData(prev => ({ ...prev, pet_type: value }))}
@@ -397,37 +377,35 @@ export function Products() {
 
                 <div className="grid items-center grid-cols-3 gap-4">
                   <div className="space-y-2 col-span-1">
-                    <Label htmlFor="sku">SKU (Opcional)</Label>
+                    <Label htmlFor="sku">SKU</Label>
                     <Input id="sku" name="sku" value={formData.sku} onChange={handleInputChange} placeholder="Ex: R-001" />
                   </div>
                   <div className="space-y-2 col-span-1">
-                    <Label htmlFor="price">Preço Venda</Label>
-                    <Input 
-                      id="price" 
-                      name="price" 
-                      type="text" 
-                      required 
-                      value={priceInput} 
-                      onChange={handlePriceChange} 
-                      placeholder="R$ 0,00" 
+                    <Label htmlFor="price">Preço Venda<RequiredMark /></Label>
+                    <MoneyInput
+                      id="price"
+                      name="price"
+                      required
+                      value={priceInput}
+                      onValueChange={setPriceInput}
                     />
                   </div>
                   <div className="space-y-2 col-span-1">
-                    <Label htmlFor="stock_quantity">Qtd. Estoque</Label>
+                    <Label htmlFor="stock_quantity">Qtd. Estoque<RequiredMark /></Label>
                     <Input id="stock_quantity" name="stock_quantity" type="number" min="0" required value={formData.stock_quantity} onChange={handleInputChange} />
                   </div>
                 </div>
 
                 <div className="space-y-2 flex flex-col">
                   <Label htmlFor="description">Descrição</Label>
-                  <textarea 
+                  <Textarea 
                     id="description" 
                     name="description" 
                     rows={4}
                     value={formData.description} 
                     onChange={handleInputChange} 
                     placeholder="Descreva os detalhes do produto, tamanho, indicação, etc." 
-                    className="flex w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm ring-offset-white placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"
+                    className="resize-none"
                   />
                 </div>
 

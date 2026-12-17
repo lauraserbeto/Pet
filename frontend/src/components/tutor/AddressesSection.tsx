@@ -1,3 +1,4 @@
+import { RequiredMark } from "../ui/form-field";
 import { useEffect, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
@@ -14,14 +15,6 @@ import { formatCep, CEP_MASKED_REGEX } from "../../lib/utils/masks";
 import type { Address } from "../../lib/services/addressService";
 
 /** Indicador visual de campo obrigatório */
-function RequiredMark() {
-  return (
-    <span className="text-red-500 ml-0.5" aria-hidden="true">
-      *
-    </span>
-  );
-}
-
 const UF_LIST = [
   "AC",
   "AL",
@@ -362,7 +355,7 @@ export function AddressesSection() {
               <button
                 type="submit"
                 disabled={isSaving}
-                className="bg-[var(--color-primary-700)] hover:bg-[var(--color-primary-800)] text-white px-6 py-2 rounded-lg font-medium transition-colors flex items-center gap-2 disabled:opacity-70"
+                className="bg-[var(--color-primary-500)] hover:bg-[var(--color-primary-400)] text-slate-950 px-6 py-2 rounded-lg font-medium transition-colors flex items-center gap-2 disabled:opacity-70"
               >
                 {isSaving && <Loader2 className="w-4 h-4 animate-spin" />}
                 Salvar Endereço

@@ -29,7 +29,8 @@ for (const route of ["hotels", "walkers"]) {
       await page.goto("/" + route);
       await expect(page.getByRole("article", { name: "Alfa cuidados" })).toBeVisible();
       await expect(page.getByText(/A partir de R\$\s*60,00/)).toBeVisible();
-      await page.getByLabel("Ordenar por").selectOption("price");
+      await page.getByRole("combobox", { name: "Ordenar por" }).click();
+      await page.getByRole("option", { name: "Menor preço" }).click();
       await expect(page.getByRole("article").first()).toHaveAttribute(
         "aria-label",
         "Beta hospedagem"

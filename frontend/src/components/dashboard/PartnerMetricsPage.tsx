@@ -5,6 +5,8 @@ import { useProviderMetrics } from "../../lib/hooks/useProviderMetrics";
 import { HamsterLoader } from "../ui/HamsterLoader";
 import { Button } from "../ui/button";
 import { CommerceMetricsPanel } from "./CommerceMetricsPanel";
+import { PartnerOverview } from "./PartnerOverview";
+import { PeriodPicker } from "./overview";
 
 export function PartnerMetricsPage({ financial = false }: { financial?: boolean }) {
   const { user } = useAuth();
@@ -12,77 +14,68 @@ export function PartnerMetricsPage({ financial = false }: { financial?: boolean 
   const query = useProviderMetrics(days);
   if (!user || ![2, 3, 4].includes(user.role_id))
     return <p role="alert">Área exclusiva de parceiros.</p>;
-  return (
-    <div className="space-y-6 pb-8 min-w-0">
-      {/* Cabeçalho no padrão do AdminOverview (G14): título, subtítulo e ações agrupadas. */}
-      <header className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-slate-900">
-            {financial ? "Financeiro" : "Visão Geral"}
-          </h1>
-          <p className="mt-1 text-slate-500">
-            {query.data?.provider.business_name || "Seu negócio"}
-            {query.data?.generated_at && (
-              <span role="status">
-                {" · atualizado às "}
-                {new Date(query.data.generated_at).toLocaleTimeString("pt-BR", {
-                  timeZone: "America/Sao_Paulo",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
-              </span>
-            )}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <nav className="flex flex-wrap gap-2" aria-label="Atalhos do negócio">
-            <Button asChild variant="outline">
-              <Link to={user.role_id === 2 ? "/dashboard/orders" : "/dashboard/schedule"}>
-                {user.role_id === 2 ? "Ver pedidos" : "Abrir agenda"}
-              </Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link to={financial ? "/dashboard" : "/dashboard/financeiro"}>
-                {financial ? "Voltar à visão geral" : "Ver financeiro"}
-              </Link>
-            </Button>
-          </nav>
-          <Button
-            variant="outline"
-            disabled={query.isFetching}
-            onClick={() => void query.refetch()}
-          >
-            Atualizar métricas
+  const controls = (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        {financial ? (
+          <h1 className="text-3xl font-black text-[var(--color-secondary-900)]">Financeiro</h1>
+        ) : (
+          <h2 className="text-2xl font-black text-[var(--color-secondary-900)]">Visão Geral</h2>
+        )}
+        <p className="mt-0.5 text-sm text-slate-600">
+          {financial && <span>{query.data?.provider.business_name || "Seu negócio"}</span>}
+          {query.data?.generated_at && (
+            <span role="status">
+              {financial ? " · atualizado às " : "Atualizado às "}
+              {new Date(query.data.generated_at).toLocaleTimeString("pt-BR", {
+                timeZone: "America/Sao_Paulo",
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+            </span>
+          )}
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        {financial && (
+          <Button asChild variant="outline">
+            <Link to="/dashboard">Voltar à visão geral</Link>
           </Button>
-          {/* Select nativo (acessível e coberto pelos testes) com a aparência do ui/select. */}
-          <select
-            aria-label="Período das métricas"
-            value={days}
-            onChange={(event) => setDays(Number(event.target.value))}
-            className="h-10 w-40 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-700)] focus-visible:ring-offset-2"
-          >
-            {[7, 30, 90].map((value) => (
-              <option key={value} value={value}>
-                Últimos {value} dias
-              </option>
-            ))}
-          </select>
-        </div>
-      </header>
-      {query.isPending ? (
-        <HamsterLoader size="sm" message="Carregando métricas..." />
-      ) : query.isError || !query.data ? (
-        <div role="alert" className="space-y-3 rounded-xl border border-red-200 bg-white p-5">
-          <h2 className="font-semibold">Não foi possível carregar as métricas</h2>
-          <p>{query.error?.message || "Confira sua conexão e tente novamente."}</p>
-          <Button onClick={() => void query.refetch()}>Tentar novamente</Button>
-        </div>
+        )}
+        <Button variant="outline" disabled={query.isFetching} onClick={() => void query.refetch()}>
+          Atualizar métricas
+        </Button>
+        <PeriodPicker days={days} onChange={setDays} />
+      </div>
+    </div>
+  );
+
+  if (query.isPending || query.isError || !query.data) {
+    return (
+      <div className="min-w-0 space-y-6 pb-8">
+        {controls}
+        {query.isPending ? (
+          <HamsterLoader size="sm" message="Carregando métricas..." />
+        ) : (
+          <div role="alert" className="space-y-3 rounded-2xl bg-white p-6">
+            <h2 className="font-semibold">Não foi possível carregar as métricas</h2>
+            <p>{query.error?.message || "Confira sua conexão e tente novamente."}</p>
+            <Button onClick={() => void query.refetch()}>Tentar novamente</Button>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-w-0 space-y-6 pb-8">
+      {financial ? (
+        <>
+          {controls}
+          <CommerceMetricsPanel data={query.data.commerce} role={user.role_id} financial />
+        </>
       ) : (
-        <CommerceMetricsPanel
-          data={query.data.commerce}
-          role={user.role_id}
-          financial={financial}
-        />
+        <PartnerOverview metrics={query.data} role={user.role_id} controls={controls} />
       )}
     </div>
   );

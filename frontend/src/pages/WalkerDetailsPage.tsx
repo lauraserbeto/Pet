@@ -1,49 +1,72 @@
-import { useState, useEffect } from "react";
-import { providerService } from "../lib/services/providerService";
+import { useEffect, useState } from "react";
+import { useParams } from "react-router";
+import { motion } from "motion/react";
+import { CircleCheck, MapPin, PawPrint, ShieldCheck } from "lucide-react";
+import { ImageWithFallback } from "../app/components/figma/ImageWithFallback";
+import {
+  BookingCard,
+  MobileBookingBar,
+  ServiceOptions,
+  useBookingChoice,
+  type PublicService,
+} from "../components/partner/booking";
+import {
+  ProfileLayout,
+  ProfileSection,
+  ProfileTopBar,
+  pageContainer,
+} from "../components/partner/profile";
+import { EASE } from "../components/institutional/styles";
+import { ResourceLoadError } from "../components/ResourceLoadError";
 import { RatingBadge } from "../components/reviews/RatingBadge";
 import { ReviewsPanel } from "../components/reviews/ReviewsPanel";
-import { Button } from "../components/ui/button";
-import {
-  Heart,
-  Share2,
-  MapPin,
-  PawPrint,
-  ArrowLeft,
-  ShieldCheck,
-  CheckCircle2,
-  CalendarDays,
-  ChevronRight,
-} from "lucide-react";
-import { useParams, useNavigate } from "react-router";
-import { isMissingResourceError } from "../lib/httpClient";
-import { ResourceLoadError } from "../components/ResourceLoadError";
-import { ImageWithFallback } from "../app/components/figma/ImageWithFallback";
-import { motion } from "motion/react";
+import { HamsterLoader } from "../components/ui/HamsterLoader";
 import { isApprovedProviderStatus } from "../lib/constants/providerStatus";
-import { useFavorites } from "../contexts/FavoritesContext";
-import { BILLING_UNIT_LABELS, type BillingUnit } from "../lib/services/serviceService";
+import { isMissingResourceError } from "../lib/httpClient";
+import { publicServices } from "../lib/publicServices";
+import { providerService, type ProviderDetails } from "../lib/services/providerService";
 
-type Service = {
-  id: string;
+type Sitter = {
   name: string;
-  price: number;
+  image: string | null;
+  location: string;
   description: string | null;
-  is_active: boolean;
-  billing_unit?: BillingUnit;
+  roles: string[];
+  highlights: string[];
+  approved: boolean;
+  services: PublicService[];
+  paymentPolicy?: string;
+  rating_avg: ProviderDetails["rating_avg"];
+  rating_count: ProviderDetails["rating_count"];
 };
 
-// Unidade vinda do serviço (antes era o texto fixo "a partir de /hora" — G21).
-const unitText = (unit?: BillingUnit | null) => (unit ? BILLING_UNIT_LABELS[unit] : null);
+const list = (value: unknown): string[] => (Array.isArray(value) ? value : []);
+
+function toSitter(data: ProviderDetails): Sitter {
+  return {
+    name: data.business_name || data.user?.full_name || "Profissional",
+    image: data.user?.avatar_url || null,
+    location: [data.city, data.state].filter(Boolean).join(", "),
+    description: data.description || null,
+    roles: list(data.sitter_roles),
+    highlights: list(data.highlights),
+    approved: isApprovedProviderStatus(data.status),
+    services: publicServices(data.services),
+    paymentPolicy: data.payment_policy,
+    rating_avg: data.rating_avg,
+    rating_count: data.rating_count,
+  };
+}
+
+const STEPS = [
+  { title: "Você solicita", text: "Escolha serviço, pet, data e horário." },
+  { title: "O pet sitter confirma", text: "Você acompanha em Meus Agendamentos." },
+  { title: "Depois, você avalia", text: "Sua nota ajuda outros tutores." },
+];
 
 export function WalkerDetailsPage() {
   const { id } = useParams();
-  const navigate = useNavigate();
-
-  const { isFavorite, toggle } = useFavorites();
-  const isFav = id ? isFavorite("SITTER", id) : false;
-
-  const [activeTab, setActiveTab] = useState<"about" | "services">("about");
-  const [apiWalker, setApiWalker] = useState<any>(null);
+  const [sitter, setSitter] = useState<Sitter | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);
@@ -56,92 +79,36 @@ export function WalkerDetailsPage() {
       setLoading(false);
       return;
     }
-
     let cancelled = false;
-
     setLoading(true);
     setError(null);
     setNotFound(false);
-
+    setSitter(null);
     providerService
       .fetchProviderDetails(id)
-      .then((data) => {
+      .then((data) => !cancelled && setSitter(toSitter(data)))
+      .catch((err) => {
         if (cancelled) return;
-
-        const services: Service[] = Array.isArray(data.services)
-          ? data.services
-              .filter((service: Service) => service.is_active)
-              .map((service: Service) => ({
-                ...service,
-                price: Number(service.price),
-              }))
-          : [];
-
-        const validPrices = services
-          .map((service) => service.price)
-          .filter((price) => Number.isFinite(price) && price > 0);
-
-        const startingPrice = validPrices.length > 0 ? Math.min(...validPrices) : null;
-        const startingUnit =
-          startingPrice === null
-            ? null
-            : services.find((service) => service.price === startingPrice)?.billing_unit ?? null;
-
-        setApiWalker({
-          name: data.business_name || data.user?.full_name || "Profissional",
-          rating_avg: data.rating_avg,
-          rating_count: data.rating_count,
-          role: data.description || "Pet Sitter",
-          description: data.description || null,
-          image: data.user?.avatar_url || null,
-          address: [data.city, data.state].filter(Boolean).join(", "),
-          phone: null,
-          verified: isApprovedProviderStatus(data.status),
-          services,
-          startingPrice,
-          startingUnit,
-        });
-      })
-      .catch((error) => {
-        if (cancelled) return;
-
-        setApiWalker(null);
         // 404/ID inválido é "não encontrado"; o resto é falha com nova tentativa (E-31).
-        setNotFound(isMissingResourceError(error));
+        setNotFound(isMissingResourceError(err));
         setError(
-          error instanceof Error
-            ? error.message
-            : "Não foi possível carregar os dados do profissional."
+          err instanceof Error ? err.message : "Não foi possível carregar os dados do profissional."
         );
       })
-      .finally(() => {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      });
-
+      .finally(() => !cancelled && setLoading(false));
     return () => {
       cancelled = true;
     };
   }, [id, attempt]);
 
-  const formatPrice = (price: number) => {
-    return price.toLocaleString("pt-BR", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
-  };
-
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-slate-50">
-        <div className="h-10 w-10 border-4 border-[var(--color-primary-100)] border-t-[var(--color-primary-700)] rounded-full animate-spin" />
-        <p className="font-semibold text-slate-600">Carregando perfil...</p>
+      <div className="flex min-h-[70vh] items-center justify-center">
+        <HamsterLoader size="sm" message="Carregando perfil..." />
       </div>
     );
   }
-
-  if (!apiWalker) {
+  if (!sitter || !id) {
     return (
       <ResourceLoadError
         notFound={notFound}
@@ -154,278 +121,147 @@ export function WalkerDetailsPage() {
       />
     );
   }
+  return <SitterProfile key={id} id={id} sitter={sitter} />;
+}
 
-  const walker = apiWalker;
+function SitterProfile({ id, sitter }: { id: string; sitter: Sitter }) {
+  const booking = useBookingChoice(id, sitter.services);
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-28 font-[family-name:var(--font-body)]">
-      {/* Cover */}
-      <div className="relative h-[220px] sm:h-[280px] w-full bg-gradient-to-br from-sky-100 to-slate-200">
-        <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-black/10" />
+    <div className="bg-white pb-28 text-slate-700 lg:pb-16">
+      <div className={pageContainer}>
+        <ProfileTopBar
+          backTo="/walkers"
+          backLabel="Voltar para Pet Sitters"
+          kind="SITTER"
+          id={id}
+        />
 
-        {/* Top Controls */}
-        <div className="absolute top-0 left-0 right-0 p-4 flex justify-between items-start z-10">
-          <Button
-            variant="secondary"
-            size="icon"
-            className="rounded-full bg-white/90 backdrop-blur-sm hover:bg-white text-slate-900 shadow-sm h-10 w-10"
-            onClick={() => navigate(-1)}
-            aria-label="Voltar"
-          >
-            <ArrowLeft size={20} />
-          </Button>
-
-          <div className="flex gap-2">
-            <Button
-              variant="secondary"
-              size="icon"
-              className="rounded-full bg-white/90 backdrop-blur-sm hover:bg-white text-slate-900 shadow-sm h-10 w-10"
-              aria-label="Compartilhar"
-              onClick={() => {
-                if (navigator.share) {
-                  navigator
-                    .share({
-                      title: walker.name,
-                      url: window.location.href,
-                    })
-                    .catch(() => {});
-                } else {
-                  navigator.clipboard?.writeText(window.location.href);
-                }
-              }}
-            >
-              <Share2 size={18} />
-            </Button>
-
-            <Button
-              variant="secondary"
-              size="icon"
-              className={`rounded-full bg-white/90 backdrop-blur-sm hover:bg-white shadow-sm h-10 w-10 ${
-                isFav ? "text-red-500" : "text-slate-900"
-              }`}
-              onClick={() => id && toggle("SITTER", id)}
-              aria-label={isFav ? "Remover dos favoritos" : "Favoritar"}
-            >
-              <Heart size={18} className={isFav ? "fill-current" : ""} />
-            </Button>
+        <header className="relative grid items-center gap-6 overflow-hidden rounded-3xl bg-[var(--color-secondary-200)] p-6 sm:grid-cols-[1fr_auto] sm:p-10">
+          <motion.div
+            aria-hidden="true"
+            initial={{ scale: 0.7 }}
+            animate={{ scale: 1 }}
+            transition={{ duration: 1, ease: EASE }}
+            className="absolute -right-16 top-1/2 hidden aspect-square w-[440px] -translate-y-1/2 rounded-full bg-[var(--color-secondary-50)] sm:block"
+          />
+          <div className="relative order-last sm:order-none">
+            <h1 className="break-words text-4xl font-black leading-tight text-[var(--color-secondary-700)] sm:text-5xl">
+              {sitter.name}
+            </h1>
+            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5">
+              <RatingBadge rating_avg={sitter.rating_avg} rating_count={sitter.rating_count} />
+              {sitter.location && (
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+                  {sitter.location}
+                </span>
+              )}
+            </div>
+            {sitter.roles.length > 0 && (
+              <ul aria-label="Especialidades" className="mt-5 flex flex-wrap gap-2">
+                {sitter.roles.map((role) => (
+                  <li
+                    key={role}
+                    className="rounded-full bg-white px-4 py-1.5 text-[15px] font-semibold text-[var(--color-secondary-700)]"
+                  >
+                    {role}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-        </div>
-      </div>
+          <div className="relative flex h-48 w-48 items-center justify-center overflow-hidden rounded-[2rem] border-4 border-white bg-white sm:mr-6 sm:h-64 sm:w-64">
+            {sitter.image ? (
+              <ImageWithFallback
+                src={sitter.image}
+                alt={`Foto de ${sitter.name}`}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <PawPrint
+                className="h-16 w-16 text-[var(--color-secondary-300)]"
+                aria-hidden="true"
+              />
+            )}
+          </div>
+        </header>
 
-      {/* Profile Card */}
-      <div className="container mx-auto max-w-3xl px-4 sm:px-6 -mt-16 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6"
-        >
-          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
-            {/* Avatar */}
-            <div className="relative shrink-0 -mt-14 sm:-mt-16">
-              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border-4 border-white shadow-md bg-slate-100 flex items-center justify-center">
-                {walker.image ? (
-                  <ImageWithFallback
-                    src={walker.image}
-                    alt={walker.name}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <PawPrint className="h-10 w-10 text-slate-300" />
+        <ProfileLayout
+          main={
+            <>
+              <ProfileSection title="Sobre" first>
+                <p className="max-w-2xl whitespace-pre-wrap text-[17px] leading-relaxed">
+                  {sitter.description || "Nenhuma descrição informada pelo profissional."}
+                </p>
+                {sitter.highlights.length > 0 && (
+                  <ul className="mt-5 grid gap-x-5 gap-y-3 sm:grid-cols-2">
+                    {sitter.highlights.map((item) => (
+                      <li key={item} className="flex items-center gap-3 font-medium">
+                        <CircleCheck
+                          className="h-5 w-5 shrink-0 text-[var(--color-primary-600)]"
+                          aria-hidden="true"
+                        />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
                 )}
-              </div>
-            </div>
-
-            {/* Name and Information */}
-            <div className="flex-1 text-center sm:text-left sm:pt-2 min-w-0">
-              <div className="flex items-center justify-center sm:justify-start gap-2">
-                <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 font-[family-name:var(--font-display)]">
-                  {walker.name}
-                </h1>
-
-                {walker.verified && <ShieldCheck className="h-5 w-5 text-sky-500 shrink-0" />}
-              </div>
-
-              <p className="text-sm text-slate-500 mt-0.5">Pet Sitter</p>
-              <div className="mt-2">
-                <RatingBadge {...walker} />
-              </div>
-
-              {walker.address && (
-                <div className="flex items-center justify-center sm:justify-start gap-1 mt-2 text-sm text-slate-500">
-                  <MapPin className="h-3.5 w-3.5 shrink-0" />
-                  <span>{walker.address}</span>
-                </div>
-              )}
-            </div>
-
-            {/* Starting Price */}
-            <div className="text-center sm:text-right sm:pt-2">
-              {walker.startingPrice !== null ? (
-                <>
-                  <p className="text-2xl font-extrabold text-slate-900">
-                    R$ {formatPrice(walker.startingPrice)}
-                  </p>
-                  <p className="text-xs text-slate-500">
-                    {["a partir de", unitText(walker.startingUnit)].filter(Boolean).join(" · ")}
-                  </p>
-                </>
-              ) : (
-                <p className="text-xs text-slate-400">Preço não informado</p>
-              )}
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Verified Banner */}
-        {walker.verified && (
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.15, duration: 0.3 }}
-            className="mt-4 bg-sky-50 border border-sky-200 rounded-2xl p-4 flex items-center gap-3"
-          >
-            <div className="p-2.5 rounded-xl bg-sky-500 text-white shrink-0">
-              <ShieldCheck className="h-5 w-5" />
-            </div>
-
-            <div className="flex-1">
-              <p className="font-bold text-sky-900 text-sm">Profissional Verificado</p>
-              <p className="text-xs text-sky-700 mt-0.5">
-                Este profissional possui status de aprovação na plataforma.
-              </p>
-            </div>
-          </motion.div>
-        )}
-
-        {/* Tabs */}
-        <div className="flex gap-1 mt-6 bg-slate-100 rounded-xl p-1">
-          {(["about", "services"] as const).map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`flex-1 py-2.5 text-sm font-semibold rounded-lg transition-all ${
-                activeTab === tab
-                  ? "bg-white text-slate-900 shadow-sm"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              {tab === "about" ? "Sobre" : "Serviços"}
-            </button>
-          ))}
-        </div>
-
-        {/* About */}
-        {activeTab === "about" && (
-          <motion.div
-            key="about"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.2 }}
-          >
-            <div className="mt-6">
-              <h2 className="font-bold text-slate-900 mb-2 font-[family-name:var(--font-display)]">
-                Sobre o profissional
-              </h2>
-
-              <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-wrap">
-                {walker.description || "Nenhuma descrição informada pelo profissional."}
-              </p>
-            </div>
-          </motion.div>
-        )}
-
-        {/* Services */}
-        {activeTab === "services" && (
-          <motion.div
-            key="services"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.2 }}
-            className="mt-6 space-y-3"
-          >
-            {walker.services.length > 0 ? (
-              walker.services.map((service: Service) => (
-                <div
-                  key={service.id}
-                  className="bg-white border border-slate-100 rounded-xl p-4 flex items-center justify-between hover:border-sky-200 transition-colors"
-                >
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-slate-900">{service.name}</p>
-
-                    {service.description && (
-                      <p className="text-xs text-slate-500 mt-0.5">{service.description}</p>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-3 shrink-0 ml-4">
-                    <div className="text-right">
-                      <p className="font-extrabold text-slate-900">R$ {formatPrice(service.price)}</p>
-                      {unitText(service.billing_unit) && (
-                        <p className="text-xs text-slate-500">{unitText(service.billing_unit)}</p>
-                      )}
+                {sitter.approved && (
+                  <div className="mt-7 flex gap-4 rounded-2xl bg-[var(--color-secondary-50)] p-5">
+                    <ShieldCheck
+                      className="h-8 w-8 shrink-0 text-[var(--color-secondary-500)]"
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <p className="font-bold text-slate-900">Aprovado pelo Pet+</p>
+                      <p>
+                        A equipe analisou o cadastro e o questionário de experiência antes de
+                        publicar este perfil.
+                      </p>
                     </div>
-
-                    <ChevronRight className="h-4 w-4 text-slate-400" />
                   </div>
-                </div>
-              ))
-            ) : (
-              <div className="bg-white border border-slate-100 rounded-xl p-8 text-center">
-                <PawPrint className="h-10 w-10 text-slate-300 mx-auto mb-3" />
-
-                <p className="font-semibold text-slate-700">Nenhum serviço disponível</p>
-
-                <p className="text-sm text-slate-400 mt-1">
-                  Este profissional ainda não cadastrou serviços ativos.
-                </p>
-              </div>
-            )}
-          </motion.div>
-        )}
-      </div>
-
-      {/* Sticky Bottom CTA */}
-      {id && (
-        <div className="container mx-auto max-w-3xl px-4 pb-28">
-          <ReviewsPanel target={{ provider_id: id }} />
-        </div>
-      )}
-      <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-100 p-4 z-40">
-        <div className="container mx-auto max-w-3xl flex items-center gap-3">
-          <div className="hidden sm:block">
-            {walker.startingPrice !== null ? (
-              <>
-                <p className="text-lg font-extrabold text-slate-900">
-                  R$ {formatPrice(walker.startingPrice)}
-                </p>
-                {unitText(walker.startingUnit) && (
-                  <span className="text-sm font-normal text-slate-500">
-                    {unitText(walker.startingUnit)}
-                  </span>
                 )}
-              </>
-            ) : (
-              <p className="text-sm text-slate-400">Preço não informado</p>
-            )}
-          </div>
-
-          <p className="text-xs text-slate-500">
-            Agende pela plataforma. Telefone e endereço completo não são exibidos no perfil público.
-          </p>
-          <div className="flex-1 flex items-center gap-2">
-            {/* CTA primário como no Hotel; o rótulo diz o que acontece (abre o agendamento). */}
-            <Button
-              className="flex-1 h-12 rounded-xl font-bold text-base gap-2 shadow-md"
-              onClick={() => id && navigate(`/tutor/agendar/${id}`)}
-              disabled={walker.services.length === 0}
-            >
-              <CalendarDays className="h-5 w-5" aria-hidden="true" />
-              Agendar
-            </Button>
-          </div>
-        </div>
+              </ProfileSection>
+              <ProfileSection title="Escolha o serviço">
+                <ServiceOptions
+                  services={sitter.services}
+                  booking={booking}
+                  emptyText="Este profissional ainda não tem serviços ativos."
+                />
+              </ProfileSection>
+            </>
+          }
+          booking={
+            <BookingCard booking={booking} partner="sitter" paymentPolicy={sitter.paymentPolicy}>
+              <p className="mt-3 text-sm text-slate-600">
+                O telefone e o endereço do profissional não são públicos.
+              </p>
+            </BookingCard>
+          }
+          rest={
+            <>
+              <ProfileSection title="Como funciona">
+                <ol className="grid gap-6 sm:grid-cols-3">
+                  {STEPS.map((step) => (
+                    <li
+                      key={step.title}
+                      className="border-t-4 border-[var(--color-primary-500)] pt-3"
+                    >
+                      <h3 className="text-lg font-extrabold text-[var(--color-secondary-700)]">
+                        {step.title}
+                      </h3>
+                      <p className="mt-1">{step.text}</p>
+                    </li>
+                  ))}
+                </ol>
+              </ProfileSection>
+              <ReviewsPanel target={{ provider_id: id }} />
+            </>
+          }
+        />
       </div>
+      <MobileBookingBar booking={booking} partner="sitter" />
     </div>
   );
 }

@@ -535,7 +535,7 @@ export function Profile() {
                <Button type="button" variant="ghost" className="hidden sm:flex rounded-xl font-bold text-slate-400 hover:text-slate-600 h-12 px-6" onClick={() => window.location.reload()}>
                  <X size={18} className="mr-2" /> Descartar
                </Button>
-               <Button type="submit" disabled={isSaving} className="flex-1 md:flex-none min-w-[200px] h-12 rounded-xl bg-sky-600 hover:bg-sky-700 shadow-lg shadow-sky-100 font-bold text-base transition-all active:scale-[0.98]">
+               <Button type="submit" disabled={isSaving} className="flex-1 md:flex-none min-w-[200px] h-12 rounded-xl bg-sky-700 hover:bg-sky-800 text-white shadow-lg shadow-sky-100 font-bold text-base transition-all active:scale-[0.98]">
                  {isSaving ? (
                    <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Salvando...</>
                  ) : (

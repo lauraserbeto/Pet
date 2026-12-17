@@ -1,44 +1,23 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { z } from "zod";
 import { useAuth } from "../contexts/AuthContext";
 import { providerService } from "../lib/services/providerService";
 import { petService } from "../lib/services/petService";
 import { appointmentService } from "../lib/services/appointmentService";
 import type { Service } from "../lib/services/serviceService";
 import { bookingPreview, appointmentMoney } from "../lib/appointmentBooking";
+import {
+  EMPTY_DRAFT,
+  bookingDraftKey,
+  mergeChoice,
+  readChoice,
+  readDraft,
+} from "../lib/bookingDraft";
 import { ApiError } from "../lib/httpClient";
 import { Button } from "../components/ui/button";
 import { HamsterLoader } from "../components/ui/HamsterLoader";
 import { AppointmentSummary } from "../components/AppointmentSummary";
-
-const draftSchema = z.object({
-  service: z.string(),
-  pet: z.string(),
-  start: z.string(),
-  end: z.string(),
-  notes: z.string(),
-  uncertain: z.boolean(),
-  createdId: z.string(),
-});
-const empty = {
-  service: "",
-  pet: "",
-  start: "",
-  end: "",
-  notes: "",
-  uncertain: false,
-  createdId: "",
-};
-function readDraft(key: string) {
-  try {
-    const parsed = draftSchema.safeParse(JSON.parse(sessionStorage.getItem(key) || "null"));
-    return parsed.success ? parsed.data : empty;
-  } catch {
-    return empty;
-  }
-}
 
 export function BookingPage() {
   const { providerId } = useParams();
@@ -48,8 +27,14 @@ export function BookingPage() {
 }
 
 function BookingForm({ providerId, userId }: { providerId: string; userId: string }) {
-  const key = `petplus_booking:${userId}:${providerId}`;
-  const [draft, setDraft] = useState(() => readDraft(key));
+  const key = bookingDraftKey(userId, providerId);
+  // Serviço e período escolhidos na página do parceiro chegam pela URL, uma vez só.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [draft, setDraft] = useState(() => mergeChoice(readDraft(key), readChoice(searchParams)));
+  const hasChoice = searchParams.has("servico");
+  useEffect(() => {
+    if (hasChoice) setSearchParams({}, { replace: true });
+  }, [hasChoice, setSearchParams]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const running = useRef(false);
@@ -184,7 +169,7 @@ function BookingForm({ providerId, userId }: { providerId: string; userId: strin
         <Button asChild variant="outline">
           <Link to="/tutor/agendamentos">Meus Agendamentos</Link>
         </Button>
-        <Button variant="ghost" onClick={() => persist(empty)}>
+        <Button variant="ghost" onClick={() => persist(EMPTY_DRAFT)}>
           Nova solicitação
         </Button>
       </section>

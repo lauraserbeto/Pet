@@ -39,6 +39,12 @@
  * prevalecendo.
  */
 @layer base {
+  /* O site só tem tema claro. Sem isto, campos nativos (hora, data, checkbox)
+     ficam pretos quando o sistema da pessoa está no modo escuro. */
+  :root {
+    color-scheme: light;
+  }
+
   /* Tailwind v4 usa currentColor como cor padrão de borda (no v3 era cinza).
      Sem esta regra, todo `border` sem cor aparece preto nas telas novas. */
   *,

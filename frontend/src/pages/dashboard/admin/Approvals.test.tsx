@@ -178,3 +178,20 @@ it("recusa exige motivo e mostra a mensagem real da API", async () => {
     expect(toast.error).toHaveBeenCalledWith("Transição de status inválida: APROVADO → REJEITADO.")
   );
 });
+
+it("pagina a lista e volta à página 1 ao filtrar", async () => {
+  respondeCom(
+    200,
+    Array.from({ length: 12 }, (_, i) => ({ ...parceiros[0], id: `p${i}`, business_name: `Loja ${i + 1}` }))
+  );
+  renderTela();
+  await screen.findByText("Loja 1");
+  expect(screen.queryByText("Loja 11")).toBeNull();
+
+  fireEvent.click(screen.getByRole("button", { name: "Próxima" }));
+  expect(screen.getByText("Loja 11")).toBeTruthy();
+  expect(screen.getByText("11–12 de 12 parceiros")).toBeTruthy();
+
+  fireEvent.change(screen.getByPlaceholderText("Buscar por Nome ou Documento..."), { target: { value: "Loja" } });
+  expect(await screen.findByText("Loja 1")).toBeTruthy();
+});

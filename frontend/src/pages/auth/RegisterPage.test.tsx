@@ -39,10 +39,10 @@ function mount() {
 }
 function fill() {
   for (const [label, value] of [
-    [/^nome completo$/i, "Pessoa QA"],
-    [/^e-mail$/i, "qa@petplus.test"],
-    [/^senha$/i, "Senha123"],
-    [/^confirmar senha$/i, "Senha123"],
+    [/^nome completo\*$/i, "Pessoa QA"],
+    [/^e-mail\*$/i, "qa@petplus.test"],
+    [/^senha\*$/i, "Senha123"],
+    [/^confirmar senha\*$/i, "Senha123"],
   ] as const)
     fireEvent.change(screen.getByLabelText(label), { target: { value } });
 }

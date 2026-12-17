@@ -282,7 +282,7 @@ export function TutorProfile() {
                   <button
                     type="submit"
                     disabled={isUpdatingProfile || !personalDirty}
-                    className="bg-[var(--color-primary-700)] hover:bg-[var(--color-primary-800)] text-white px-6 py-2 rounded-xl font-medium transition-all shadow-md shadow-primary-500/20 disabled:opacity-50 flex items-center gap-2"
+                    className="bg-[var(--color-primary-500)] hover:bg-[var(--color-primary-400)] text-slate-950 px-6 py-2 rounded-xl font-medium transition-all shadow-md shadow-primary-500/20 disabled:opacity-50 flex items-center gap-2"
                   >
                     {isUpdatingProfile && <Loader2 className="w-4 h-4 animate-spin" />}
                     Salvar Alterações
@@ -372,7 +372,7 @@ export function TutorProfile() {
           <div className="fixed bottom-6 right-6 z-50">
             <Link
               to="/checkout"
-              className={`flex items-center gap-2 bg-[var(--color-primary-700)] hover:bg-[var(--color-primary-800)] text-white px-5 py-3 rounded-full text-sm font-semibold shadow-2xl shadow-primary-500/40 transition-all transform hover:scale-105 ${
+              className={`flex items-center gap-2 bg-[var(--color-primary-500)] hover:bg-[var(--color-primary-400)] text-slate-950 px-5 py-3 rounded-full text-sm font-semibold shadow-2xl shadow-primary-500/40 transition-all transform hover:scale-105 ${
                 isPulseActive ? "animate-bounce scale-105" : "scale-100"
               }`}
             >

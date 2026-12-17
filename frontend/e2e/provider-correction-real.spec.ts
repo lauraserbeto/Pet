@@ -1,6 +1,11 @@
 import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
 
+// Leituras ainda em andamento quando o teste acaba não são falha dele.
+test.afterEach(async ({ page }) => {
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
+
 const file = process.env.E13_FIXTURE;
 const fixture = file ? JSON.parse(readFileSync(file, "utf8")) : null;
 const api = "http://localhost:3313/api/v1";

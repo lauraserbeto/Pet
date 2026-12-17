@@ -1,5 +1,6 @@
 import { it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Services } from "./Services";
 import { serviceService, type Service } from "../../lib/services/serviceService";
@@ -27,7 +28,9 @@ const renderTela = () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <Services />
+      <MemoryRouter>
+        <Services />
+      </MemoryRouter>
     </QueryClientProvider>
   );
 };
@@ -71,33 +74,58 @@ it("mostra erro com retry quando a listagem falha", async () => {
   expect(screen.getByRole("button", { name: /tentar novamente/i })).toBeTruthy();
 });
 
-it("bloqueia criação com nome vazio e preço não-positivo", async () => {
+it("bloqueia criação com nome vazio e preço zerado", async () => {
   vi.spyOn(serviceService, "list").mockResolvedValue([]);
   const create = vi.spyOn(serviceService, "create").mockResolvedValue(servicoHotel);
 
   renderTela();
   await screen.findByText("Nenhum serviço cadastrado ainda");
 
-  fireEvent.change(screen.getByLabelText("Preço"), { target: { value: "0" } });
+  fireEvent.click(screen.getByRole("button", { name: "Novo serviço" }));
+  fireEvent.change(await screen.findByLabelText(/^Preço/), { target: { value: "0" } });
   fireEvent.click(screen.getByRole("button", { name: /criar serviço/i }));
 
   await waitFor(() => expect(screen.getByText("Informe o nome do serviço")).toBeTruthy());
-  expect(screen.getByText("O preço deve ser maior que zero")).toBeTruthy();
+  // A máscara não guarda valor zerado: o campo volta a ficar vazio.
+  expect(screen.getByText("Informe o preço")).toBeTruthy();
   expect(create).not.toHaveBeenCalled();
 });
 
-it("persiste a política de cobrança ao trocar o seletor", async () => {
+/** Abre o modal de cobrança, que só libera depois de carregar a política. */
+const abrirCobranca = async () => {
+  const botao = screen.getByRole("button", {
+    name: "Configuração de cobrança",
+  }) as HTMLButtonElement;
+  await waitFor(() => expect(botao.disabled).toBe(false));
+  fireEvent.click(botao);
+  await screen.findByRole("heading", { name: "Configuração de cobrança" });
+};
+const opcao = (nome: RegExp) => screen.getByRole("radio", { name: nome }) as HTMLInputElement;
+
+it("salva a política de cobrança escolhida no modal", async () => {
   vi.spyOn(serviceService, "list").mockResolvedValue([]);
 
   renderTela();
   await screen.findByText("Nenhum serviço cadastrado ainda");
 
-  await waitFor(() => expect(providerService.fetchMe).toHaveBeenCalled());
+  await abrirCobranca();
   // Texto da DEC-A: o parceiro decide cada solicitação, inclusive no presencial.
   expect(screen.getByText("Você confirma ou recusa cada solicitação; o tutor paga no local.")).toBeTruthy();
+  expect(opcao(/Pagamento presencial/).checked).toBe(true);
+
+  fireEvent.click(opcao(/Pagamento antecipado/));
+  expect(providerService.updateMe).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+
+  await waitFor(() =>
+    expect(providerService.updateMe).toHaveBeenCalledWith({ payment_policy: "PRE_PAGO" })
+  );
+  await waitFor(() =>
+    expect(screen.queryByRole("heading", { name: "Configuração de cobrança" })).toBeNull()
+  );
 });
 
-it("desfaz a troca de política quando o backend recusa", async () => {
+it("mantém a política anterior quando o backend recusa a troca", async () => {
   vi.spyOn(serviceService, "list").mockResolvedValue([]);
   vi.mocked(providerService.updateMe).mockRejectedValue(
     new ApiError(422, "VALIDATION_ERROR", "Política de cobrança inválida.")
@@ -106,8 +134,20 @@ it("desfaz a troca de política quando o backend recusa", async () => {
   renderTela();
   await screen.findByText("Nenhum serviço cadastrado ainda");
 
-  // O valor em tela continua sendo o carregado do backend.
-  await waitFor(() => expect(screen.getByText(/paga no local/i)).toBeTruthy());
+  await abrirCobranca();
+  fireEvent.click(opcao(/Pagamento antecipado/));
+  fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+  await waitFor(() => expect(providerService.updateMe).toHaveBeenCalledTimes(1));
+
+  // O modal continua aberto; ao reabrir, vale a política que está no backend.
+  const cancelar = screen.getByRole("button", { name: "Cancelar" }) as HTMLButtonElement;
+  await waitFor(() => expect(cancelar.disabled).toBe(false));
+  fireEvent.click(cancelar);
+  await waitFor(() =>
+    expect(screen.queryByRole("heading", { name: "Configuração de cobrança" })).toBeNull()
+  );
+  await abrirCobranca();
+  expect(opcao(/Pagamento presencial/).checked).toBe(true);
 });
 
 // --- SRV-F2: editar e excluir ---
@@ -121,23 +161,27 @@ it("entra em modo edição com os campos preenchidos e salva via PUT", async () 
 
   fireEvent.click(screen.getByLabelText("Editar Hospedagem completa"));
 
-  // O mesmo formulário vira edição, já preenchido.
+  // O mesmo modal serve para editar, já preenchido.
   expect(await screen.findByText("Editar serviço")).toBeTruthy();
-  expect((screen.getByLabelText("Nome do serviço") as HTMLInputElement).value).toBe(
+  expect((screen.getByLabelText(/^Nome do serviço/) as HTMLInputElement).value).toBe(
     "Hospedagem completa"
   );
 
-  fireEvent.change(screen.getByLabelText("Nome do serviço"), {
+  fireEvent.change(screen.getByLabelText(/^Nome do serviço/), {
     target: { value: "Hospedagem premium" },
   });
   fireEvent.click(screen.getByRole("button", { name: /salvar alterações/i }));
 
   await waitFor(() => expect(update).toHaveBeenCalledTimes(1));
   expect(update.mock.calls[0][0]).toBe("s1");
-  expect(update.mock.calls[0][1]).toMatchObject({ name: "Hospedagem premium" });
+  expect(update.mock.calls[0][1]).toMatchObject({
+    name: "Hospedagem premium",
+    category: "BOARDING",
+    price: 120,
+  });
 });
 
-it("cancelar edição limpa o formulário e volta ao modo de criação", async () => {
+it("cancelar a edição não deixa dados no cadastro seguinte", async () => {
   vi.spyOn(serviceService, "list").mockResolvedValue([servicoHotel]);
 
   renderTela();
@@ -146,10 +190,12 @@ it("cancelar edição limpa o formulário e volta ao modo de criação", async (
   fireEvent.click(screen.getByLabelText("Editar Hospedagem completa"));
   await screen.findByText("Editar serviço");
 
-  fireEvent.click(screen.getByRole("button", { name: /cancelar edição/i }));
+  fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+  await waitFor(() => expect(screen.queryByText("Editar serviço")).toBeNull());
 
-  await waitFor(() => expect(screen.getByText("Novo serviço")).toBeTruthy());
-  expect((screen.getByLabelText("Nome do serviço") as HTMLInputElement).value).toBe("");
+  fireEvent.click(screen.getByRole("button", { name: "Novo serviço" }));
+  await screen.findByRole("heading", { name: "Novo serviço" });
+  expect((screen.getByLabelText(/^Nome do serviço/) as HTMLInputElement).value).toBe("");
 });
 
 it("exclui só após confirmação no diálogo", async () => {

@@ -1,5 +1,10 @@
 import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
+
+// Leituras ainda em andamento quando o teste acaba não são falha dele.
+test.afterEach(async ({ page }) => {
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
 const path = process.env.SEC_E2E_FIXTURE,
   base = process.env.SEC_E2E_API;
 const fixture = path ? JSON.parse(readFileSync(path, "utf8")) : null;
@@ -45,7 +50,7 @@ for (const width of [1280, 390])
     expect(provider.user.email).toBeUndefined();
     await expect(page.getByText("Anápolis, GO", { exact: false }).first()).toBeVisible();
     await expect(page.getByRole("button", { name: "Ligar", exact: true })).toHaveCount(0);
-    await expect(page.getByText(/Telefone e endereço completo não são exibidos/)).toBeVisible();
+    await expect(page.getByText(/telefone e o endereço do profissional não são públicos/)).toBeVisible();
     await page.screenshot({
       path: testInfo.outputPath("perfil-publico-minimo.png"),
       fullPage: true,

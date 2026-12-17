@@ -10,6 +10,9 @@ import { ImageWithFallback } from "../app/components/figma/ImageWithFallback";
 import { motion } from "motion/react";
 import { isApprovedProviderStatus } from "../lib/constants/providerStatus";
 
+const isSoldOut = (product: { stock_quantity?: number | null }) =>
+  product.stock_quantity !== undefined && Number(product.stock_quantity) <= 0;
+
 export function StorePage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -42,7 +45,10 @@ export function StorePage() {
           state: data.state || "UF",
           phone: data.phone || "Não informado",
           verified: isApprovedProviderStatus(data.status),
-          products: data.products || [],
+          // Esgotados no fim da vitrine. Sem o campo de estoque, trata como disponível.
+          products: [...(data.products || [])].sort(
+            (a, b) => Number(isSoldOut(a)) - Number(isSoldOut(b))
+          ),
         });
         setLoading(false);
       })
@@ -198,7 +204,7 @@ export function StorePage() {
             </h2>
             <div className="flex items-center gap-2 text-sm font-medium text-slate-500 bg-white px-3 py-1.5 rounded-full border border-slate-100 shadow-sm shrink-0">
               <ShoppingBag className="h-4 w-4 text-[var(--color-primary-500)]" />
-              {store.products.length} Produtos Disponíveis
+              {store.products.filter((product: any) => !isSoldOut(product)).length} produtos disponíveis
             </div>
           </div>
 
@@ -226,6 +232,11 @@ export function StorePage() {
                       alt={product.title || product.name}
                       className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500 ease-in-out mix-blend-multiply"
                     />
+                    {isSoldOut(product) && (
+                      <span className="absolute inset-x-0 bottom-0 bg-slate-800/85 py-1.5 text-center text-xs font-semibold text-white">
+                        Esgotado
+                      </span>
+                    )}
                   </div>
                   <div className="p-4 sm:p-5 flex-1 flex flex-col">
                     <h3 className="font-medium text-slate-800 line-clamp-2 text-sm mb-3 group-hover:text-[var(--color-primary-700)] transition-colors leading-relaxed">

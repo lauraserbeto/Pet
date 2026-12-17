@@ -27,6 +27,7 @@ class GetProviderDetailsUseCase {
             pet_type: true,
             price: true,
             image_url: true,
+            stock_quantity: true,
             description: true
           }
         },

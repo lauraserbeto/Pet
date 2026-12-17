@@ -65,6 +65,8 @@ for (const width of [1280, 768, 390]) {
     test.beforeEach(async ({ page }) => page.setViewportSize({ width, height: 900 }));
 
     test("rotas públicas sem violações sérias ou críticas", async ({ page }) => {
+      // São 12 páginas: no CI levam ~25 s, perto demais do limite padrão de 30 s.
+      test.setTimeout(90_000);
       await mockApi(page);
       for (const route of ["/", "/login", "/register", "/recuperar-senha", "/shopping", "/hotels", "/walkers", "/about", "/partners", "/contact", "/terms", "/privacy"]) {
         await page.goto(route);

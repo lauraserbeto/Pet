@@ -35,7 +35,21 @@ export type AdminMetrics = {
   growth: { date: string; count: number }[];
 };
 
+/** Linha da listagem administrativa de parceiros (GET /providers). */
+export type AdminPartner = {
+  id: string;
+  business_name: string;
+  full_name?: string;
+  status: string;
+  role_id?: number;
+};
+
 export const adminService = {
+  /** Parceiros de todos os status; a tela filtra os que aguardam análise. */
+  listPartners() {
+    return httpClient.get<AdminPartner[]>(`/providers`);
+  },
+
   /** Métricas da plataforma para a Visão Geral do admin. */
   getMetrics(days = 30) {
     return httpClient.get<AdminMetrics>(`/admin/metrics`, { query: { days } });

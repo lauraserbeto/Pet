@@ -5,6 +5,7 @@ import {
   type ServiceInput,
 } from "../services/serviceService";
 import { useAuth } from "../../contexts/AuthContext";
+import { completenessQueryKey } from "./useCompleteness";
 
 export const servicesQueryKey = ["provider-services"] as const;
 
@@ -24,8 +25,12 @@ export function useServices() {
     enabled: Boolean(token),
   });
 
+  // Ter um serviço ativo conta para a vitrine: o aviso do painel muda junto.
   const invalidate = () =>
-    queryClient.invalidateQueries({ queryKey: servicesQueryKey });
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: servicesQueryKey }),
+      queryClient.invalidateQueries({ queryKey: completenessQueryKey }),
+    ]);
 
   const createMutation = useMutation({
     mutationFn: (payload: ServiceInput) => serviceService.create(payload),

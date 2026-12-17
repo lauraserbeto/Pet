@@ -1,5 +1,10 @@
 import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
+
+// Leituras ainda em andamento quando o teste acaba não são falha dele.
+test.afterEach(async ({ page }) => {
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
 const fixturePath = process.env.DEL_E2E_FIXTURE;
 const base = process.env.DEL_E2E_API;
 const fixture = fixturePath ? JSON.parse(readFileSync(fixturePath, "utf8")) : null;

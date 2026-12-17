@@ -119,7 +119,7 @@ export function TutorOrders() {
             <button
               onClick={() => refetch()}
               disabled={isFetching}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--color-primary-700)] hover:bg-[var(--color-primary-700)] text-white rounded-xl font-semibold text-sm transition-colors shadow-sm cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--color-primary-500)] hover:bg-[var(--color-primary-400)] text-slate-950 rounded-xl font-semibold text-sm transition-colors shadow-sm cursor-pointer disabled:opacity-60"
             >
               <RefreshCw className={`w-4 h-4 ${isFetching ? "animate-spin" : ""}`} />
               Tentar Novamente
@@ -140,7 +140,7 @@ export function TutorOrders() {
             </p>
             <Link
               to="/shopping"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--color-primary-700)] hover:bg-[var(--color-primary-700)] text-white rounded-xl font-bold text-sm transition-colors shadow-sm"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--color-primary-500)] hover:bg-[var(--color-primary-400)] text-slate-950 rounded-xl font-bold text-sm transition-colors shadow-sm"
             >
               <ShoppingBag className="w-4 h-4" />
               Explorar Shopping

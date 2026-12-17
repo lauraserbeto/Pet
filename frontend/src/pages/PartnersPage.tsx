@@ -1,463 +1,387 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { motion, AnimatePresence } from "motion/react";
-import {
-  Calendar,
-  Star,
-  Shield,
-  Briefcase,
-  TrendingUp,
-  Users,
-  Award,
-  ChevronDown,
-  CheckCircle2,
-  Store,
-  Heart,
-  ArrowRight,
-  Sparkles,
-} from "lucide-react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { Check, ChevronDown, ShieldCheck } from "lucide-react";
 import { Button } from "../components/ui/button";
-import partnerCtaImage from "../assets/pet_shop_partner_cta.png";
+import { ClosingBand, ColorBlock, StepLine } from "../components/institutional/blocks";
+import { EASE, heading } from "../components/institutional/styles";
+import { cn } from "../lib/utils";
+import recepcaoImg from "../assets/imgs/parceiros/recepcao.webp";
+import gatoImg from "../assets/imgs/sobre/gato.webp";
+import passeioImg from "../assets/imgs/sobre/passeio.webp";
+
+/*
+ * Conteúdo revisado na auditoria visual (G20, decisão "remover"): só o que a
+ * plataforma oferece hoje, sem números nem promessas sem fonte. Os painéis
+ * ilustrativos repetem telas que existem e vêm marcados como exemplo.
+ */
+type Business = "store" | "services";
+
+const solutions = {
+  store: {
+    title: "Lojas e Pet Shops",
+    text: "Publique seu catálogo no Shopping e acompanhe os pedidos dos tutores pelo painel.",
+    features: [
+      "Catálogo de produtos com preço, categoria e estoque",
+      "Pedidos com status e endereço de entrega do tutor",
+      "Indicadores de pedidos e vendas no painel",
+      "Perfil público da loja na vitrine",
+    ],
+    color: "bg-[var(--color-primary-500)] text-[var(--color-secondary-950)]",
+    side: "bg-[var(--color-primary-300)]",
+    panelTitle: "Pedidos recebidos",
+    rows: [
+      { name: "Ração para cães", detail: "1 unidade", price: "R$ 149,90", status: "Pago" },
+      { name: "Cama confort", detail: "1 unidade", price: "R$ 70,00", status: "Pago" },
+      { name: "Bolinha de borracha", detail: "3 unidades", price: "R$ 44,70", status: "Concluído" },
+    ],
+  },
+  services: {
+    title: "Hotéis e Pet Sitters",
+    text: "Cadastre seus serviços e organize as solicitações de hospedagem e passeio em uma agenda.",
+    features: [
+      "Agenda com confirmação ou recusa de cada solicitação",
+      "Serviços com preço por diária ou por hora",
+      "Cobrança antecipada (simulada) ou presencial, à sua escolha",
+      "Avaliações de tutores após atendimentos concluídos",
+    ],
+    color: "bg-[var(--color-secondary-800)] text-white",
+    side: "bg-[var(--color-secondary-400)]",
+    panelTitle: "Agenda da semana",
+    rows: [
+      { name: "Hospedagem", detail: "Cachorro, 2 diárias", price: "R$ 240,00", status: "Pendente" },
+      { name: "Passeio", detail: "Cachorro, 1 hora", price: "R$ 40,00", status: "Pendente" },
+      { name: "Hospedagem", detail: "Gato, 3 diárias", price: "R$ 360,00", status: "Confirmado" },
+    ],
+  },
+} satisfies Record<Business, unknown>;
+
+const statusTone: Record<string, string> = {
+  Pago: "bg-blue-50 text-blue-700",
+  Pendente: "bg-amber-50 text-amber-800",
+  Confirmado: "bg-emerald-50 text-emerald-800",
+  Concluído: "bg-emerald-50 text-emerald-800",
+};
+
+const steps = [
+  {
+    title: "Cadastre-se",
+    text: "Informe os dados do negócio. Lojas e hotéis usam CNPJ; pet sitters, CPF ou CNPJ.",
+  },
+  {
+    title: "Passe pela análise",
+    text: "A equipe Pet+ confere o cadastro. Pet sitters também respondem a um questionário.",
+  },
+  {
+    title: "Apareça para os tutores",
+    text: "Complete o perfil, publique produtos ou serviços e comece a receber pedidos.",
+  },
+];
+
+const faqs = [
+  {
+    q: "Como funciona a parceria com o Pet+?",
+    a: "O Pet+ conecta lojas, hotéis e pet sitters a tutores. Depois da aprovação do cadastro, você usa um painel para gerenciar perfil público, produtos e pedidos (lojas) ou serviços e agenda (hotéis e pet sitters).",
+  },
+  {
+    q: "Quais são as taxas cobradas pela plataforma?",
+    a: "Nesta versão o cadastro é gratuito e a plataforma não retém comissão sobre pedidos ou agendamentos.",
+  },
+  {
+    q: "Como e quando recebo pelos meus serviços?",
+    a: "Nesta versão o Pet+ não faz repasse de valores. Pedidos de produtos são pagos no checkout (ambiente de testes) e o pagamento antecipado de agendamentos é simulado; pagamentos presenciais são combinados com o tutor. Os valores aparecem no Financeiro do painel como referência.",
+  },
+  {
+    q: "Preciso ter CNPJ para me cadastrar?",
+    a: "Lojas e hotéis se cadastram com CNPJ. Pet sitters podem usar CPF ou CNPJ e passam por uma avaliação de perfil antes de aparecer na vitrine. Todo cadastro de parceiro é analisado pela equipe Pet+.",
+  },
+];
+
+const container = "mx-auto max-w-7xl px-4 sm:px-6 lg:px-8";
 
 export function PartnersPage() {
-  const [activeTab, setActiveTab] = useState<"petshop" | "sitter">("petshop");
-  const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
-
-  // Conteúdo revisado na auditoria visual (G20, decisão "remover"): só o que a
-  // plataforma oferece hoje. Saíram clínicas/prontuário/receitas, WhatsApp,
-  // seguro, diário de bordo, comissão, carteira e repasse semanal, e números
-  // sem fonte (+150k, 98%, "milhares", "centenas").
-  const faqs = [
-    {
-      q: "Como funciona a parceria com o Pet+?",
-      a: "O Pet+ conecta lojas, hotéis e pet sitters a tutores. Depois da aprovação do cadastro, você usa um painel para gerenciar perfil público, produtos e pedidos (lojas) ou serviços e agenda (hotéis e pet sitters).",
-    },
-    {
-      q: "Quais são as taxas cobradas pela plataforma?",
-      a: "Nesta versão o cadastro é gratuito e a plataforma não retém comissão sobre pedidos ou agendamentos.",
-    },
-    {
-      q: "Como e quando recebo pelos meus serviços?",
-      a: "Nesta versão a Pet+ não faz repasse de valores. Pedidos de produtos são pagos no checkout (ambiente de testes) e o pagamento antecipado de agendamentos é simulado; pagamentos presenciais são combinados com o tutor. Os valores aparecem no Financeiro do painel como referência.",
-    },
-    {
-      q: "Preciso ter CNPJ para me cadastrar?",
-      a: "Lojas e hotéis se cadastram com CNPJ. Pet sitters podem usar CPF ou CNPJ e passam por uma avaliação de perfil antes de aparecer na vitrine. Todo cadastro de parceiro é analisado pela equipe Pet+.",
-    },
-  ];
-
-  const pillarContent = {
-    petshop: {
-      title: "Lojas e Pet Shops",
-      desc: "Publique seu catálogo no Shopping Pet+ e acompanhe os pedidos dos tutores pelo painel.",
-      features: [
-        "Catálogo de produtos com preço, categoria e estoque",
-        "Pedidos com status e endereço de entrega do tutor",
-        "Indicadores de pedidos e vendas no painel",
-        "Perfil público da loja na vitrine",
-      ],
-      icon: Store,
-      color: "bg-[var(--color-primary-700)]",
-      accentText: "text-[var(--color-primary-700)]",
-    },
-    sitter: {
-      title: "Hotéis e Pet Sitters",
-      desc: "Cadastre seus serviços e organize as solicitações de hospedagem, visitas e passeios em uma agenda.",
-      features: [
-        "Agenda com confirmação ou recusa de cada solicitação",
-        "Serviços com preço por diária, hora ou visita",
-        "Cobrança antecipada (simulada) ou presencial, à sua escolha",
-        "Avaliações de tutores após atendimentos concluídos",
-      ],
-      icon: Heart,
-      color: "bg-[var(--color-primary-700)]",
-      accentText: "text-[var(--color-primary-700)]",
-    },
-  };
-
   return (
-    <div className="flex flex-col min-h-screen bg-white text-slate-800 overflow-hidden font-[family-name:var(--font-body)]">
-      {/* 1. HERO SECTION */}
-      <section className="relative py-20 lg:py-28 bg-gradient-to-b from-orange-50/30 to-white border-b border-slate-100">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
-            {/* Left Copy */}
-            <div className="lg:col-span-7 space-y-8 text-left">
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 leading-[1.1] tracking-tight font-[family-name:var(--font-display)]">
-                Leve a gestão do seu <br />
-                <span className="text-[var(--color-primary-700)]">negócio pet para o futuro</span>
+    <MotionConfig reducedMotion="user">
+      <div className="overflow-x-clip bg-white">
+        <section className="overflow-hidden bg-[var(--color-secondary-200)]">
+          <div className={cn(container, "grid gap-6 lg:min-h-[540px] lg:grid-cols-[1.1fr_1fr]")}>
+            <div className="self-center pt-12 lg:py-16">
+              <h1 className="text-balance text-[2.6rem] font-black leading-[1.05] tracking-tight text-[var(--color-secondary-700)] sm:text-6xl lg:text-[4.25rem]">
+                Seu negócio pet mais perto dos tutores
               </h1>
-
-              <p className="text-lg text-slate-600 max-w-2xl leading-relaxed">
-                Conectamos lojas, hotéis e pet sitters a tutores. Gerencie catálogo, pedidos,
+              <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-700 sm:text-xl">
+                Lojas, hotéis e pet sitters publicam no Pet+ o que oferecem e cuidam de pedidos,
                 serviços e agenda em um só painel.
               </p>
-
-              <div className="flex flex-wrap items-center gap-4">
-                <Link to="/register">
-                  <Button
-                    size="lg"
-                    className="bg-[var(--color-primary-700)] hover:bg-[var(--color-primary-800)] text-white font-bold h-14 px-8 rounded-xl shadow-lg shadow-orange-500/10 transition-all hover:scale-105 active:scale-95"
-                  >
-                    Começar Cadastro Grátis
-                  </Button>
-                </Link>
-                <a href="#solucoes">
-                  <Button
-                    size="lg"
-                    variant="outline"
-                    className="border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-950 h-14 px-8 rounded-xl"
-                  >
-                    Ver Soluções
-                  </Button>
-                </a>
-              </div>
-
-            </div>
-
-            {/* Right Mockup Representation */}
-            <div className="lg:col-span-5 relative flex items-center justify-center mt-12 lg:mt-0 px-8">
-              {/* Playful background blobs behind image */}
-              <div className="absolute inset-0 bg-orange-100/50 rounded-[40%_60%_70%_30%_/_40%_55%_45%_60%] blur-sm -z-10 scale-105 animate-[spin_30s_linear_infinite]" />
-              <div className="absolute inset-0 bg-amber-50/80 rounded-[50%_30%_60%_40%_/_30%_60%_40%_70%] -z-10 scale-95 animate-[spin_25s_linear_infinite_reverse]" />
-
-              {/* Polka dot grid decoration */}
-              <div className="absolute -top-10 -right-6 w-24 h-24 bg-[radial-gradient(#fdba74_2.5px,transparent_2.5px)] [background-size:14px_14px] opacity-40 pointer-events-none" />
-              <div className="absolute -bottom-8 -left-8 w-24 h-24 bg-[radial-gradient(#fed7aa_2.5px,transparent_2.5px)] [background-size:14px_14px] opacity-40 pointer-events-none" />
-
-              {/* Wavy SVG path decor (squiggle) */}
-              <div className="absolute -top-14 left-12 text-orange-300 w-16 h-16 pointer-events-none select-none">
-                <svg
-                  viewBox="0 0 100 100"
-                  className="w-full h-full fill-none stroke-current stroke-[4] stroke-linecap-round"
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Button asChild className="h-12 rounded-xl px-6 text-base font-extrabold">
+                  <Link to="/register">Cadastrar meu negócio</Link>
+                </Button>
+                <Button
+                  asChild
+                  className="h-12 rounded-xl border-2 border-[var(--color-secondary-700)] bg-transparent px-6 text-base font-extrabold text-[var(--color-secondary-700)] shadow-none hover:bg-white/50"
                 >
-                  <path d="M10,50 Q30,20 50,50 T90,50" />
-                </svg>
-              </div>
-
-              {/* Organic Pebble Image Container */}
-              <div className="relative w-full max-w-sm aspect-[4/5] rounded-[30%_70%_60%_40%_/_45%_55%_45%_55%] overflow-hidden border-8 border-white shadow-xl bg-orange-50/30 group transition-all duration-700 hover:rounded-[50%_50%_50%_50%_/_50%_50%_50%_50%]">
-                <img
-                  src={partnerCtaImage}
-                  alt="Seja um parceiro Pet+"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                />
+                  <a href="#solucoes">Ver como funciona</a>
+                </Button>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. VALUE PROPOSITIONS SECTION */}
-      <section
-        id="solucoes"
-        className="py-20 lg:py-28 bg-slate-50/50 relative border-b border-slate-100"
-      >
-        <div className="container mx-auto px-4 max-w-7xl relative z-10">
-          <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 font-[family-name:var(--font-display)]">
-              Uma ferramenta inteligente para <br />
-              <span className="text-[var(--color-primary-700)]">cada tipo de negócio</span>
-            </h2>
-            <p className="text-slate-600 max-w-xl mx-auto font-medium">
-              Desenvolvemos painéis dedicados com funcionalidades específicas para o seu segmento
-              pet.
-            </p>
-          </div>
-
-          {/* Navigation Tabs */}
-          <div className="flex justify-center mb-12">
-            <div className="flex bg-slate-100 p-1.5 rounded-2xl border border-slate-200/60 shadow-sm">
-              {[
-                { id: "petshop", label: "Lojas e Pet Shops", icon: Store },
-                { id: "sitter", label: "Hotéis e Pet Sitters", icon: Heart },
-              ].map((tab) => {
-                const Icon = tab.icon;
-                const isActive = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id as any)}
-                    aria-label={tab.label}
-                    aria-pressed={isActive}
-                    className={`flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold transition-all ${
-                      isActive
-                        ? "bg-white text-slate-900 shadow-sm border border-slate-200/50"
-                        : "text-slate-700 hover:text-slate-900"
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                    <span className="hidden sm:inline">{tab.label}</span>
-                  </button>
-                );
-              })}
+            <div className="relative flex items-end justify-center self-end pt-4 lg:pt-10">
+              <motion.div
+                aria-hidden="true"
+                initial={{ scale: 0.6 }}
+                animate={{ scale: 1 }}
+                transition={{ duration: 1.1, ease: EASE }}
+                className="absolute -bottom-[30%] aspect-square w-[110%] max-w-[600px] rounded-full bg-[var(--color-secondary-50)]"
+              />
+              <motion.img
+                src={recepcaoImg}
+                alt="Recepcionista de hotel pet com um cachorrinho no colo"
+                initial={{ y: "14%" }}
+                animate={{ y: 0 }}
+                transition={{ duration: 1.1, ease: EASE, delay: 0.1 }}
+                className="relative w-full max-w-[540px]"
+              />
             </div>
           </div>
+        </section>
 
-          {/* Tabs Content */}
-          <div className="max-w-5xl mx-auto bg-white border border-slate-200/60 rounded-[2.5rem] p-8 sm:p-12 shadow-sm relative overflow-hidden">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-              <div className="space-y-6">
+        <Solutions />
+
+        <section className="bg-[var(--color-secondary-50)] py-16 lg:py-24">
+          <div className={container}>
+            <h2 className={heading}>O que muda no seu dia a dia</h2>
+            <div className="mt-10 grid gap-4 lg:grid-cols-12">
+              <ColorBlock
+                title="Você aparece na vitrine"
+                text="Tutores encontram seu perfil com serviços, preços, fotos e avaliações reais."
+                className="bg-[var(--color-secondary-200)] text-[var(--color-secondary-900)] lg:col-span-7"
+                image={gatoImg}
+                alt="Gato dentro de um cesto de palha"
+                imageClassName="right-4 h-[200px] lg:h-[88%]"
+              />
+              <ColorBlock
+                title="Você vê os números"
+                text="Pedidos, agendamentos e valores do período, direto no painel."
+                className="bg-[var(--color-primary-500)] pb-40 text-[var(--color-secondary-950)] lg:col-span-5 lg:pb-8"
+              >
                 <div
-                  className={`h-12 w-12 rounded-2xl ${pillarContent[activeTab].color} flex items-center justify-center text-white shadow-md`}
+                  className="absolute bottom-0 right-7 flex h-32 items-end gap-2"
+                  aria-hidden="true"
                 >
-                  {(() => {
-                    const Icon = pillarContent[activeTab].icon;
-                    return <Icon className="h-6 w-6" />;
-                  })()}
-                </div>
-
-                <h3 className="text-2xl sm:text-3xl font-black text-slate-900 leading-tight">
-                  {pillarContent[activeTab].title}
-                </h3>
-
-                <p className="text-slate-600 leading-relaxed font-medium">
-                  {pillarContent[activeTab].desc}
-                </p>
-
-                <ul className="space-y-3.5">
-                  {pillarContent[activeTab].features.map((feature, i) => (
-                    <li key={i} className="flex gap-3 items-start">
-                      <CheckCircle2
-                        className={`h-5 w-5 shrink-0 mt-0.5 ${pillarContent[activeTab].accentText}`}
-                      />
-                      <span className="text-sm sm:text-base text-slate-600 font-semibold">
-                        {feature}
-                      </span>
-                    </li>
+                  {[38, 62, 50, 84, 70, 100].map((height, index) => (
+                    <motion.span
+                      key={height}
+                      initial={{ scaleY: 0.15 }}
+                      whileInView={{ scaleY: 1 }}
+                      viewport={{ once: true, margin: "0px 0px -40px" }}
+                      transition={{ duration: 0.9, ease: EASE, delay: index * 0.08 }}
+                      className="w-6 origin-bottom rounded-t-lg bg-white"
+                      style={{ height: `${height}%` }}
+                    />
                   ))}
-                </ul>
-              </div>
-
-              {/* Visual Presentation inside tab */}
-              <div className="relative rounded-2xl overflow-hidden aspect-[4/3] bg-slate-50 border border-slate-200/80 shadow-inner flex flex-col p-6 sm:p-8">
-                <div className="flex items-center justify-between border-b border-slate-200/80 pb-4 mb-6">
-                  <div className="flex gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
-                  </div>
-                  <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">
-                    Exemplo ilustrativo · Painel do Parceiro
-                  </span>
                 </div>
-
-                {/* Dashboard layout emulation */}
-                <div className="flex-1 grid grid-cols-2 gap-4">
-                  <div className="bg-white border border-slate-200/80 p-4 rounded-xl flex flex-col justify-between shadow-sm">
-                    <span className="text-[10px] text-slate-600 font-bold uppercase">
-                      Agendamentos Hoje
-                    </span>
-                    <span className="text-2xl font-black text-slate-900 mt-2">12</span>
-                    <span className="text-[10px] text-emerald-700 font-semibold mt-1">
-                      ▲ 8% hoje
-                    </span>
-                  </div>
-                  <div className="bg-white border border-slate-200/80 p-4 rounded-xl flex flex-col justify-between shadow-sm">
-                    <span className="text-[10px] text-slate-600 font-bold uppercase">
-                      Ticket Médio
-                    </span>
-                    <span className="text-2xl font-black text-slate-900 mt-2">R$ 135</span>
-                    <span className="text-[10px] text-slate-500 font-semibold mt-1">
-                      Serviços e produtos
-                    </span>
-                  </div>
-                  <div className="col-span-2 bg-white border border-slate-200/80 p-4 rounded-xl flex flex-col gap-3 shadow-sm">
-                    <span className="text-[10px] text-slate-600 font-bold uppercase">
-                      Próximos Clientes
-                    </span>
-                    <div className="space-y-2">
-                      {[
-                        { pet: "Pipoca (Shih Tzu)", time: "14:00", service: "Passeio" },
-                        { pet: "Max (Gato Persa)", time: "15:30", service: "Hospedagem" },
-                      ].map((appt, i) => (
-                        <div
-                          key={i}
-                          className="flex justify-between items-center bg-slate-50 p-2 rounded-lg border border-slate-100 text-xs"
-                        >
-                          <span className="font-bold text-slate-800">{appt.pet}</span>
-                          <span className="text-slate-500 font-medium">{appt.service}</span>
-                          <span className="bg-orange-50 text-orange-800 px-2 py-0.5 rounded font-black border border-orange-100">
-                            {appt.time}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
+              </ColorBlock>
+              <ColorBlock
+                title="Seus dados ficam protegidos"
+                text="Documento e contatos pessoais ficam fora do perfil público."
+                className="bg-white text-[var(--color-secondary-900)] lg:col-span-5"
+              >
+                <motion.div
+                  aria-hidden="true"
+                  initial={{ rotate: -14, scale: 0.8 }}
+                  whileInView={{ rotate: 0, scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.9, ease: EASE }}
+                  className="absolute bottom-5 right-6 hidden lg:block"
+                >
+                  <ShieldCheck
+                    className="h-28 w-28 text-[var(--color-secondary-500)]"
+                    strokeWidth={1.5}
+                  />
+                </motion.div>
+              </ColorBlock>
+              <ColorBlock
+                title="Sua agenda fica em ordem"
+                text="Veja o dia ou a semana e confirme, recuse ou conclua cada solicitação."
+                className="bg-[var(--color-secondary-800)] text-white lg:col-span-7"
+                image={passeioImg}
+                alt="Cuidadora passeando com três cachorros"
+                imageClassName="right-6 h-[210px] lg:h-[86%]"
+              />
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* 3. PLATFORM FEATURES / HIGHLIGHTS */}
-      <section className="py-20 lg:py-28 bg-white border-b border-slate-100">
-        <div className="container mx-auto px-4 max-w-7xl relative z-10">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 sm:gap-12">
-            {[
-              {
-                title: "Vitrine para tutores",
-                desc: "Perfil público com serviços, preços, fotos e avaliações reais, encontrado por tutores no Pet+.",
-                icon: Users,
-                color: "text-orange-500 bg-orange-50 border-orange-100",
-              },
-              {
-                title: "Indicadores no painel",
-                desc: "Pedidos, agendamentos e valores registrados no período, com as regras de contagem explicadas.",
-                icon: TrendingUp,
-                color: "text-orange-600 bg-orange-50/60 border-orange-100",
-              },
-              {
-                title: "Dados protegidos",
-                desc: "Documento e contatos pessoais ficam fora do perfil público; os termos e a política de privacidade estão disponíveis no cadastro.",
-                icon: Award,
-                color: "text-amber-600 bg-amber-50 border-amber-100",
-              },
-            ].map((highlight, i) => (
-              <div
-                key={i}
-                className="bg-white border border-slate-200/80 rounded-3xl p-8 space-y-4 shadow-sm hover:shadow-md transition-shadow group"
-              >
-                <div
-                  className={`h-12 w-12 rounded-xl flex items-center justify-center border ${highlight.color} transition-transform group-hover:scale-110 duration-300`}
-                >
-                  <highlight.icon className="h-6 w-6" />
-                </div>
-                <h3 className="text-xl font-bold text-slate-900 font-[family-name:var(--font-display)]">
-                  {highlight.title}
-                </h3>
-                <p className="text-slate-600 text-sm leading-relaxed font-medium">
-                  {highlight.desc}
-                </p>
-              </div>
+        <section className={cn(container, "py-16 lg:py-24")}>
+          <h2 className={heading}>Do cadastro à vitrine</h2>
+          <StepLine items={steps} />
+        </section>
+
+        <Faq />
+
+        <ClosingBand
+          title="Pronto para receber novos clientes?"
+          text="O cadastro é gratuito. Depois da análise da equipe Pet+, complete seu perfil para aparecer aos tutores."
+          to="/register"
+          action="Cadastrar meu negócio"
+        />
+      </div>
+    </MotionConfig>
+  );
+}
+
+function Solutions() {
+  const [business, setBusiness] = useState<Business>("store");
+  const current = solutions[business];
+
+  return (
+    <section id="solucoes" className={cn(container, "scroll-mt-20 py-16 lg:py-24")}>
+      <h2 className={heading}>Um painel para cada tipo de negócio</h2>
+      <div
+        role="group"
+        aria-label="Tipo de negócio"
+        className="mt-8 grid gap-1 rounded-2xl bg-[var(--color-secondary-50)] p-1.5 sm:inline-grid sm:grid-cols-2"
+      >
+        {(Object.keys(solutions) as Business[]).map((key) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={business === key}
+            onClick={() => setBusiness(key)}
+            className="relative min-h-12 rounded-xl px-6 font-[family-name:var(--font-display)] text-base font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-secondary-600)]"
+          >
+            {business === key && (
+              <motion.span
+                layoutId="partner-business"
+                transition={{ duration: 0.5, ease: EASE }}
+                className="absolute inset-0 rounded-xl bg-[var(--color-secondary-900)]"
+              />
+            )}
+            <span
+              className={cn(
+                "relative transition-colors duration-300",
+                business === key ? "text-white" : "text-[var(--color-secondary-900)]"
+              )}
+            >
+              {solutions[key].title}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-6 grid overflow-hidden rounded-3xl lg:grid-cols-[1fr_1.15fr]">
+        <div className={cn("p-7 sm:p-11", current.color)}>
+          <h3 className="text-2xl font-black sm:text-3xl">{current.title}</h3>
+          <p className="mt-3 max-w-md text-[17px] leading-relaxed">{current.text}</p>
+          <ul className="mt-6 space-y-3.5">
+            {current.features.map((feature) => (
+              <li key={feature} className="flex gap-3 font-semibold">
+                <Check className="mt-0.5 h-5 w-5 shrink-0" strokeWidth={3.5} aria-hidden="true" />
+                {feature}
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
-      </section>
-
-      {/* 4. THE ULTIMATE CTA BLOCK */}
-      <section className="relative my-16 mx-4 sm:mx-8 lg:mx-auto max-w-5xl bg-[#fffaf7] border border-orange-100 rounded-[2.5rem] p-8 sm:p-12 lg:p-14 overflow-hidden shadow-xs">
-        <div className="relative z-10 text-center max-w-4xl mx-auto space-y-6">
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 font-[family-name:var(--font-display)] leading-tight tracking-tight">
-            Pronto para expandir o seu{" "}
-            <span className="text-[var(--color-primary-700)]">negócio pet?</span>
-          </h2>
-
-          <p className="text-sm sm:text-base text-slate-600 max-w-xl mx-auto leading-relaxed font-semibold">
-            Cadastre sua loja, hotel ou serviço de pet sitter. Após a análise da equipe Pet+, seu
-            perfil fica disponível para os tutores.
-          </p>
-
-          {/* Centered Features Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-6 max-w-4xl mx-auto">
-            {[
-              {
-                title: "Agenda organizada",
-                desc: "Solicitações dos tutores em visão de dia ou semana, para confirmar, recusar ou concluir.",
-                icon: Calendar,
-                iconClass:
-                  "rounded-2xl bg-gradient-to-br from-orange-400 to-orange-600 text-white shadow-md shadow-orange-500/20",
-              },
-              {
-                title: "Visão geral do negócio",
-                desc: "Acompanhe pedidos, agendamentos e valores registrados por período.",
-                icon: TrendingUp,
-                iconClass:
-                  "rounded-2xl bg-gradient-to-br from-amber-400 to-amber-500 text-white shadow-md shadow-amber-500/20",
-              },
-              {
-                title: "Perfil na vitrine",
-                desc: "Com o perfil completo, seu negócio aparece para os tutores nas listagens do Pet+.",
-                icon: Users,
-                iconClass:
-                  "rounded-2xl bg-gradient-to-br from-orange-500 to-orange-700 text-white shadow-md shadow-orange-600/20",
-              },
-            ].map((item, idx) => {
-              const Icon = item.icon;
-              return (
-                <div key={idx} className="flex flex-col items-center text-center">
-                  <div className={`w-14 h-14 flex items-center justify-center ${item.iconClass}`}>
-                    <Icon className="h-6 w-6 stroke-[2.5]" />
-                  </div>
-                  <h4 className="text-slate-900 font-extrabold text-base mt-4 leading-snug">
-                    {item.title}
-                  </h4>
-                  <p className="text-slate-500 text-xs mt-2 max-w-xs leading-relaxed font-semibold">
-                    {item.desc}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Centered Single CTA Button */}
-          <div className="flex justify-center pt-4">
-            <Link to="/register">
-              <Button
-                size="lg"
-                className="bg-[var(--color-primary-700)] hover:bg-[var(--color-primary-800)] text-white font-bold h-13 px-8 rounded-xl shadow-lg shadow-orange-500/10 hover:scale-[1.02] transition-all"
-              >
-                Cadastrar meu Negócio
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. FAQ SECTION */}
-      <section className="py-20 lg:py-28 bg-white">
-        <div className="container mx-auto px-4 max-w-4xl relative z-10">
-          <div className="text-center mb-16 space-y-4">
-            <h2 className="text-3xl font-extrabold text-slate-900 font-[family-name:var(--font-display)]">
-              Perguntas Frequentes
-            </h2>
-            <p className="text-slate-600 font-medium">
-              Tudo o que você precisa saber sobre a nossa parceria de negócios.
-            </p>
-          </div>
-
-          <div className="space-y-4">
-            {faqs.map((faq, index) => {
-              const isExpanded = expandedFaq === index;
-              return (
-                <div
-                  key={index}
-                  className="bg-white border border-slate-200/60 rounded-2xl overflow-hidden shadow-sm"
+        <div
+          className={cn(
+            "flex items-center p-4 sm:p-11",
+            current.side
+          )}
+        >
+          <motion.div
+            key={business}
+            initial={{ y: 28 }}
+            animate={{ y: 0 }}
+            transition={{ duration: 0.7, ease: EASE }}
+            className="w-full rounded-2xl bg-white p-5 shadow-[0_18px_40px_-18px_rgb(16_41_60/0.45)] sm:p-6"
+          >
+            <div className="flex items-baseline justify-between gap-3 pb-3">
+              <p className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--color-secondary-900)] sm:text-xl">
+                {current.panelTitle}
+              </p>
+              <span className="text-sm text-slate-600">Exemplo</span>
+            </div>
+            <ul className="divide-y divide-slate-200 border-t border-slate-200">
+              {current.rows.map((row) => (
+                <li
+                  key={`${row.name}-${row.detail}`}
+                  className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3.5"
                 >
-                  <button
-                    onClick={() => setExpandedFaq(isExpanded ? null : index)}
-                    className="w-full flex items-center justify-between p-6 text-left transition-colors hover:bg-slate-50"
+                  <div className="min-w-32 flex-1">
+                    <p className="font-semibold text-slate-900">{row.name}</p>
+                    <p className="text-sm text-slate-600">{row.detail}</p>
+                  </div>
+                  <p className="font-bold text-slate-900">{row.price}</p>
+                  <span
+                    className={cn(
+                      "rounded-full px-3 py-1 text-xs font-semibold",
+                      statusTone[row.status]
+                    )}
                   >
-                    <span className="font-bold text-slate-900 text-base pr-4">{faq.q}</span>
+                    {row.status}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Faq() {
+  const [open, setOpen] = useState<number | null>(0);
+  return (
+    <section className="bg-[var(--color-secondary-50)] py-16 lg:py-24">
+      <div className={cn(container, "grid gap-8 lg:grid-cols-[1fr_1.6fr] lg:gap-16")}>
+        <h2 className={heading}>Perguntas frequentes</h2>
+        <div className="divide-y-2 divide-[var(--color-secondary-200)] border-y-2 border-[var(--color-secondary-200)]">
+          {faqs.map((item, index) => {
+            const isOpen = open === index;
+            return (
+              <div key={item.q}>
+                <h3>
+                  <button
+                    type="button"
+                    id={`faq-${index}`}
+                    aria-expanded={isOpen}
+                    aria-controls={`faq-${index}-resposta`}
+                    onClick={() => setOpen(isOpen ? null : index)}
+                    className="flex w-full items-center justify-between gap-4 rounded-lg py-5 text-left text-lg font-extrabold text-[var(--color-secondary-900)] transition-colors hover:text-[var(--color-secondary-700)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-secondary-600)] sm:text-xl"
+                  >
+                    {item.q}
                     <ChevronDown
-                      className={`h-5 w-5 text-slate-400 shrink-0 transition-transform duration-200 ${
-                        isExpanded ? "rotate-180 text-orange-500" : ""
-                      }`}
+                      aria-hidden="true"
+                      strokeWidth={3}
+                      className={cn(
+                        "h-6 w-6 shrink-0 text-[var(--color-primary-600)] transition-transform duration-300",
+                        isOpen && "rotate-180"
+                      )}
                     />
                   </button>
-
+                </h3>
+                <div id={`faq-${index}-resposta`} role="region" aria-labelledby={`faq-${index}`}>
                   <AnimatePresence initial={false}>
-                    {isExpanded && (
+                    {isOpen && (
                       <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.2 }}
+                        initial={{ height: 0 }}
+                        animate={{ height: "auto" }}
+                        exit={{ height: 0 }}
+                        transition={{ duration: 0.4, ease: EASE }}
+                        className="overflow-hidden"
                       >
-                        <div className="p-6 pt-0 border-t border-slate-100 text-slate-600 text-sm leading-relaxed font-semibold bg-slate-50/50">
-                          {faq.a}
-                        </div>
+                        <p className="max-w-2xl pb-6 leading-relaxed text-slate-700">{item.a}</p>
                       </motion.div>
                     )}
                   </AnimatePresence>
                 </div>
-              );
-            })}
-          </div>
+              </div>
+            );
+          })}
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
   );
 }
 

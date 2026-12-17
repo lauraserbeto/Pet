@@ -140,7 +140,7 @@ function FaqItem({
         <div
           className={`shrink-0 p-2 rounded-lg transition-colors ${
             isOpen
-              ? "bg-[var(--color-primary-700)] text-white"
+              ? "bg-[var(--color-primary-500)] text-slate-950"
               : "bg-slate-100 text-slate-400 group-hover:bg-[var(--color-primary-50)] group-hover:text-[var(--color-primary-500)]"
           }`}
         >
@@ -391,7 +391,7 @@ export function ContactPage() {
                     </p>
                     <button
                       onClick={resetForm}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--color-primary-700)] text-white text-sm font-semibold hover:bg-[var(--color-primary-800)] transition-colors"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--color-primary-500)] text-slate-950 text-sm font-semibold hover:bg-[var(--color-primary-400)] transition-colors"
                     >
                       <MessageSquare className="h-4 w-4" aria-hidden="true" />
                       Escrever outra mensagem
@@ -480,7 +480,7 @@ export function ContactPage() {
                     {/* Submit */}
                     <button
                       type="submit"
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3 rounded-xl bg-[var(--color-primary-700)] text-white font-semibold text-sm shadow-sm hover:bg-[var(--color-primary-800)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-700)] focus-visible:ring-offset-2"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3 rounded-xl bg-[var(--color-primary-500)] text-slate-950 font-semibold text-sm shadow-sm hover:bg-[var(--color-primary-400)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-700)] focus-visible:ring-offset-2"
                     >
                       <Mail className="h-4 w-4" aria-hidden="true" />
                       Abrir e-mail com a mensagem

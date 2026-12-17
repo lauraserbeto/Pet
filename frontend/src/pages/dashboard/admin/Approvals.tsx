@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import { usePagedList } from "../../../lib/hooks/usePagedList";
+import { ListPagination } from "../../../components/dashboard/ListPagination";
 import { API_URL, getHeaders } from "../../../lib/api";
 import { Button } from "../../../components/ui/button";
 import { CheckCircle, XCircle, Store, Bed, MapPin, User, AlertTriangle, Search, Loader2, Ban, RefreshCcw } from "lucide-react";
@@ -58,6 +60,7 @@ export function Approvals() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [rejectionReason, setRejectionReason] = useState('');
+  const [accountFilter, setAccountFilter] = useState('all');
   const [deactivatingPartner, setDeactivatingPartner] = useState<Partner | null>(null);
 
   // Verification step
@@ -221,6 +224,8 @@ export function Approvals() {
   };
 
   const filteredPartners = partners.filter(p => {
+    if (accountFilter !== 'all' && (p.is_active !== false) !== (accountFilter === 'active')) return false;
+
     const matchesTab = activeTab === 'APROVADO'
       ? APPROVED_STATUSES.includes(p.status)
       : activeTab === 'PENDENTE'
@@ -245,6 +250,7 @@ export function Approvals() {
 
     return true;
   });
+  const paged = usePagedList(filteredPartners, [activeTab, roleFilter, accountFilter, searchQuery].join('|'));
 
   if (loadingContext) {
     return (
@@ -325,6 +331,18 @@ export function Approvals() {
             </SelectContent>
           </Select>
         </div>
+        <div className="w-full sm:w-48">
+          <Select value={accountFilter} onValueChange={setAccountFilter}>
+            <SelectTrigger className="w-full" aria-label="Filtrar por situação da conta">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todas as contas</SelectItem>
+              <SelectItem value="active">Contas ativas</SelectItem>
+              <SelectItem value="inactive">Contas inativas</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {loadingData ? (
@@ -352,7 +370,7 @@ export function Approvals() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 max-md:block">
-                {filteredPartners.map((partner) => {
+                {paged.items.map((partner) => {
                   const isProcessing = processingId === partner.id;
 
                   return (
@@ -484,6 +502,7 @@ export function Approvals() {
               </tbody>
             </table>
           </div>
+          <ListPagination {...paged} nouns={['parceiro', 'parceiros']} />
         </div>
       )}
 
