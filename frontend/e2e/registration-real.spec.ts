@@ -17,10 +17,10 @@ async function connect(page: Page) {
   });
 }
 async function fill(page: Page, email: string) {
-  await page.getByLabel(/^nome completo$/i).fill("Pessoa QA");
-  await page.getByLabel(/^e-mail$/i).fill(email);
-  await page.getByLabel(/^senha$/i).fill("Senha123");
-  await page.getByLabel(/^confirmar senha$/i).fill("Senha123");
+  await page.getByLabel(/^nome completo\*?$/i).fill("Pessoa QA");
+  await page.getByLabel(/^e-mail\*?$/i).fill(email);
+  await page.getByLabel(/^senha\*?$/i).fill("Senha123");
+  await page.getByLabel(/^confirmar senha\*?$/i).fill("Senha123");
 }
 for (const width of [1280, 390])
   test(`E-10 integrado ${width}px: tutor, parceiro e textos legais`, async ({ page }, testInfo) => {
@@ -60,26 +60,26 @@ for (const width of [1280, 390])
     await page.waitForURL("**/login");
     await page.goto("/register", { waitUntil: "domcontentloaded" });
     await page.getByRole("button", { name: "Sou Parceiro" }).click();
-    await page.getByLabel(/^Tipo$/i).click();
+    await page.getByLabel(/^Tipo\*?$/i).click();
     await page
       .getByRole("option", { name: width === 1280 ? "Hotel" : "Lojista", exact: true })
       .click();
     await page.locator("#businessName").fill("Parceiro QA");
     await fill(page, `e10-parceiro-${width}@petplus.test`);
-    await page.getByLabel(/^Documento$/i).fill("12ABC34501DE34");
+    await page.getByLabel(/^Documento\*?$/i).fill("12ABC34501DE34");
     await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "Criar minha conta" }).click();
     await expect(page.getByText("Confira o CNPJ", { exact: true })).toBeVisible();
     expect(submitted).toBe(1);
     const formatted = width === 1280 ? "11.222.333/0001-81" : "12.ABC.345/01DE-35";
     await page
-      .getByLabel(/^Documento$/i)
+      .getByLabel(/^Documento\*?$/i)
       .fill(width === 1280 ? "11222333000181" : "12abc34501de35");
-    await expect(page.getByLabel(/^Documento$/i)).toHaveValue(formatted);
-    await expect(page.getByLabel(/^Documento$/i)).toHaveAttribute("inputmode", "text");
+    await expect(page.getByLabel(/^Documento\*?$/i)).toHaveValue(formatted);
+    await expect(page.getByLabel(/^Documento\*?$/i)).toHaveAttribute("inputmode", "text");
     if (width === 390) {
-      const documentBox = await page.getByLabel(/^Documento$/i).boundingBox();
-      const emailBox = await page.getByLabel(/^e-mail$/i).boundingBox();
+      const documentBox = await page.getByLabel(/^Documento\*?$/i).boundingBox();
+      const emailBox = await page.getByLabel(/^e-mail\*?$/i).boundingBox();
       expect(documentBox!.width).toBeGreaterThan(180);
       expect(emailBox!.y).toBeGreaterThan(documentBox!.y);
     }
@@ -153,13 +153,13 @@ test("E-10 integrado: Pet Sitter cadastra CPF com máscara e aceite versionado",
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto("/register", { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "Sou Parceiro" }).click();
-  await page.getByLabel(/^Tipo$/i).click();
+  await page.getByLabel(/^Tipo\*?$/i).click();
   await page.getByRole("option", { name: "Pet Sitter", exact: true }).click();
   await page.locator("#businessName").fill("Sitter QA");
   await page.locator("#documentTypeSelect").click();
   await page.getByRole("option", { name: "CPF", exact: true }).click();
-  await page.getByLabel(/^Documento$/i).fill("529a98224725");
-  await expect(page.getByLabel(/^Documento$/i)).toHaveValue("529.982.247-25");
+  await page.getByLabel(/^Documento\*?$/i).fill("529a98224725");
+  await expect(page.getByLabel(/^Documento\*?$/i)).toHaveValue("529.982.247-25");
   await fill(page, "e10-sitter-cpf@petplus.test");
   await expect(page.getByText("Versão dos termos: 2026-02-20")).toBeVisible();
   await page.getByRole("checkbox").check();

@@ -123,14 +123,23 @@ for (const role of [3, 4])
     expect(screen.getByText(/-R\$\s*40,00/)).toBeTruthy();
     expect(screen.queryByText("Vendas reconhecidas")).toBeNull();
     expect(screen.getAllByText("Hospedagem real").length).toBe(2);
-    expect(screen.getByRole("link", { name: "Abrir agenda" }).getAttribute("href")).toBe(
-      "/dashboard/schedule"
+    expect(screen.getByRole("link", { name: "Voltar à visão geral" }).getAttribute("href")).toBe(
+      "/dashboard"
     );
   });
+test("DSH visão geral do parceiro de serviços leva à agenda", async () => {
+  auth.user.role_id = 4;
+  display();
+  await screen.findByText("Loja da Laura");
+  expect(screen.getByText("Agendamentos no período")).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Abrir agenda" }).getAttribute("href")).toBe(
+    "/dashboard/schedule"
+  );
+});
 test("DSH trocar janela consulta a API e botão atualizar faz nova leitura", async () => {
   display();
   await screen.findByText("Loja da Laura");
-  fireEvent.change(screen.getByLabelText("Período das métricas"), { target: { value: "7" } });
+  fireEvent.click(screen.getByRole("button", { name: "7 dias" }));
   await waitFor(() => expect(providerService.getMetrics).toHaveBeenLastCalledWith(7));
   await waitFor(() =>
     expect(

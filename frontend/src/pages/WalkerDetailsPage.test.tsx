@@ -1,10 +1,11 @@
 import { it, expect, vi, afterEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { WalkerDetailsPage } from "./WalkerDetailsPage";
 import { providerService } from "../lib/services/providerService";
 
 vi.mock("../components/reviews/ReviewsPanel", () => ({ ReviewsPanel: () => null }));
+vi.mock("../contexts/AuthContext", () => ({ useAuth: () => ({ user: null }) }));
 vi.mock("../contexts/FavoritesContext", () => ({
   useFavorites: () => ({ isFavorite: () => false, toggle: vi.fn() }),
 }));
@@ -37,8 +38,11 @@ it("preço inicial usa a unidade do serviço mais barato e o CTA abre o agendame
 
   renderTela();
 
-  expect(await screen.findByText("a partir de · por hora")).toBeTruthy();
-  expect(screen.queryByText("a partir de /hora")).toBeNull();
-  expect(screen.getByRole("button", { name: /Agendar/ })).toBeTruthy();
+  const cartao = await screen.findByRole("region", { name: "Agendamento" });
+  expect(cartao.textContent).toMatch(/50,00\s*por hora/);
+  expect(within(cartao).getByText("Passeio")).toBeTruthy();
+  expect(
+    (within(cartao).getByRole("button", { name: "Agendar" }) as HTMLButtonElement).disabled
+  ).toBe(false);
   expect(screen.queryByRole("button", { name: /Ver serviços/ })).toBeNull();
 });

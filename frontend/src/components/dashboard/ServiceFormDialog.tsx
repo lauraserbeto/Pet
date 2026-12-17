@@ -153,7 +153,11 @@ export function ServiceFormDialog({
                 control={control}
                 name="category"
                 render={({ field }) => (
-                  <Select value={field.value ?? ""} onValueChange={field.onChange}>
+                  <Select
+                    value={field.value ?? ""}
+                    // O Radix avisa "" ao sincronizar o campo escondido: não é escolha.
+                    onValueChange={(value) => value && field.onChange(value)}
+                  >
                     <SelectTrigger
                       id="category"
                       ref={field.ref}
