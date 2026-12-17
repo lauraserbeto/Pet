@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import type { Appointment } from "../lib/services/appointmentService";
 import { APPOINTMENT_LABELS, appointmentDate, appointmentMoney } from "../lib/appointmentBooking";
-import { tutorActions, tutorSituation } from "../lib/appointmentProgress";
+import { paymentLabel } from "../lib/appointmentDisplay";
+import { tutorActions } from "../lib/appointmentProgress";
 import { cn } from "../lib/utils";
 import { AppointmentActions } from "./AppointmentActions";
 import { ReviewComposer } from "./reviews/ReviewComposer";
@@ -17,16 +18,6 @@ const statusColors: Record<string, string> = {
   CANCELADO: "bg-slate-100 text-slate-700 border-slate-200",
 };
 
-function paymentLabel(item: Appointment) {
-  if (item.payment?.status === "REFUNDED")
-    return `Estornado (simulado): ${appointmentMoney(item.payment.amount)}`;
-  if (item.payment?.status === "APPROVED") return "Pago (simulado)";
-  if (item.payment_policy === "PRESENCIAL") return "Presencial";
-  if (item.status === "PENDENTE") return "Aguardando pagamento";
-  if (["CANCELADO", "RECUSADO"].includes(item.status)) return "Não pago online";
-  return "Pagamento não registrado";
-}
-
 const Field = ({ label, children }: { label: string; children: ReactNode }) => (
   <div>
     <dt className="text-sm text-slate-600">{label}</dt>
@@ -37,23 +28,13 @@ const Field = ({ label, children }: { label: string; children: ReactNode }) => (
 export function AppointmentSummary({
   appointment: item,
   onUpdated,
-  actions,
-  children,
-  statusLabel,
-  showSituation = true,
 }: {
   appointment: Appointment;
   onUpdated?: (value: Appointment) => void;
-  actions?: ReactNode;
-  children?: ReactNode;
-  statusLabel?: string;
-  /** Falso quando a tela já mostra a situação em destaque. */
-  showSituation?: boolean;
 }) {
-  const isTutorView = actions === undefined;
   const { canPay, canCancel } = tutorActions(item);
   // Sem ação possível, o rodapé some; o conteúdo segue montado para um diálogo aberto.
-  const emptyFooter = isTutorView && !canPay && !canCancel && item.status !== "CONCLUIDO";
+  const emptyFooter = !canPay && !canCancel && item.status !== "CONCLUIDO";
   return (
     <article
       aria-label={item.service?.name || "Agendamento"}
@@ -71,7 +52,7 @@ export function AppointmentSummary({
         <span
           className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${statusColors[item.status] || statusColors.CANCELADO}`}
         >
-          {statusLabel || APPOINTMENT_LABELS[item.status]}
+          {APPOINTMENT_LABELS[item.status]}
         </span>
       </header>
       <div className="space-y-4 px-5 py-4">
@@ -82,16 +63,12 @@ export function AppointmentSummary({
             <span className="font-bold text-slate-900">{appointmentMoney(item.total_price)}</span>
           </Field>
           <Field label="Pagamento">{paymentLabel(item)}</Field>
-          {isTutorView && item.notes && (
+          {item.notes && (
             <div className="col-span-2">
               <Field label="Observações">{item.notes}</Field>
             </div>
           )}
         </dl>
-        {isTutorView && showSituation && (
-          <p className="text-sm text-slate-600">{tutorSituation(item).message}</p>
-        )}
-        {children}
       </div>
       <div
         className={cn(
@@ -99,14 +76,12 @@ export function AppointmentSummary({
           emptyFooter && "hidden"
         )}
       >
-        {actions ?? <AppointmentActions appointment={item} onUpdated={onUpdated} />}
-        {isTutorView && (
-          <ReviewComposer
-            completed={item.status === "CONCLUIDO"}
-            label={item.service?.name || "atendimento"}
-            origin={{ provider_id: item.provider_id, appointment_id: item.id }}
-          />
-        )}
+        <AppointmentActions appointment={item} onUpdated={onUpdated} />
+        <ReviewComposer
+          completed={item.status === "CONCLUIDO"}
+          label={item.service?.name || "atendimento"}
+          origin={{ provider_id: item.provider_id, appointment_id: item.id }}
+        />
       </div>
     </article>
   );

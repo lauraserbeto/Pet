@@ -22,10 +22,19 @@ for (const width of [1280, 390]) test(`E-19 API/PostgreSQL reais: paginação e 
     }, accounts[role]);
     const total = role === 5 ? 25 : 26;
     await page.goto(role === 5 ? '/tutor/pedidos' : '/dashboard/orders', { waitUntil: 'domcontentloaded' });
+    if (role === 2) {
+      await expect(page.getByText('1–10 de 26 pedidos')).toBeVisible();
+      await page.getByRole('button', { name: 'Próxima', exact: true }).click();
+      await expect(page.getByText('11–20 de 26 pedidos')).toBeVisible();
+      await page.getByRole('button', { name: 'Próxima', exact: true }).click();
+      await expect(page.getByText('21–26 de 26 pedidos')).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Próxima', exact: true })).toBeDisabled();
+    } else {
     await expect(page.getByText(`${total} pedidos · Página 1 de 2`)).toBeVisible();
     await page.getByRole('button', { name: 'Próxima página' }).click();
     await expect(page.getByText(`${total} pedidos · Página 2 de 2`)).toBeVisible();
     await expect(page.getByRole('button', { name: 'Próxima página' })).toBeDisabled();
+    }
     if (role === 2) {
       await expect(page.getByText('25', { exact: true })).toBeVisible();
       await expect(page.getByText(/202,00/)).toBeVisible();
@@ -38,8 +47,7 @@ for (const width of [1280, 390]) test(`E-19 API/PostgreSQL reais: paginação e 
     await page.screenshot({ path: info.outputPath(`pedidos-${role}-${width}.png`), fullPage: true, animations: 'disabled' });
     if (role === 2) {
       await page.getByRole('searchbox', { name: /Buscar pedidos/ }).fill('Localizavel');
-      await page.getByRole('button', { name: 'Buscar', exact: true }).click();
-      await expect(page.getByText('1 pedidos · Página 1 de 1')).toBeVisible();
+      await expect(page.getByText('1–1 de 1 pedido', { exact: true })).toBeVisible();
       await expect(page.getByText('25', { exact: true })).toBeVisible();
     }
   }

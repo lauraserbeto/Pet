@@ -25,14 +25,13 @@ test('Tutor navega por todas as páginas e volta preservando total', async () =>
 test('Parceiro usa agregado global e pesquisa no servidor voltando à primeira página', async () => {
   const list = vi.spyOn(orderService, 'listProviderOrdersPage').mockImplementation(async (page, q) => q ? { ...result(1), total: 1, totalPages: 1 } : result(page));
   show(<Orders />);
-  await screen.findByText('25 pedidos · Página 1 de 2');
+  await screen.findByText('1–10 de 25 pedidos');
   expect(screen.getByText('23')).toBeTruthy();
   expect(screen.getByText(/250,00/)).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'Próxima página' }));
-  await screen.findByText('25 pedidos · Página 2 de 2');
+  fireEvent.click(screen.getByRole('button', { name: 'Próxima' }));
+  await screen.findByText('11–20 de 25 pedidos');
   fireEvent.change(screen.getByRole('searchbox', { name: /Buscar pedidos/ }), { target: { value: 'Cliente' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Buscar' }));
-  await screen.findByText('1 pedidos · Página 1 de 1');
+  await screen.findByText('1–1 de 1 pedido');
   expect(list.mock.calls.at(-1)?.slice(0, 2)).toEqual([1, 'Cliente']);
   expect(screen.getByText('23')).toBeTruthy();
 });

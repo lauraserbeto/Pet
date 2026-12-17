@@ -136,9 +136,10 @@ for (const policy of ["PRESENCIAL", "PRE_PAGO"]) {
       }
       await page.getByRole("link", { name: "Meus Agendamentos", exact: true }).last().click();
       await expect(page).toHaveURL(/tutor\/agendamentos/);
+      await page.getByRole("link", { name: /^Ver detalhes de/ }).click();
       await page.getByRole("button", { name: "Cancelar agendamento" }).click();
       await page.getByRole("button", { name: "Confirmar cancelamento" }).click();
-      await expect(page.getByText("Cancelado", { exact: true })).toBeVisible();
+      await expect(page.getByText("Este agendamento foi cancelado", { exact: true })).toBeVisible();
       if (policy === "PRE_PAGO")
         await expect(page.getByText(/Estornado \(simulado\)/)).toBeVisible();
       expect(cancelled).toBe(1);

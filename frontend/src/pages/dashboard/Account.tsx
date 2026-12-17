@@ -4,6 +4,7 @@ import { authService } from "../../lib/services/authService";
 import { providerService } from "../../lib/services/providerService";
 import { Button } from "../../components/ui/button";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
+import { PageHeader } from "../../components/dashboard/PageHeader";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../components/ui/card";
 import { toast } from "sonner";
 import {
@@ -113,16 +114,11 @@ export function Account() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto space-y-8 pb-12 font-[family-name:var(--font-sans)]">
-      {/* Page Header */}
-      <div>
-        <h2 className="text-3xl font-extrabold text-slate-900 font-[family-name:var(--font-display)] tracking-tight">
-          Minha Conta
-        </h2>
-        <p className="text-slate-500 mt-1.5">
-          Dados cadastrais e informações de acesso da sua conta.
-        </p>
-      </div>
+    <div className="min-w-0 space-y-6 pb-8">
+      <PageHeader
+        title="Minha Conta"
+        description="Dados cadastrais e informações de acesso da sua conta."
+      />
 
       {loadError && (
         <Card role="alert" className="border-red-200 rounded-2xl">

@@ -73,7 +73,7 @@ test("carrega dados reais e confirma presencial com uma única mutation", async 
   fireEvent.click(button);
   fireEvent.click(button);
   await waitFor(() => expect(appointmentService.updateStatus).toHaveBeenCalledTimes(1));
-  expect(await screen.findByText("Confirmado", { selector: "span" })).toBeTruthy();
+  expect(await screen.findByText("Confirmado", { selector: "p" })).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Concluir" })).toBeNull();
 });
 test("pré-pago pendente fica sem ações e explica a espera pelo tutor", async () => {
@@ -110,7 +110,7 @@ test("confirmado futuro pode cancelar mas não concluir", async () => {
   fireEvent.click(await screen.findByRole("button", { name: "Cancelar" }));
   expect(screen.queryByRole("button", { name: "Concluir" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Cancelar atendimento" }));
-  expect(await screen.findByText("Cancelado", { selector: "span" })).toBeTruthy();
+  expect(await screen.findByText("Cancelado", { selector: "p" })).toBeTruthy();
 });
 test("conclui atendimento iniciado e não oferece cancelamento", async () => {
   items[0] = {
@@ -122,7 +122,7 @@ test("conclui atendimento iniciado e não oferece cancelamento", async () => {
   fireEvent.click(await screen.findByRole("button", { name: "Concluir" }));
   expect(screen.queryByRole("button", { name: "Cancelar" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Concluir atendimento" }));
-  expect(await screen.findByText("Concluído", { selector: "span" })).toBeTruthy();
+  expect(await screen.findByText("Concluído", { selector: "p" })).toBeTruthy();
 });
 test("atualização concorrente exige conferir estado novo antes de agir", async () => {
   renderSchedule();
@@ -154,7 +154,7 @@ test("loading, erro e retry mantêm o período escolhido", async () => {
   expect(screen.getByRole("status", { name: "Carregando agenda..." })).toBeTruthy();
   await screen.findByText("Não foi possível carregar a agenda.");
   fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
-  expect(await screen.findByText("Hotel Teste")).toBeTruthy();
+  expect(await screen.findByText("Tutor: Laura Teste")).toBeTruthy();
 });
 test("navega por dia/semana, inclui hospedagem em curso e filtra status", async () => {
   items[0] = {
@@ -168,14 +168,14 @@ test("navega por dia/semana, inclui hospedagem em curso e filtra status", async 
   expect(await screen.findByText("Nenhum agendamento neste dia.")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Semana" }));
   expect(
-    within(screen.getByRole("region", { name: "16/11/2026" })).getByText("Hotel Teste")
+    within(screen.getByRole("region", { name: "16/11/2026" })).getByText("Tutor: Laura Teste")
   ).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Próxima semana" }));
   expect(await screen.findByText("Nenhum agendamento neste período.")).toBeTruthy();
 });
 test("cache da agenda é separado entre contas", async () => {
   const rendered = renderSchedule();
-  await screen.findByText("Hotel Teste");
+  await screen.findByText("Tutor: Laura Teste");
   auth.user = { id: "other", role_id: 4 };
   items = [];
   rendered.rerender(
@@ -184,5 +184,5 @@ test("cache da agenda é separado entre contas", async () => {
     </QueryClientProvider>
   );
   await screen.findByText("Nenhum agendamento neste dia.");
-  expect(screen.queryByText("Hotel Teste")).toBeNull();
+  expect(screen.queryByText("Tutor: Laura Teste")).toBeNull();
 });

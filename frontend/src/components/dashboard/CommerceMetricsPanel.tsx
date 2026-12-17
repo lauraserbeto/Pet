@@ -88,7 +88,7 @@ export function CommerceMetricsPanel({
   const payments = data.appointment_payments;
   return (
     <section aria-label="Indicadores de pedidos e agendamentos" className="space-y-6 min-w-0">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-3">
         {showOrders && (
           <>
             <StatCard title="Pedidos no período" value={data.orders.total} icon={ShoppingBag} />

@@ -93,11 +93,13 @@ export function tutorSituation(
   }
 }
 
+export type AppointmentStep = "Solicitação" | "Pagamento" | "Confirmação" | "Atendimento";
+
 /** Etapas da reserva; null quando ela terminou sem atendimento. */
 export function appointmentSteps(item: Item, now = Date.now()) {
   if (tutorSituation(item, now).tone === "ended") return null;
   const prepaid = item.payment_policy === "PRE_PAGO";
-  const steps = prepaid
+  const steps: AppointmentStep[] = prepaid
     ? ["Solicitação", "Pagamento", "Confirmação", "Atendimento"]
     : ["Solicitação", "Confirmação", "Atendimento"];
   const current =

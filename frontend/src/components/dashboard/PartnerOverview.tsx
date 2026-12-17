@@ -13,6 +13,7 @@ import {
   panel,
   panelTitle,
   statusRows,
+  whiteStat,
 } from "./overview";
 import storeImg from "../../assets/imgs/sobre/compras.webp";
 import hotelImg from "../../assets/imgs/sobre/pug.webp";
@@ -107,7 +108,7 @@ const tones = [
   "bg-[var(--color-primary-500)] text-[var(--color-secondary-950)]",
   "bg-[var(--color-secondary-900)] text-white",
   "bg-[var(--color-secondary-200)] text-[var(--color-secondary-950)]",
-  "bg-white text-[var(--color-secondary-950)]",
+  whiteStat,
 ];
 
 function StoreBody({ data }: { data: CommerceMetrics }) {

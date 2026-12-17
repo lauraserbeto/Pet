@@ -45,8 +45,8 @@ const DashboardHome = lazy(() =>
 const Schedule = lazy(() =>
   import("../pages/dashboard/Schedule").then((m) => ({ default: m.Schedule }))
 );
-const Customers = lazy(() =>
-  import("../pages/dashboard/Customers").then((m) => ({ default: m.Customers }))
+const OrderDetails = lazy(() =>
+  import("../pages/dashboard/OrderDetails").then((m) => ({ default: m.OrderDetails }))
 );
 const Products = lazy(() =>
   import("../pages/dashboard/Products").then((m) => ({ default: m.Products }))
@@ -117,6 +117,11 @@ const TutorPets = lazy(() =>
 );
 const TutorAppointments = lazy(() =>
   import("../pages/tutor/TutorAppointments").then((m) => ({ default: m.TutorAppointments }))
+);
+const TutorAppointmentDetails = lazy(() =>
+  import("../pages/tutor/TutorAppointmentDetails").then((m) => ({
+    default: m.TutorAppointmentDetails,
+  }))
 );
 const TutorFavorites = lazy(() =>
   import("../pages/tutor/TutorFavorites").then((m) => ({ default: m.TutorFavorites }))
@@ -317,6 +322,14 @@ export const rootRoutes: RouteObject[] = [
         ),
       },
       {
+        path: "tutor/agendamentos/:appointmentId",
+        element: (
+          <ProtectedRoute allowedRoles={[5]}>
+            <TutorAppointmentDetails />
+          </ProtectedRoute>
+        ),
+      },
+      {
         path: "tutor/agendar/:providerId",
         element: <ProtectedRoute allowedRoles={[5]}><BookingPage /></ProtectedRoute>,
       },
@@ -403,9 +416,8 @@ export const rootRoutes: RouteObject[] = [
         element: dashboardOnly(DASHBOARD_ACCESS["/dashboard/orders"], <Orders />),
       },
       {
-        // Tela demonstrativa (dados fictícios, fora do menu); restrita a parceiros.
-        path: "customers",
-        element: dashboardOnly(DASHBOARD_ACCESS["/dashboard/customers"], <Customers />),
+        path: "orders/:orderId",
+        element: dashboardOnly(DASHBOARD_ACCESS["/dashboard/orders"], <OrderDetails />),
       },
       {
         path: "products",

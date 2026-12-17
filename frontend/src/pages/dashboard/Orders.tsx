@@ -1,177 +1,189 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { AlertCircle, Clock, DollarSign, Package, RefreshCw, ShoppingBag } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
-import { OrdersPagination } from '../../components/orders/OrdersPagination';
-import { Button } from '../../components/ui/button';
-import { Input } from '../../components/ui/input';
-import { Badge } from '../../components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table';
-import { StatCard } from '../../components/dashboard/StatCard';
-import { 
-  Search, 
-  Package, 
-  Clock, 
-  DollarSign, 
-  Eye, 
-  ShoppingBag,
-  AlertCircle,
-  RefreshCw,
-  CheckCircle,
-  Truck,
-  XCircle,
-  User,
-  Mail,
-  Phone,
-  Receipt
-} from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
-import { HamsterLoader } from "../../components/ui/HamsterLoader";
-import { OrderShippingAddress } from "../../components/orders/OrderShippingAddress";
 import {
-  orderService,
+  FilterSelect,
+  ListCard,
+  ListCell,
+  ListMessage,
+  ListRow,
+  ListTable,
+  SearchField,
+} from '../../components/dashboard/ListCard';
+import { ListPagination } from '../../components/dashboard/ListPagination';
+import { PageHeader } from '../../components/dashboard/PageHeader';
+import { StatCard } from '../../components/dashboard/StatCard';
+import { ProductThumb } from '../../components/orders/ProductThumb';
+import { Button } from '../../components/ui/button';
+import { HamsterLoader } from '../../components/ui/HamsterLoader';
+import { SituationPill } from '../../components/ui/situation-banner';
+import { ApiError } from '../../lib/httpClient';
+import { orderItemsTitle, storeOrderSituation } from '../../lib/orderProgress';
+import {
   formatBRL,
   formatOrderDateTime,
-  getOrderStatusBadge,
+  orderService,
   type Order,
-} from "../../lib/services/orderService";
-import { ApiError } from "../../lib/httpClient";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "../../components/ui/dialog";
+} from '../../lib/services/orderService';
 
-function StatusIcon({ variant }: { variant: string }) {
-  switch (variant) {
-    case 'completed':
-      return <CheckCircle className="w-3.5 h-3.5" />;
-    case 'shipped':
-      return <Truck className="w-3.5 h-3.5" />;
-    case 'preparing':
-      return <Package className="w-3.5 h-3.5" />;
-    case 'paid':
-      return <CheckCircle className="w-3.5 h-3.5" />;
-    case 'cancelled':
-      return <XCircle className="w-3.5 h-3.5" />;
-    case 'pending':
-    default:
-      return <Clock className="w-3.5 h-3.5" />;
-  }
-}
+const STATUSES = ['AGUARDANDO_PAGAMENTO', 'PAGO', 'PREPARANDO', 'ENVIADO', 'CONCLUIDO', 'CANCELADO'];
+const STATUS_OPTIONS: [string, string][] = [
+  ['all', 'Todas as situações'],
+  ...STATUSES.map((status): [string, string] => [status, storeOrderSituation(status).title]),
+];
+const COLUMNS = [
+  { label: 'Pedido' },
+  { label: 'Cliente' },
+  { label: 'Data' },
+  { label: 'Situação' },
+  { label: 'Total', right: true },
+  { label: 'Ações', right: true },
+];
 
-function OrderStatusPill({ status, className }: { status: string; className: string }) {
-  const badge = getOrderStatusBadge(status);
+function OrderRow({ order }: { order: Order }) {
+  const code = order.id.slice(0, 8).toUpperCase();
+  const { date, time } = formatOrderDateTime(order.created_at);
+  const { tone, title } = storeOrderSituation(order.status);
+  const address = order.shipping_address;
   return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold ${className}`}>
-      <StatusIcon variant={badge.variant} />
-      {badge.label}
-    </span>
+    <ListRow>
+      <ListCell wide>
+        <div className="flex items-center gap-3 md:w-56">
+          <ProductThumb src={order.items?.[0]?.product?.image_url} className="size-12 rounded-lg" />
+          <div className="min-w-0">
+            <p className="line-clamp-2 break-words font-bold text-slate-900">{orderItemsTitle(order)}</p>
+            <p className="text-xs text-slate-600">#{code}</p>
+          </div>
+        </div>
+      </ListCell>
+      <ListCell label="Cliente">
+        <p className="break-words font-medium text-slate-900">
+          {order.customer?.full_name || order.customer?.email || 'Cliente'}
+        </p>
+        {address && (
+          <p className="break-words text-xs text-slate-600">
+            {address.bairro}, {address.cidade}/{address.estado}
+          </p>
+        )}
+      </ListCell>
+      <ListCell label="Data">
+        <p className="text-slate-900">{date}</p>
+        <p className="text-xs text-slate-600">{time}</p>
+      </ListCell>
+      <ListCell label="Situação">
+        <SituationPill tone={tone} title={title} icon={tone === 'action' ? Package : undefined} />
+      </ListCell>
+      <ListCell label="Total" right>
+        <span className="whitespace-nowrap font-bold text-slate-900">{formatBRL(order.total_price)}</span>
+      </ListCell>
+      <ListCell right wide>
+        <Button asChild variant="soft" size="sm" className="max-md:w-full">
+          <Link to={`/dashboard/orders/${order.id}`} aria-label={`Ver detalhes do pedido #${code}`}>
+            Ver pedido
+          </Link>
+        </Button>
+      </ListCell>
+    </ListRow>
   );
-}
-
-function itemsSummary(order: Order) {
-  return order.items && order.items.length > 0
-    ? order.items.map((i) => `${i.quantity}x ${i.product?.name || 'Item'}`).join(', ')
-    : 'Sem itens';
-}
-
-function customerLabel(order: Order) {
-  return order.customer?.full_name || order.customer?.email || 'Cliente';
 }
 
 export function Orders() {
   const { user } = useAuth();
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [searchTerm, setSearchTerm] = useState('');
   const [query, setQuery] = useState('');
-  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [status, setStatus] = useState('all');
+  // A busca vai à API: espera a pessoa parar de digitar.
+  useEffect(() => {
+    const term = searchTerm.trim();
+    if (term === query) return;
+    const timer = setTimeout(() => {
+      setQuery(term);
+      setPage(1);
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [searchTerm, query]);
+
   const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
-    queryKey: ['provider-orders', user?.id, page, query],
-    queryFn: ({ signal }) => orderService.listProviderOrdersPage(page, query, signal),
+    queryKey: ['provider-orders', user?.id, page, pageSize, query, status],
+    queryFn: ({ signal }) =>
+      orderService.listProviderOrdersPage(page, query, signal, {
+        limit: pageSize,
+        status: status === 'all' ? undefined : status,
+      }),
     enabled: !!user,
+    // Troca de página ou filtro sem piscar; nunca entre contas diferentes.
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[1] === user?.id ? keepPreviousData(previous) : undefined,
   });
   const orders = data?.orders ?? [];
-  const filteredOrders = orders;
-  const kpis = data?.summary;
+  const kpis = isError ? undefined : data?.summary;
   useEffect(() => {
     if (data && page > Math.max(1, data.totalPages)) setPage(Math.max(1, data.totalPages));
   }, [data, page]);
-  function search() { setQuery(searchTerm.trim()); setPage(1); }
+  const filtered = !!query || status !== 'all';
 
   // Tratamento específico de erro de parceiro não cadastrado (403)
   const isForbiddenError =
     error instanceof ApiError && (error.status === 403 || error.code === 'FORBIDDEN');
 
-  const summaryHint = kpis
-    ? 'Pedidos pagos ou em etapa posterior criados neste mês (horário de São Paulo).'
-    : undefined;
-
   return (
-    <div className="space-y-6 pb-8 min-w-0">
-      <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-slate-900">Pedidos</h1>
-          <p className="mt-1 text-slate-600">Gerencie e acompanhe os pedidos da sua loja.</p>
-        </div>
+    <div className="min-w-0 space-y-6 pb-8">
+      <PageHeader title="Pedidos" description="Veja o que separar e para onde cada pedido vai." />
 
-        <form
-          role="search"
-          className="flex w-full gap-2 md:w-auto"
-          onSubmit={(e) => { e.preventDefault(); search(); }}
-        >
-          <div className="relative flex-1 md:w-72">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
-            <Input
-              type="search"
-              placeholder="ID do pedido ou cliente"
-              value={searchTerm}
-              onChange={(e) => { setSearchTerm(e.target.value); if (!e.target.value) { setQuery(''); setPage(1); } }}
-              aria-label="Buscar pedidos por ID ou cliente"
-              maxLength={100}
-              disabled={isLoading || isError}
-              className="pl-9"
-            />
-          </div>
-          <Button type="submit" disabled={isLoading || isError}>Buscar</Button>
-        </form>
-      </header>
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6">
-        <StatCard title="Total de pedidos" value={isError || !kpis ? '—' : kpis.totalOrders} icon={ShoppingBag} />
+      <div className="grid gap-4 sm:grid-cols-3">
         <StatCard
           title="Em andamento"
-          value={isError || !kpis ? '—' : kpis.pendingOrders}
+          value={kpis?.pendingOrders ?? '—'}
           icon={Clock}
-          tone="warning"
-          hint="Aguardando pagamento, pagos, em preparação ou enviados."
+          tone="action"
+          hint="De aguardando pagamento até enviado."
+        />
+        <StatCard
+          title="Total de pedidos"
+          value={kpis?.totalOrders ?? '—'}
+          icon={ShoppingBag}
+          hint="Desde o início da loja."
         />
         <StatCard
           title="Vendas reconhecidas no mês"
-          value={isError || !kpis ? '—' : formatBRL(kpis.monthlyRevenue)}
+          value={kpis ? formatBRL(kpis.monthlyRevenue) : '—'}
           icon={DollarSign}
-          tone="action"
-          hint={summaryHint}
+          hint="Pedidos pagos criados neste mês."
         />
       </div>
 
-      {isLoading && (
-        <Card>
-          <CardContent className="flex items-center justify-center p-16">
-            <HamsterLoader message="Carregando pedidos da loja..." size="sm" />
-          </CardContent>
-        </Card>
-      )}
-
-      {!isLoading && isError && (
-        <Card role="alert" className="border-red-200">
-          <CardContent className="flex flex-col items-center p-10 text-center">
-            <AlertCircle className="mb-4 h-10 w-10 text-red-600" aria-hidden="true" />
-            <h2 className="mb-2 text-xl font-semibold text-slate-900">
+      <ListCard
+        title="Lista de pedidos"
+        search={
+          <SearchField
+            label="Buscar pedidos por ID ou cliente"
+            placeholder="Buscar por ID do pedido ou cliente"
+            value={searchTerm}
+            onChange={setSearchTerm}
+          />
+        }
+        filters={
+          <FilterSelect
+            label="Filtrar por situação"
+            value={status}
+            onChange={(value) => { setStatus(value); setPage(1); }}
+            options={STATUS_OPTIONS}
+          />
+        }
+      >
+        {isLoading ? (
+          <HamsterLoader message="Carregando pedidos da loja..." size="sm" />
+        ) : isError ? (
+          <ListMessage alert>
+            <AlertCircle className="h-10 w-10 text-red-600" aria-hidden="true" />
+            <h3 className="text-lg font-bold text-slate-900">
               {isForbiddenError ? 'Acesso restrito' : 'Falha ao carregar pedidos'}
-            </h2>
-            <p className="mb-6 max-w-md text-sm text-slate-600">
+            </h3>
+            <p className="max-w-md text-sm">
               {isForbiddenError
                 ? 'Esta área é exclusiva para parceiros comerciais cadastrados e aprovados.'
                 : error instanceof Error
@@ -179,246 +191,43 @@ export function Orders() {
                 : 'Não foi possível carregar os pedidos da loja. Verifique sua conexão e tente novamente.'}
             </p>
             {!isForbiddenError && (
-              <Button onClick={() => refetch()} disabled={isFetching}>
+              <Button className="mt-2" onClick={() => refetch()} disabled={isFetching}>
                 <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} aria-hidden="true" />
                 Tentar novamente
               </Button>
             )}
-          </CardContent>
-        </Card>
-      )}
-
-      {!isLoading && !isError && (
-        <Card className="overflow-hidden">
-          <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0 border-b border-slate-100">
-            <CardTitle className="text-lg">Lista de pedidos</CardTitle>
-            <Badge variant="outline">
-              {data?.total ?? 0} {query ? 'encontrados' : 'no total'}
-            </Badge>
-          </CardHeader>
-
-          {filteredOrders.length === 0 ? (
-            <CardContent className="p-12 text-center text-slate-600">
-              {query ? (
-                <p>Nenhum pedido encontrado para "{query}".</p>
-              ) : (
-                <div className="flex flex-col items-center justify-center gap-2">
-                  <ShoppingBag className="h-10 w-10 text-slate-400" aria-hidden="true" />
-                  <p className="font-medium text-slate-700">Nenhum pedido recebido ainda.</p>
-                  <p className="text-sm text-slate-600">Os pedidos feitos no Shopping aparecerão aqui.</p>
-                </div>
-              )}
-            </CardContent>
-          ) : (
-            <>
-              {/* Celular: lista em cartões, sem rolagem horizontal */}
-              <ul className="divide-y divide-slate-100 md:hidden" aria-label="Pedidos">
-                {filteredOrders.map((order) => {
-                  const { date, time } = formatOrderDateTime(order.created_at);
-                  const statusBadge = getOrderStatusBadge(order.status);
-                  const code = order.id.slice(0, 8).toUpperCase();
-                  return (
-                    <li key={order.id} className="space-y-2 p-4">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="font-semibold text-slate-900">#{code}</p>
-                          <p className="text-sm text-slate-600">{date} · {time}</p>
-                        </div>
-                        <OrderStatusPill status={order.status} className={statusBadge.className} />
-                      </div>
-                      <p className="truncate text-sm text-slate-700">{customerLabel(order)}</p>
-                      <p className="truncate text-sm text-slate-600">{itemsSummary(order)}</p>
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="font-bold text-slate-900">{formatBRL(order.total_price)}</span>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setSelectedOrder(order)}
-                          aria-label={`Detalhes do pedido #${code}`}
-                        >
-                          <Eye className="mr-1.5 h-4 w-4" aria-hidden="true" />
-                          Detalhes
-                        </Button>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-
-              {/* Desktop/tablet: tabela do design system */}
-              <div className="hidden md:block">
-                <Table>
-                  <TableHeader className="bg-slate-50/80 text-xs uppercase">
-                    <TableRow>
-                      <TableHead className="pl-6 font-semibold">Pedido</TableHead>
-                      <TableHead className="font-semibold">Data</TableHead>
-                      <TableHead className="font-semibold">Cliente</TableHead>
-                      <TableHead className="font-semibold">Itens</TableHead>
-                      <TableHead className="text-right font-semibold">Total</TableHead>
-                      <TableHead className="font-semibold">Status</TableHead>
-                      <TableHead className="pr-6 text-right font-semibold">Ação</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredOrders.map((order) => {
-                      const { date, time } = formatOrderDateTime(order.created_at);
-                      const statusBadge = getOrderStatusBadge(order.status);
-                      const code = order.id.slice(0, 8).toUpperCase();
-                      const items = itemsSummary(order);
-                      return (
-                        <TableRow key={order.id}>
-                          <TableCell className="pl-6 font-semibold text-slate-900" title={order.id}>#{code}</TableCell>
-                          <TableCell>
-                            <div className="font-medium text-slate-900">{date}</div>
-                            <div className="text-xs text-slate-600">{time}</div>
-                          </TableCell>
-                          <TableCell>
-                            <div className="font-medium text-slate-900">{order.customer?.full_name || 'Cliente'}</div>
-                            {order.customer?.email && (
-                              <div className="text-xs text-slate-600">{order.customer.email}</div>
-                            )}
-                          </TableCell>
-                          <TableCell>
-                            <div className="max-w-[220px] truncate text-slate-700" title={items}>{items}</div>
-                          </TableCell>
-                          <TableCell className="text-right font-bold text-slate-900">{formatBRL(order.total_price)}</TableCell>
-                          <TableCell>
-                            <OrderStatusPill status={order.status} className={statusBadge.className} />
-                          </TableCell>
-                          <TableCell className="pr-6 text-right">
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => setSelectedOrder(order)}
-                              aria-label={`Ver detalhes do pedido #${code}`}
-                              title="Ver detalhes"
-                            >
-                              <Eye className="h-5 w-5 text-slate-600" aria-hidden="true" />
-                            </Button>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
-                  </TableBody>
-                </Table>
-              </div>
-            </>
-          )}
-
-          {data && <OrdersPagination page={page} totalPages={data.totalPages} total={data.total} busy={isFetching} onPage={setPage} />}
-        </Card>
-      )}
-
-      {/* Modal de Detalhes do Pedido Recebido */}
-      {selectedOrder && (
-        <Dialog open={Boolean(selectedOrder)} onOpenChange={(open) => !open && setSelectedOrder(null)}>
-          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-xl font-bold text-slate-900">
-                <Receipt className="w-5 h-5 text-[var(--color-primary-700)]" />
-                Pedido #{selectedOrder.id.slice(0, 8).toUpperCase()}
-              </DialogTitle>
-              <DialogDescription className="text-sm text-slate-500">
-                Recebido em {formatOrderDateTime(selectedOrder.created_at).date} às{' '}
-                {formatOrderDateTime(selectedOrder.created_at).time}
-              </DialogDescription>
-            </DialogHeader>
-
-            <div className="space-y-5 pt-2">
-              {/* Status do pedido */}
-              <div className="bg-slate-50 p-3.5 rounded-xl flex items-center justify-between border border-slate-100">
-                <span className="text-xs font-semibold text-slate-600 uppercase">Status</span>
-                <span
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
-                    getOrderStatusBadge(selectedOrder.status).className
-                  }`}
-                >
-                  <StatusIcon variant={getOrderStatusBadge(selectedOrder.status).variant} />
-                  {getOrderStatusBadge(selectedOrder.status).label}
-                </span>
-              </div>
-
-              {/* Informações do Cliente */}
-              {selectedOrder.customer && (
-                <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-2">
-                  <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
-                    Dados do Cliente
-                  </h4>
-                  <div className="flex items-center gap-2 text-sm text-slate-700">
-                    <User className="w-4 h-4 text-slate-400 shrink-0" />
-                    <span className="font-medium">{selectedOrder.customer.full_name || 'Nome não informado'}</span>
-                  </div>
-                  {selectedOrder.customer.email && (
-                    <div className="flex items-center gap-2 text-sm text-slate-600">
-                      <Mail className="w-4 h-4 text-slate-400 shrink-0" />
-                      <span className="min-w-0 break-words">{selectedOrder.customer.email}</span>
-                    </div>
-                  )}
-                  {selectedOrder.customer.phone && (
-                    <div className="flex items-center gap-2 text-sm text-slate-600">
-                      <Phone className="w-4 h-4 text-slate-400 shrink-0" />
-                      <span>{selectedOrder.customer.phone}</span>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Endereço de entrega (cópia gravada no pedido) */}
-              <OrderShippingAddress address={selectedOrder.shipping_address} />
-
-              {/* Itens do Pedido */}
-              <div>
-                <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                  Itens do Pedido
-                </h4>
-                <div className="space-y-2 border border-slate-100 rounded-xl divide-y divide-slate-100 overflow-hidden">
-                  {selectedOrder.items && selectedOrder.items.length > 0 ? (
-                    selectedOrder.items.map((item) => (
-                      <div key={item.id} className="p-3 flex items-center justify-between gap-3 text-sm">
-                        <div className="flex items-center gap-3 min-w-0">
-                          {item.product?.image_url ? (
-                            <img
-                              src={item.product.image_url}
-                              alt={item.product?.name || 'Produto'}
-                              className="w-10 h-10 rounded-lg object-cover border border-slate-200 shrink-0"
-                            />
-                          ) : (
-                            <div className="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center shrink-0 text-slate-400">
-                              <Package className="w-5 h-5" />
-                            </div>
-                          )}
-                          <div className="min-w-0">
-                            <p className="font-medium text-slate-800 line-clamp-2 break-words">
-                              {item.product?.name || 'Produto'}
-                            </p>
-                            <p className="text-xs text-slate-600">
-                              {item.quantity}x {formatBRL(item.unit_price)}
-                              {item.product?.sku ? ` · SKU: ${item.product.sku}` : ''}
-                            </p>
-                          </div>
-                        </div>
-                        <span className="font-bold text-slate-900 shrink-0">
-                          {formatBRL(item.line_total || Number(item.unit_price) * item.quantity)}
-                        </span>
-                      </div>
-                    ))
-                  ) : (
-                    <p className="p-4 text-sm text-slate-500 text-center">Nenhum detalhe de itens disponível.</p>
-                  )}
-                </div>
-              </div>
-
-              {/* Resumo Financeiro */}
-              <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 flex justify-between items-center">
-                <span className="font-bold text-slate-700">Valor Total</span>
-                <span className="text-xl font-extrabold text-slate-900">
-                  {formatBRL(selectedOrder.total_price)}
-                </span>
-              </div>
-            </div>
-          </DialogContent>
-        </Dialog>
-      )}
+          </ListMessage>
+        ) : orders.length === 0 ? (
+          <ListMessage>
+            <ShoppingBag className="h-10 w-10 text-[var(--color-secondary-700)]" aria-hidden="true" />
+            {query ? (
+              <p>Nenhum pedido encontrado para "{query}"{status !== 'all' && ' nesta situação'}.</p>
+            ) : filtered ? (
+              <p>Nenhum pedido nesta situação.</p>
+            ) : (
+              <>
+                <p className="font-medium">Nenhum pedido recebido ainda.</p>
+                <p className="text-sm">Os pedidos feitos no Shopping aparecerão aqui.</p>
+              </>
+            )}
+          </ListMessage>
+        ) : (
+          <ListTable columns={COLUMNS}>
+            {orders.map((order) => <OrderRow key={order.id} order={order} />)}
+          </ListTable>
+        )}
+        {!isError && !!data?.total && (
+          <ListPagination
+            page={page}
+            pageSize={pageSize}
+            total={data.total}
+            nouns={['pedido', 'pedidos']}
+            busy={isFetching}
+            onPage={setPage}
+            onPageSize={(size) => { setPageSize(size); setPage(1); }}
+          />
+        )}
+      </ListCard>
     </div>
   );
 }

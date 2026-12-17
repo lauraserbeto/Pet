@@ -1,53 +1,42 @@
-import { CalendarX2, CheckCircle2, Clock, CreditCard, type LucideIcon } from "lucide-react";
-import { Steps } from "./ui/steps";
-import {
-  appointmentSteps,
-  tutorSituation,
-  type AppointmentTone,
-} from "../lib/appointmentProgress";
+import type { ReactNode } from "react";
+import { CalendarCheck, CreditCard, PawPrint, Send, type LucideIcon } from "lucide-react";
+import { appointmentSteps, tutorSituation, type AppointmentStep } from "../lib/appointmentProgress";
 import type { Appointment } from "../lib/services/appointmentService";
-import { cn } from "../lib/utils";
+import { IconSteps } from "./ui/icon-steps";
+import { SituationBanner } from "./ui/situation-banner";
 
-const TONES: Record<AppointmentTone, { icon: LucideIcon; className: string }> = {
-  waiting: { icon: Clock, className: "bg-amber-50 text-amber-800" },
-  action: {
-    icon: CreditCard,
-    className: "bg-[var(--color-primary-50)] text-[var(--color-primary-700)]",
-  },
-  success: { icon: CheckCircle2, className: "bg-emerald-50 text-emerald-700" },
-  ended: { icon: CalendarX2, className: "bg-slate-100 text-slate-700" },
+const ICONS: Record<AppointmentStep, LucideIcon> = {
+  Solicitação: Send,
+  Pagamento: CreditCard,
+  Confirmação: CalendarCheck,
+  Atendimento: PawPrint,
 };
 
-/** Destaque da tela da solicitação: situação, próximo passo e etapas. */
-export function AppointmentSituation({ appointment }: { appointment: Appointment }) {
-  const { tone, title, message } = tutorSituation(appointment);
+/** Destaque do agendamento: situação, próximo passo, etapas e, se houver, o que fazer agora. */
+export function AppointmentSituation({
+  appointment,
+  children,
+}: {
+  appointment: Appointment;
+  children?: ReactNode;
+}) {
   const progress = appointmentSteps(appointment);
-  const { icon: Icon, className } = TONES[tone];
   return (
-    <div className="space-y-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-      <div role="status" className="flex items-start gap-4">
-        <span
-          className={cn(
-            "flex size-12 shrink-0 items-center justify-center rounded-full",
-            className
-          )}
-        >
-          <Icon className="size-6" aria-hidden="true" />
-        </span>
-        <div>
-          <p className="text-lg font-bold text-slate-900 font-[family-name:var(--font-display)]">
-            {title}
-          </p>
-          <p className="mt-0.5 text-slate-600">{message}</p>
-        </div>
-      </div>
+    <section
+      aria-label="Situação do agendamento"
+      className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+    >
+      <SituationBanner {...tutorSituation(appointment)} large />
       {progress && (
-        <Steps
-          label="Etapas do agendamento"
-          steps={progress.steps}
-          current={progress.current}
-        />
+        <div className="p-6 sm:px-4 sm:py-8">
+          <IconSteps
+            label="Etapas do agendamento"
+            steps={progress.steps.map((label) => ({ label, icon: ICONS[label] }))}
+            current={progress.current}
+          />
+        </div>
       )}
-    </div>
+      {children}
+    </section>
   );
 }

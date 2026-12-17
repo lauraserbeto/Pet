@@ -17,14 +17,21 @@ const actions: { status: PartnerAppointmentStatus; label: string; confirm: strin
 export function PartnerAppointmentActions({
   appointment,
   now,
+  onOpenChange,
 }: {
   appointment: Appointment;
   now: number;
+  /** Avisa quando a confirmação abre e fecha. */
+  onOpenChange?: (open: boolean) => void;
 }) {
-  const [selection, setSelection] = useState<{
+  const [selection, setSelectionState] = useState<{
     status: PartnerAppointmentStatus;
     appointment: Appointment;
   } | null>(null);
+  const setSelection = (value: typeof selection) => {
+    setSelectionState(value);
+    onOpenChange?.(!!value);
+  };
   const mutation = useUpdateAppointmentStatus();
   const trigger = useRef<HTMLButtonElement | null>(null);
   const running = useRef(false);

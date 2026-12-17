@@ -6,6 +6,7 @@ import { paymentRows } from "../../lib/paymentDetails";
 import type { Order } from "../../lib/services/orderService";
 import { paymentConfirmed, paymentService, paymentUrl } from "../../lib/services/paymentService";
 import { Button } from "../ui/button";
+import { InfoCard, InfoRows } from "../ui/info-card";
 import { OrderReceipt } from "./OrderReceipt";
 
 /** Como o pedido foi pago, com o comprovante; antes disso, o botão de pagar. */
@@ -22,13 +23,7 @@ export function OrderPayment({ order }: { order: Order }) {
   });
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <h2 className="flex items-center gap-3 text-lg font-bold text-slate-900">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary-50)] text-[var(--color-primary-700)]">
-          <CreditCard className="size-5" aria-hidden="true" />
-        </span>
-        Pagamento
-      </h2>
+    <InfoCard icon={CreditCard} title="Pagamento" tone="orange">
       {order.status === "AGUARDANDO_PAGAMENTO" ? (
         <p className="text-slate-700">Este pedido ainda não foi pago.</p>
       ) : !paid ? (
@@ -38,14 +33,7 @@ export function OrderPayment({ order }: { order: Order }) {
           Carregando dados do pagamento...
         </p>
       ) : (
-        <dl className="space-y-2 text-sm">
-          {paymentRows(receipt.data?.payment).map(([label, value]) => (
-            <div key={label} className="flex flex-wrap justify-between gap-x-4">
-              <dt className="text-slate-600">{label}</dt>
-              <dd className="break-words font-semibold text-slate-900">{value}</dd>
-            </div>
-          ))}
-        </dl>
+        <InfoRows rows={paymentRows(receipt.data?.payment)} />
       )}
       {order.status === "AGUARDANDO_PAGAMENTO" && (
         <Button asChild className="mt-auto w-full">
@@ -57,6 +45,6 @@ export function OrderPayment({ order }: { order: Order }) {
           <OrderReceipt order={order} />
         </div>
       )}
-    </section>
+    </InfoCard>
   );
 }

@@ -72,11 +72,12 @@ for (const kind of ["hotel", "sitter"] as const) {
     });
     expect(confirmed.status()).toBe(200);
     await page.getByRole("button", { name: "Atualizar", exact: true }).click();
-    await expect(card.getByText("Confirmado", { exact: true })).toBeVisible();
-    await card.getByRole("button", { name: "Cancelar agendamento" }).click();
+    await expect(card.getByText("Tudo certo com o seu agendamento", { exact: true })).toBeVisible();
+    await card.getByRole("link", { name: /^Ver detalhes de/ }).click();
+    await page.getByRole("button", { name: "Cancelar agendamento" }).click();
     await page.getByRole("button", { name: "Confirmar cancelamento" }).click();
-    await expect(card.getByText("Cancelado", { exact: true })).toBeVisible();
-    if (kind === "hotel") await expect(card.getByText(/Estornado \(simulado\)/)).toBeVisible();
+    await expect(page.getByText("Este agendamento foi cancelado", { exact: true })).toBeVisible();
+    if (kind === "hotel") await expect(page.getByText(/Estornado \(simulado\)/)).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true
     );

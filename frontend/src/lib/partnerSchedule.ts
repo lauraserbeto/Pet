@@ -1,4 +1,5 @@
 import { addDays, startOfDay, startOfWeek } from "date-fns";
+import type { SituationTone } from "../components/ui/situation-banner";
 import type { Appointment, PartnerAppointmentStatus } from "./services/appointmentService";
 
 export function scheduleDays(date: Date, view: "day" | "week") {
@@ -43,13 +44,48 @@ export function partnerCanTransition(
   return item.status === "CONFIRMADO" && now >= start;
 }
 
-export function partnerStatusLabel(item: Appointment) {
-  if (item.status !== "PENDENTE") return undefined;
-  return item.payment_policy === "PRE_PAGO"
-    ? "Aguardando pagamento do tutor"
-    : item.payment_policy === "PRESENCIAL"
-      ? "Aguardando sua confirmação"
-      : "Política de pagamento não informada";
+/** Situação do agendamento em linguagem do parceiro: o que é e o que fazer. */
+export function partnerSituation(
+  item: Appointment,
+  now: number
+): { tone: SituationTone; title: string; message: string } {
+  const started = new Date(item.start_time).getTime() <= now;
+  switch (item.status) {
+    case "PENDENTE":
+      if (item.payment_policy === "PRE_PAGO")
+        return {
+          tone: "waiting",
+          title: "Aguardando pagamento do tutor",
+          message: "Você poderá responder depois que ele pagar.",
+        };
+      return {
+        tone: "action",
+        title: "Nova solicitação",
+        message: started
+          ? "O horário já começou. Confira com o tutor antes de responder."
+          : "Pagamento presencial, direto com você.",
+      };
+    case "AGUARDANDO_CONFIRMACAO":
+      return {
+        tone: "action",
+        title: "Nova solicitação",
+        message: "O tutor já pagou e espera sua resposta.",
+      };
+    case "CONFIRMADO":
+      return {
+        tone: "success",
+        title: "Confirmado",
+        message: started
+          ? "Quando o atendimento terminar, marque como concluído."
+          : "O tutor já sabe que você vai atender.",
+      };
+    case "CONCLUIDO":
+      return { tone: "success", title: "Concluído", message: "Atendimento realizado." };
+    case "RECUSADO":
+      return { tone: "ended", title: "Recusado", message: "Você não aceitou esta solicitação." };
+    default:
+      return { tone: "ended", title: "Cancelado", message: "Este atendimento não vai acontecer." };
+  }
 }
 
 export function appointmentSnapshot(item: Appointment) {

@@ -1,4 +1,5 @@
 const { z } = require('zod');
+const { ORDER_STATUS } = require('../constants/orderStatus');
 
 const orderIdParamsSchema = z.object({
   orderId: z.string().uuid('orderId inválido'),
@@ -11,6 +12,7 @@ const orderIdParamsSchema = z.object({
 const listOrdersQuerySchema = z.object({
   view: z.enum(['page']).optional(),
   q: z.string().trim().max(100).optional(),
+  status: z.enum(Object.values(ORDER_STATUS), { message: 'Situação inválida' }).optional(),
   page: z.coerce.number().int().min(1, 'Página mínima: 1').max(1000000, 'Página fora do limite').default(1),
   limit: z.coerce.number().int().min(1, 'Limite mínimo: 1').max(100, 'Limite máximo: 100').default(20),
 });

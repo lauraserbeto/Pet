@@ -70,13 +70,14 @@ class OrderController {
   /** GET /api/v1/orders/received e GET /api/v1/providers/orders — Pedidos recebidos pelo parceiro */
   async listReceived(req, res, next) {
     try {
-      const { page, limit, view, q } = listOrdersQuerySchema.parse(req.query);
+      const { page, limit, view, q, status } = listOrdersQuerySchema.parse(req.query);
 
       const result = await listProviderOrdersUseCase.execute({
         userId: req.userId,
         page,
         limit,
         q,
+        status,
         includeSummary: view === 'page',
       });
 

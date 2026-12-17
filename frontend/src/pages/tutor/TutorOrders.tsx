@@ -7,7 +7,8 @@ import { ShoppingBag, AlertCircle, RefreshCw, Store } from "lucide-react";
 import { HamsterLoader } from "../../components/ui/HamsterLoader";
 import { Button } from "../../components/ui/button";
 import { OrderReviews } from "../../components/orders/OrderReviews";
-import { OrderSituation } from "../../components/orders/OrderSituation";
+import { SituationBanner } from "../../components/ui/situation-banner";
+import { orderItemsTitle, orderSituation } from "../../lib/orderProgress";
 import { OrderThumbs } from "../../components/orders/ProductThumb";
 import { paymentUrl } from "../../lib/services/paymentService";
 import {
@@ -17,26 +18,18 @@ import {
   type Order,
 } from "../../lib/services/orderService";
 
-function itemsTitle(order: Order) {
-  const [first, ...rest] = order.items || [];
-  if (!first) return "Itens sob processamento";
-  const name = first.product?.name || "Produto";
-  if (!rest.length) return name;
-  return `${name} e mais ${rest.length} ${rest.length === 1 ? "produto" : "produtos"}`;
-}
-
 function OrderCard({ order }: { order: Order }) {
   const code = order.id.slice(0, 8).toUpperCase();
   const units = (order.items || []).reduce((sum, item) => sum + item.quantity, 0);
   return (
     <li className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <OrderSituation status={order.status} />
+      <SituationBanner {...orderSituation(order.status)} />
       <div className="flex flex-col gap-5 p-5 md:flex-row md:items-center">
         <div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row sm:items-center">
           <OrderThumbs items={order.items || []} />
           <div className="min-w-0">
             <h2 className="line-clamp-2 break-words text-base font-bold text-slate-900">
-              {itemsTitle(order)}
+              {orderItemsTitle(order)}
             </h2>
             {order.provider?.business_name && (
               <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-700">

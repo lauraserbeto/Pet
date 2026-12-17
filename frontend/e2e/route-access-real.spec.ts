@@ -94,7 +94,7 @@ for (const width of [1280, 390]) {
       // A evidência precisa incluir o resultado da API, não apenas o título durante o loader.
       if (role === 1) {
         // A lista é paginada: a busca garante a conta na primeira página.
-        await page.getByPlaceholder("Buscar por nome ou e-mail...").fill(account.email);
+        await page.getByRole("searchbox", { name: "Buscar usuários por nome ou e-mail" }).fill(account.email);
         await expect(page.getByText(account.email, { exact: true }).first()).toBeVisible();
       } else if (role === 2) await expect(page.getByRole("heading", { name: "Lista de pedidos" })).toBeVisible();
       else if (role === 5) await expect(page.getByRole("heading", { name: "Cadastre seu primeiro pet" })).toBeVisible();

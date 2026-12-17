@@ -1,15 +1,25 @@
 import React, { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { Eye, CheckCircle2, XCircle, Clock, Image as ImageIcon, Search, Loader2 } from 'lucide-react';
+import { Eye, CheckCircle2, XCircle, Clock, Image as ImageIcon, Loader2 } from 'lucide-react';
 import { HamsterLoader } from '../../components/ui/HamsterLoader';
 import { userService } from '../../lib/services/userService';
 import { usePagedList } from '../../lib/hooks/usePagedList';
 import { ListPagination } from '../../components/dashboard/ListPagination';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs";
+import {
+  FilterSelect,
+  ListCard,
+  ListCell,
+  ListError,
+  ListMessage,
+  ListRow,
+  ListTable,
+  SearchField,
+  SegmentedFilter,
+} from "../../components/dashboard/ListCard";
+import { PageHeader } from "../../components/dashboard/PageHeader";
+import { SituationPill } from "../../components/ui/situation-banner";
 import { Button } from "../../components/ui/button";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
-import { Card, CardContent } from "../../components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "../../components/ui/dialog";
 
 interface SitterEvaluation {
@@ -29,9 +39,17 @@ interface SitterEvaluation {
 
 type TabType = 'PENDING' | 'APPROVED' | 'REJECTED';
 
+const COLUMNS = [
+    { label: 'Candidato' },
+    { label: 'Solicitado em' },
+    { label: 'Situação' },
+    { label: 'Ações', right: true },
+];
+
 export const SitterEvaluations = () => {
     const [evaluations, setEvaluations] = useState<SitterEvaluation[]>([]);
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState<string | null>(null);
     const [activeTab, setActiveTab] = useState<TabType>('PENDING');
     const [searchQuery, setSearchQuery] = useState('');
     const [period, setPeriod] = useState('all');
@@ -50,11 +68,13 @@ export const SitterEvaluations = () => {
     const fetchEvaluations = async () => {
         try {
             setLoading(true);
+            setLoadError(null);
             const data = await userService.getEvaluations(activeTab);
             setEvaluations(data || []);
         } catch (error: any) {
             console.error('Error fetching evaluations:', error);
-            toast.error(error.message || 'Erro ao buscar avaliações.');
+            setEvaluations([]);
+            setLoadError(error.message || 'Erro ao buscar avaliações.');
         } finally {
             setLoading(false);
         }
@@ -142,131 +162,113 @@ export const SitterEvaluations = () => {
     const getStatusBadge = (status: string) => {
         switch (status) {
             case 'PENDING':
-                return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 border border-amber-200">Pendente</span>;
+                return <SituationPill tone="action" title="Para analisar" icon={Clock} />;
             case 'APPROVED':
-                return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-200">Aprovado</span>;
+                return <SituationPill tone="success" title="Aprovado" />;
             case 'REJECTED':
-                return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 border border-red-200">Recusado</span>;
+                return <SituationPill tone="ended" title="Recusado" />;
             default:
                 return null;
         }
     };
 
     return (
-        <div className="space-y-6">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                <div>
-                    <h1 className="text-3xl font-bold text-slate-900 font-[family-name:var(--font-display)]">Avaliações de Pet Sitters</h1>
-                    <p className="text-slate-500 mt-1">Gerencie os candidatos a Pet Sitter em diferentes status na plataforma.</p>
-                </div>
-            </div>
+        <div className="min-w-0 space-y-6 pb-8">
+            <PageHeader
+                title="Avaliações de Pet Sitters"
+                description="Analise as candidaturas de quem quer ser pet sitter."
+            />
 
-            {/* Tabs Navigation */}
-            <Tabs defaultValue="PENDING" value={activeTab} onValueChange={(v) => setActiveTab(v as TabType)} className="w-full">
-                <TabsList className="bg-slate-100 mb-6">
-                    <TabsTrigger value="PENDING" className="data-[state=active]:bg-white">Pendentes</TabsTrigger>
-                    <TabsTrigger value="APPROVED" className="data-[state=active]:bg-white">Aprovados</TabsTrigger>
-                    <TabsTrigger value="REJECTED" className="data-[state=active]:bg-white">Recusados</TabsTrigger>
-                </TabsList>
-
-                {/* Painel da aba ativa: dá alvo válido ao aria-controls das abas (E-34) */}
-                <TabsContent value={activeTab} className="mt-0">
-                {/* Filters */}
-                <div className="flex flex-col sm:flex-row gap-4 items-center bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-6">
-                    <div className="relative flex-1 w-full">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                        <input 
-                            type="text" 
-                            placeholder="Buscar por nome ou e-mail..." 
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors"
+            <ListCard
+                title="Lista de candidaturas"
+                tabs={
+                    <SegmentedFilter<TabType>
+                        label="Filtrar candidaturas por situação"
+                        value={activeTab}
+                        onChange={setActiveTab}
+                        options={[
+                            ['PENDING', 'Para analisar'],
+                            ['APPROVED', 'Aprovados'],
+                            ['REJECTED', 'Recusados'],
+                        ]}
+                    />
+                }
+                search={
+                    <SearchField
+                        label="Buscar candidaturas por nome ou e-mail"
+                        placeholder="Buscar por nome ou e-mail"
+                        value={searchQuery}
+                        onChange={setSearchQuery}
+                    />
+                }
+                filters={
+                    <>
+                        <FilterSelect
+                            label="Filtrar por período da solicitação"
+                            value={period}
+                            onChange={setPeriod}
+                            options={[
+                                ['all', 'Todo o período'],
+                                ['7', 'Últimos 7 dias'],
+                                ['30', 'Últimos 30 dias'],
+                                ['90', 'Últimos 90 dias'],
+                            ]}
                         />
-                    </div>
-                    <div className="w-full sm:w-48">
-                        <Select value={period} onValueChange={setPeriod}>
-                            <SelectTrigger aria-label="Filtrar por período da solicitação">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="all">Todo o período</SelectItem>
-                                <SelectItem value="7">Últimos 7 dias</SelectItem>
-                                <SelectItem value="30">Últimos 30 dias</SelectItem>
-                                <SelectItem value="90">Últimos 90 dias</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                    <div className="w-full sm:w-48">
-                        <Select value={order} onValueChange={setOrder}>
-                            <SelectTrigger aria-label="Ordenar solicitações">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="newest">Mais recentes</SelectItem>
-                                <SelectItem value="oldest">Mais antigas</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                </div>
-
+                        <FilterSelect
+                            label="Ordenar solicitações"
+                            value={order}
+                            onChange={setOrder}
+                            options={[
+                                ['newest', 'Mais recentes'],
+                                ['oldest', 'Mais antigas'],
+                            ]}
+                        />
+                    </>
+                }
+            >
                 {loading ? (
                     <HamsterLoader size="sm" message="Carregando avaliações..." />
+                ) : loadError ? (
+                    <ListError
+                        title="Não foi possível carregar as candidaturas"
+                        message={loadError}
+                        onRetry={() => void fetchEvaluations()}
+                    />
                 ) : filteredEvaluations.length === 0 ? (
-                    <Card className="border-dashed shadow-sm">
-                        <CardContent className="flex flex-col items-center justify-center py-16 text-center">
-                            <Clock className="h-12 w-12 text-slate-300 mb-4" />
-                            <h3 className="text-lg font-bold text-slate-900 mb-1">Nenhuma avaliação encontrada</h3>
-                            <p className="text-slate-500">Não há registros para este status com os filtros atuais.</p>
-                        </CardContent>
-                    </Card>
+                    <ListMessage>
+                        <Clock className="h-10 w-10 text-[var(--color-secondary-700)]" aria-hidden="true" />
+                        <h3 className="text-lg font-bold text-slate-900">Nenhuma avaliação encontrada</h3>
+                        <p className="text-sm">Não há candidaturas nesta situação com os filtros atuais.</p>
+                    </ListMessage>
                 ) : (
-                    <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-left border-collapse">
-                                <thead>
-                                    <tr className="bg-slate-50 border-b border-slate-200">
-                                        <th className="px-6 py-4 font-semibold text-sm text-slate-600">Candidato</th>
-                                        <th className="px-6 py-4 font-semibold text-sm text-slate-600">Data da Solicitação</th>
-                                        <th className="px-6 py-4 font-semibold text-sm text-slate-600 text-center">Status</th>
-                                        <th className="px-6 py-4 font-semibold text-sm text-slate-600 text-right">Ações</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-100">
-                                    {paged.items.map((evalItem) => (
-                                        <tr key={evalItem.id} className="hover:bg-slate-50/50 transition-colors">
-                                            <td className="px-6 py-4">
-                                                <div className="flex flex-col">
-                                                    <span className="font-semibold text-slate-900">{evalItem.user?.full_name || 'Usuário'}</span>
-                                                    <span className="text-sm text-slate-500">{evalItem.user?.email}</span>
-                                                </div>
-                                            </td>
-                                            <td className="px-6 py-4 text-slate-600 text-sm">
-                                                {formatDate(evalItem.created_at)}
-                                            </td>
-                                            <td className="px-6 py-4 text-center">
-                                                {getStatusBadge(evalItem.status)}
-                                            </td>
-                                            <td className="px-6 py-4 text-right">
-                                                <Button 
-                                                    onClick={() => setSelectedEval(evalItem)}
-                                                    variant="ghost" 
-                                                    size="sm"
-                                                    className="text-primary hover:text-primary-600 hover:bg-primary-50"
-                                                >
-                                                    <Eye className="w-4 h-4 mr-2" />
-                                                    Analisar
-                                                </Button>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
+                    <>
+                        <ListTable columns={COLUMNS}>
+                            {paged.items.map((evalItem) => (
+                                <ListRow key={evalItem.id}>
+                                    <ListCell wide>
+                                        <p className="break-words font-bold text-slate-900">{evalItem.user?.full_name || 'Usuário'}</p>
+                                        <p className="break-words text-xs text-slate-600">{evalItem.user?.email}</p>
+                                    </ListCell>
+                                    <ListCell label="Solicitado em">{formatDate(evalItem.created_at)}</ListCell>
+                                    <ListCell label="Situação">{getStatusBadge(evalItem.status)}</ListCell>
+                                    <ListCell right wide>
+                                        <Button
+                                            onClick={() => setSelectedEval(evalItem)}
+                                            variant={evalItem.status === 'PENDING' ? 'default' : 'soft'}
+                                            size="sm"
+                                            className="max-md:w-full"
+                                        >
+                                            <Eye className="w-4 h-4 mr-2" aria-hidden="true" />
+                                            {evalItem.status === 'PENDING' ? 'Analisar' : 'Ver candidatura'}
+                                        </Button>
+                                    </ListCell>
+                                </ListRow>
+                            ))}
+                        </ListTable>
                         <ListPagination {...paged} nouns={['candidatura', 'candidaturas']} />
-                    </div>
+                    </>
                 )}
-                </TabsContent>
-            </Tabs>
+            </ListCard>
 
             {/* Modal de Avaliação */}
             {/* Dialog acessível (foco preso, Esc, título) — E-34 */}
@@ -300,7 +302,7 @@ export const SitterEvaluations = () => {
                             <div className="space-y-8">
                                 
                                 {/* 1. Currículo Pet */}
-                                <section className="bg-white p-6 rounded-xl border border-slate-100 shadow-sm">
+                                <section className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                                     <h4 className="text-lg font-bold text-slate-800 mb-4 flex items-center">
                                         <span className="bg-primary-100 text-primary-600 w-6 h-6 rounded-full flex items-center justify-center text-sm mr-2 font-bold">1</span>
                                         Currículo Pet
@@ -339,7 +341,7 @@ export const SitterEvaluations = () => {
                                 </section>
 
                                 {/* 2. Fotos do Ambiente */}
-                                <section className="bg-white p-6 rounded-xl border border-slate-100 shadow-sm">
+                                <section className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                                     <h4 className="text-lg font-bold text-slate-800 mb-4 flex items-center">
                                         <span className="bg-primary-100 text-primary-600 w-6 h-6 rounded-full flex items-center justify-center text-sm mr-2 font-bold">2</span>
                                         Fotos do Ambiente
@@ -373,7 +375,7 @@ export const SitterEvaluations = () => {
                                 </section>
 
                                 {/* 3. Respostas do Quiz */}
-                                <section className="bg-white p-6 rounded-xl border border-slate-100 shadow-sm">
+                                <section className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                                     <h4 className="text-lg font-bold text-slate-800 mb-4 flex items-center">
                                         <span className="bg-primary-100 text-primary-600 w-6 h-6 rounded-full flex items-center justify-center text-sm mr-2 font-bold">3</span>
                                         Escola de Heróis (Quiz)

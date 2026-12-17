@@ -55,6 +55,10 @@ const {
  *         name: q
  *         description: Busca literal por ID parcial, nome ou e-mail do cliente em todos os pedidos próprios
  *         schema: { type: string, maxLength: 100 }
+ *       - in: query
+ *         name: status
+ *         description: Só os pedidos nesta situação; não altera o summary
+ *         schema: { type: string, enum: [AGUARDANDO_PAGAMENTO, PAGO, PREPARANDO, ENVIADO, CONCLUIDO, CANCELADO] }
 
  *       - in: query
  *         name: page
