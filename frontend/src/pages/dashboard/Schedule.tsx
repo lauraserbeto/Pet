@@ -3,6 +3,14 @@ import { addDays, format, parseISO, startOfDay } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "../../components/ui/button";
+import { FormField } from "../../components/ui/form-field";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../components/ui/select";
 import { HamsterLoader } from "../../components/ui/HamsterLoader";
 import { AppointmentSummary } from "../../components/AppointmentSummary";
 import { PartnerAppointmentActions } from "../../components/PartnerAppointmentActions";
@@ -99,21 +107,24 @@ export function Schedule() {
               </Button>
             ))}
           </div>
-          <label className="block min-w-0 space-y-1 text-sm">
-            Status
-            <select
+          <FormField id="schedule-status" label="Status" className="w-full sm:w-64">
+            <Select
               value={status}
-              onChange={(event) => setStatus(event.target.value as typeof status)}
-              className="block max-w-full rounded-md border bg-white p-2"
+              onValueChange={(value) => value && setStatus(value as typeof status)}
             >
-              <option value="all">Todos</option>
-              {Object.entries(APPOINTMENT_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
+              <SelectTrigger id="schedule-status">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos</SelectItem>
+                {Object.entries(APPOINTMENT_LABELS).map(([value, label]) => (
+                  <SelectItem key={value} value={value}>
+                    {label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </FormField>
         </div>
       </div>
       {query.isPending ? (

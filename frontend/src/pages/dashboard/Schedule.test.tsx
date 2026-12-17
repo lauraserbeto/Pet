@@ -4,6 +4,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Schedule } from "./Schedule";
 import { appointmentService, type Appointment } from "../../lib/services/appointmentService";
 
+// O Select do sistema (Radix) usa estas funções, que o jsdom não tem.
+Element.prototype.scrollIntoView ??= () => {};
+Element.prototype.hasPointerCapture ??= () => false;
 const auth = vi.hoisted(() => ({ user: { id: "partner", role_id: 3 }, token: "test" }));
 vi.mock("../../contexts/AuthContext", () => ({ useAuth: () => auth }));
 let client: QueryClient;
@@ -135,14 +138,13 @@ test("atualização concorrente exige conferir estado novo antes de agir", async
 test("falha na mutation permite repetir sem perder data e filtro", async () => {
   vi.mocked(appointmentService.updateStatus).mockRejectedValueOnce(new Error("Falha de rede"));
   renderSchedule();
-  fireEvent.change(screen.getByRole("combobox", { name: "Status" }), {
-    target: { value: "PENDENTE" },
-  });
+  fireEvent.keyDown(screen.getByRole("combobox", { name: "Status" }), { key: "Enter" });
+  fireEvent.keyDown(await screen.findByRole("option", { name: "Pendente" }), { key: "Enter" });
   fireEvent.click(await screen.findByRole("button", { name: "Confirmar" }));
   fireEvent.click(screen.getByRole("button", { name: "Confirmar atendimento" }));
   expect(await screen.findByText("Falha de rede")).toBeTruthy();
   expect(screen.getByLabelText("Data da agenda")).toHaveProperty("value", "2026-11-16");
-  expect(screen.getByLabelText("Status")).toHaveProperty("value", "PENDENTE");
+  expect(screen.getByLabelText("Status").textContent).toContain("Pendente");
   fireEvent.click(screen.getByRole("button", { name: "Confirmar atendimento" }));
   await waitFor(() => expect(appointmentService.updateStatus).toHaveBeenCalledTimes(2));
 });

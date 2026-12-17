@@ -97,7 +97,7 @@ for (const width of [1280, 390]) {
         await page.getByPlaceholder("Buscar por nome ou e-mail...").fill(account.email);
         await expect(page.getByText(account.email, { exact: true }).first()).toBeVisible();
       } else if (role === 2) await expect(page.getByRole("heading", { name: "Lista de pedidos" })).toBeVisible();
-      else if (role === 5) await expect(page.getByRole("heading", { name: "Nenhum pet cadastrado" })).toBeVisible();
+      else if (role === 5) await expect(page.getByRole("heading", { name: "Cadastre seu primeiro pet" })).toBeVisible();
       else await expect(page.getByText("Nenhum serviço cadastrado ainda", { exact: true })).toBeVisible();
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.evaluate(() => {
