@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import { authService } from "../../lib/services/authService";
 import { providerService } from "../../lib/services/providerService";
 import { Button } from "../../components/ui/button";
+import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../components/ui/card";
 import { toast } from "sonner";
 import {
@@ -45,6 +46,7 @@ export function Account() {
   const [account, setAccount] = useState<AccountInfo | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [confirmLogout, setConfirmLogout] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
@@ -250,6 +252,20 @@ export function Account() {
 
       </>)}
 
+      <ConfirmDialog
+        open={confirmLogout}
+        title="Sair da conta?"
+        description="Você será desconectado e precisará entrar de novo para continuar."
+        confirmLabel="Sim, sair"
+        cancelLabel="Cancelar"
+        destructive
+        onCancel={() => setConfirmLogout(false)}
+        onConfirm={() => {
+          setConfirmLogout(false);
+          void handleLogout();
+        }}
+      />
+
       {/* Logout Card */}
       <Card className="border-red-100 shadow-sm rounded-2xl overflow-hidden bg-red-50/30">
         <CardContent className="pt-6">
@@ -262,7 +278,7 @@ export function Account() {
             </div>
             <Button
               variant="outline"
-              onClick={handleLogout}
+              onClick={() => setConfirmLogout(true)}
               disabled={isLoggingOut}
               className="border-red-300 text-red-600 hover:bg-red-600 hover:text-white hover:border-red-600 transition-all rounded-xl h-11 px-6 font-bold shrink-0 shadow-sm"
             >

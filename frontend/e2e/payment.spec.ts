@@ -90,7 +90,8 @@ test('pagamento de múltiplos lojistas: desktop/mobile, retorno e link hospedado
     }
     return route.fulfill({ json: { items: [] } });
   });
-  await page.route('https://www.mercadopago.com.br/**', (route) => route.fulfill({ contentType: 'text/html', body: '<h1>Checkout de teste hospedado</h1>' }));
+  // O Mercado Pago abre em nova aba: a rota precisa valer para o contexto.
+  await page.context().route('https://www.mercadopago.com.br/**', (route) => route.fulfill({ contentType: 'text/html', body: '<h1>Checkout de teste hospedado</h1>' }));
   await page.goto(`/checkout/payment?orders=${orderId},${secondId}`);
   await expect(page.getByRole('heading', { name: 'Pagamento do pedido' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Pagar no Mercado Pago' })).toHaveCount(2);
@@ -100,8 +101,11 @@ test('pagamento de múltiplos lojistas: desktop/mobile, retorno e link hospedado
   await expect(page.getByRole('button', { name: 'Pagar no Mercado Pago' }).first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath('payment-mobile.png'), fullPage: true });
+  const popup = page.waitForEvent('popup');
   await page.getByRole('button', { name: 'Pagar no Mercado Pago' }).first().click();
-  await expect(page).toHaveURL(/www\.mercadopago\.com\.br\/checkout/);
+  await expect(await popup).toHaveURL(/www\.mercadopago\.com\.br\/checkout/);
+  // A página do Pet+ continua aberta e orienta a pessoa.
+  await expect(page.getByText('Pagamento aberto em outra aba')).toBeVisible();
   await page.goto(`/checkout/payment?orderId=${orderId}&status=approved`);
   await expect(page.getByText('Aguardando confirmação do pagamento').first()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Pagamento confirmado' })).toHaveCount(0);

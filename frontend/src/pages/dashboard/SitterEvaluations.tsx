@@ -8,6 +8,7 @@ import { ListPagination } from '../../components/dashboard/ListPagination';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs";
 import { Button } from "../../components/ui/button";
+import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { Card, CardContent } from "../../components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "../../components/ui/dialog";
 
@@ -58,6 +59,8 @@ export const SitterEvaluations = () => {
             setLoading(false);
         }
     };
+
+    const [confirmApproval, setConfirmApproval] = useState(false);
 
     const handleApprove = async () => {
         if (!selectedEval) return;
@@ -451,7 +454,7 @@ export const SitterEvaluations = () => {
                                                         Recusar Candidato
                                                     </Button>
                                                     <Button 
-                                                        onClick={handleApprove}
+                                                        onClick={() => setConfirmApproval(true)}
                                                         className="bg-emerald-700 hover:bg-emerald-800 text-white"
                                                     >
                                                         <CheckCircle2 className="w-4 h-4 mr-2" />
@@ -488,6 +491,19 @@ export const SitterEvaluations = () => {
                 </>)}
                 </DialogContent>
             </Dialog>
+
+            <ConfirmDialog
+                open={confirmApproval}
+                title="Aprovar este pet sitter?"
+                description={`${selectedEval?.user?.full_name || 'O candidato'} passa a ter acesso ao painel de parceiro.`}
+                confirmLabel="Sim, aprovar"
+                cancelLabel="Cancelar"
+                onCancel={() => setConfirmApproval(false)}
+                onConfirm={() => {
+                    setConfirmApproval(false);
+                    void handleApprove();
+                }}
+            />
         </div>
     );
 };

@@ -7,6 +7,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { Sidebar } from "./Sidebar";
 import { authService } from "../../lib/services/authService";
 import { Dialog, DialogContent, DialogTitle } from "../ui/dialog";
+import { ConfirmDialog } from "../ConfirmDialog";
 import { useCompleteness } from "../../lib/hooks/useCompleteness";
 import { missingFieldActions, requiredFieldLabel } from "../../lib/profileCompleteness";
 
@@ -30,6 +31,7 @@ export function DashboardLayout() {
   // Header State
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [confirmLogout, setConfirmLogout] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
@@ -92,6 +94,12 @@ export function DashboardLayout() {
     }
   };
 
+  const askLogout = () => {
+    setIsMobileMenuOpen(false);
+    setIsProfileOpen(false);
+    setConfirmLogout(true);
+  };
+
   const handleLogout = async () => {
     try {
       setIsLoggingOut(true);
@@ -114,6 +122,20 @@ export function DashboardLayout() {
 
   return (
     <div className="flex h-screen bg-slate-50 font-[family-name:var(--font-body)] overflow-hidden">
+      <ConfirmDialog
+        open={confirmLogout}
+        title="Sair da conta?"
+        description="Você será desconectado e precisará entrar de novo para continuar."
+        confirmLabel="Sim, sair"
+        cancelLabel="Cancelar"
+        destructive
+        onCancel={() => setConfirmLogout(false)}
+        onConfirm={() => {
+          setConfirmLogout(false);
+          void handleLogout();
+        }}
+      />
+
       {/* Menu do celular em Dialog (Radix): foco preso, Esc fecha, foco volta ao botão (E-34) */}
       <Dialog open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
         <DialogContent
@@ -136,7 +158,7 @@ export function DashboardLayout() {
               roleId={roleId}
               userName={displayName}
               onLinkClick={() => setIsMobileMenuOpen(false)}
-              onLogout={handleLogout}
+              onLogout={askLogout}
               isLoggingOut={isLoggingOut}
               className="w-full flex-1"
             />
@@ -150,7 +172,7 @@ export function DashboardLayout() {
         userName={displayName} 
         isCollapsed={isSidebarCollapsed}
         onToggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-        onLogout={handleLogout}
+        onLogout={askLogout}
         isLoggingOut={isLoggingOut}
         className="hidden md:flex" 
       />
@@ -229,10 +251,7 @@ export function DashboardLayout() {
                       <div className="h-px bg-slate-100 my-1"></div>
                       
                       <button 
-                        onClick={() => {
-                          setIsProfileOpen(false);
-                          handleLogout();
-                        }}
+                        onClick={askLogout}
                         disabled={isLoggingOut}
                         className="w-full flex items-center gap-2 px-3 py-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors text-left"
                       >

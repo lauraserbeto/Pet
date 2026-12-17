@@ -29,8 +29,12 @@ class ProcessPaymentWebhookUseCase {
       return { received: true, ignored: true };
     }
 
+    // Pagamento entre usuários de teste chega com live_mode=true, então esse campo
+    // não separa teste de cobrança real. A garantia é a conta: o vendedor precisa
+    // ter a marca test_user no Mercado Pago e ser o recebedor do pagamento.
+    await this.gateway.assertTestAccount();
     const payment = await this.gateway.getPayment(paymentId);
-    if (String(payment.id) !== paymentId || payment.live_mode !== false ||
+    if (String(payment.id) !== paymentId ||
         String(payment.collector_id) !== this.gateway.config.testUserId) {
       throw AppError.forbidden('Pagamento fora da conta de teste configurada.');
     }
