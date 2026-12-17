@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { CalendarDays, PawPrint, RefreshCw } from "lucide-react";
 import { AppointmentActions } from "../../components/AppointmentActions";
 import { AppointmentPhoto } from "../../components/AppointmentPhoto";
@@ -8,6 +9,7 @@ import { Button } from "../../components/ui/button";
 import { HamsterLoader } from "../../components/ui/HamsterLoader";
 import { SituationBanner } from "../../components/ui/situation-banner";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "../../components/ui/tabs";
+import { useAuth } from "../../contexts/AuthContext";
 import { appointmentMoney } from "../../lib/appointmentBooking";
 import {
   appointmentPeriod,
@@ -20,6 +22,8 @@ import { useAppointments } from "../../lib/hooks/useAppointments";
 import type { Appointment } from "../../lib/services/appointmentService";
 
 function AppointmentCard({ item, onUpdated }: { item: Appointment; onUpdated: () => void }) {
+  const { user } = useAuth();
+  const client = useQueryClient();
   const name = item.service?.name || "Agendamento";
   return (
     <article
@@ -56,7 +60,12 @@ function AppointmentCard({ item, onUpdated }: { item: Appointment; onUpdated: ()
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
             <Button asChild variant="soft">
-              <Link to={`/tutor/agendamentos/${item.id}`} aria-label={`Ver detalhes de ${name}`}>
+              <Link
+                to={`/tutor/agendamentos/${item.id}`}
+                aria-label={`Ver detalhes de ${name}`}
+                // O detalhe começa com a situação desta lista, não com uma cópia antiga.
+                onClick={() => client.setQueryData(["appointments", user?.id, item.id], item)}
+              >
                 Ver detalhes
               </Link>
             </Button>

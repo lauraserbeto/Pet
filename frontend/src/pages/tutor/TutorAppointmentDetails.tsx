@@ -25,6 +25,8 @@ export function TutorAppointmentDetails() {
     queryKey: key,
     queryFn: () => appointmentService.get(appointmentId),
     enabled: !!token && user?.role_id === 5 && !!appointmentId,
+    // Ao abrir, sempre confere: a situação pode ter mudado do outro lado.
+    refetchOnMount: "always",
     refetchInterval: 15000,
   });
   const missing = query.error instanceof ApiError && [400, 403, 404].includes(query.error.status);

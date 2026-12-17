@@ -25,6 +25,8 @@ export function OrderDetails() {
       return orders.find((order) => order.id === orderId) ?? null;
     },
     enabled: !!user && !!orderId,
+    // Ao abrir, sempre confere: a situação pode ter mudado do outro lado.
+    refetchOnMount: "always",
     refetchOnWindowFocus: true,
   });
 

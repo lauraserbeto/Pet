@@ -23,6 +23,8 @@ export function TutorOrderDetails() {
     queryKey: ["tutor-orders", user?.id, "detail", orderId],
     queryFn: async () => (await paymentService.status(orderId)).order,
     enabled: !!token && user?.role_id === 5 && !!orderId,
+    // Ao abrir, sempre confere: a situação pode ter mudado do outro lado.
+    refetchOnMount: "always",
     refetchOnWindowFocus: true,
   });
   const missing = query.error instanceof ApiError && [400, 404].includes(query.error.status);
