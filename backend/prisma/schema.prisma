@@ -30,6 +30,8 @@ model User {
   terms_version    String? @db.VarChar(30)
   onboarding_step  String?  @default("INCOMPLETE") @db.Text
   rejection_reason String?  @default("") @db.Text
+  // O que a conta já viu nos avisos: { until, keys }. NULL = nada registrado.
+  notices_seen     Json?
   created_at       DateTime @default(now()) @db.Timestamptz
   updated_at       DateTime @default(now()) @db.Timestamptz
 

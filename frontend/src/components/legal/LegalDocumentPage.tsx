@@ -21,7 +21,6 @@ import { LEGAL_TEXT_VERSION } from "../../content/legal/version";
 type ColorScheme = "primary" | "secondary";
 
 type Props = {
-  badge: string;
   title: string;
   subtitle: string;
   document: LegalDocument;
@@ -111,7 +110,6 @@ function renderContent(content: string): ReactNode {
 }
 
 export function LegalDocumentPage({
-  badge,
   title,
   subtitle,
   document: doc,
@@ -168,15 +166,12 @@ export function LegalDocumentPage({
                 <ChevronRight className="h-4 w-4" />
               </li>
               <li aria-current="page" className="font-medium text-white">
-                {badge}
+                {title}
               </li>
             </ol>
           </nav>
 
-          <span className="inline-block rounded-full bg-white/20 px-3 py-1 text-xs font-semibold tracking-wide uppercase">
-            {badge}
-          </span>
-          <h1 className="mt-3 text-3xl font-bold sm:text-4xl font-[family-name:var(--font-display)]">
+          <h1 className="text-3xl font-bold sm:text-4xl font-[family-name:var(--font-display)]">
             {title}
           </h1>
           <p className="mt-2 max-w-2xl text-white/95">{subtitle}</p>

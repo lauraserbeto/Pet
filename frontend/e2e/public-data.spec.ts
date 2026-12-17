@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test.afterEach(async ({ page }) => { await page.unrouteAll({ behavior: "wait" }); });
+test.afterEach(async ({ page }) => { await page.unrouteAll({ behavior: "ignoreErrors" }); });
 for (const width of [1280, 390]) test(`E17 dados públicos e falha de catálogo em ${width}px`, async ({ page }, info) => {
   await page.setViewportSize({ width, height: 900 });
   await page.route(/^https:\/\/fonts\./, route => route.abort());

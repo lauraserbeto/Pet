@@ -5,7 +5,7 @@ const file = process.env.E33_FIXTURE;
 const fixture = file ? JSON.parse(readFileSync(file, "utf8")) : null;
 const api = "http://localhost:3333/api/v1";
 // A página inicial pode deixar leituras em andamento após a última asserção.
-test.afterEach(async ({ page }) => { await page.unrouteAll({ behavior: "wait" }); });
+test.afterEach(async ({ page }) => { await page.unrouteAll({ behavior: "ignoreErrors" }); });
 const targets: Record<number, { path: string; title: string; denied: string; forbidden: string }> =
   {
     1: {

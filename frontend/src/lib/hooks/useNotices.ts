@@ -1,13 +1,16 @@
-import { useMemo, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "../../contexts/AuthContext";
 import { appointmentService, type Appointment } from "../services/appointmentService";
+import { noticesSeenService, type SeenState } from "../services/noticesSeenService";
 import { orderService, type Order } from "../services/orderService";
 import {
   isUnseen,
+  mergeSeen,
   partnerNotices,
   partnerPending,
   seenState,
+  setNoticesUser,
   storeNotices,
   subscribeSeen,
   tutorNotices,
@@ -20,7 +23,7 @@ import {
 const INTERVAL = 60_000;
 const ORDERS = 10;
 const asList = <T>(value: T[] | undefined): T[] => (Array.isArray(value) ? value : []);
-const NONE = { until: 0, keys: [] as string[] };
+const NONE: SeenState = { until: 0, keys: [] };
 
 export function useNotices() {
   const { user, token } = useAuth();
@@ -48,16 +51,37 @@ export function useNotices() {
     refetchOnWindowFocus: true,
   });
 
+  // Ao abrir o site e ao voltar para a aba; não precisa entrar na consulta por minuto.
+  const account = useQuery({
+    queryKey: ["notices-seen", user?.id],
+    queryFn: noticesSeenService.get,
+    enabled: !!token && (tutor || booking || store),
+    refetchOnWindowFocus: true,
+    retry: false,
+  });
+  const userId = user?.id;
+  useEffect(() => {
+    setNoticesUser(userId);
+  }, [userId]);
+  useEffect(() => {
+    if (userId && account.isSuccess) mergeSeen(userId, account.data);
+  }, [userId, account.isSuccess, account.data]);
+
   const seen = useSyncExternalStore(subscribeSeen, () => (user ? seenState(user.id) : NONE));
   const notices = useMemo(() => {
     if (tutor) return tutorNotices(asList(appointments.data), asList(orders.data));
     if (booking) return partnerNotices(asList(appointments.data));
     return store ? storeNotices(asList(orders.data)) : [];
   }, [tutor, booking, store, appointments.data, orders.data]);
-  const unseen = useMemo(() => notices.filter((item) => isUnseen(seen, item)), [notices, seen]);
+  // Espera a conta responder: sem isso, um aparelho novo mostraria como novo o que já foi visto.
+  const settled = account.isFetched && !(account.isSuccess && seen.fresh);
+  const unseen = useMemo(
+    () => (settled ? notices.filter((item) => isUnseen(seen, item)) : []),
+    [settled, notices, seen]
+  );
 
   return {
-    userId: user?.id,
+    userId,
     notices,
     unseen,
     /** Solicitações esperando resposta do hotel ou pet sitter. */

@@ -396,9 +396,6 @@ export function ShoppingPage() {
             transition={{ duration: 0.5 }}
             className="text-center max-w-2xl mx-auto"
           >
-            <span className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-sm text-white text-xs sm:text-sm font-medium px-3 sm:px-4 py-1.5 rounded-full mb-4">
-              <ShoppingCart className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> Shopping Pet+
-            </span>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white font-[family-name:var(--font-display)] leading-tight">
               Tudo para o seu <span className="text-amber-200">pet</span>
             </h1>
@@ -433,9 +430,6 @@ export function ShoppingPage() {
               {/* Sem "Compra segura"/"Ofertas diárias", que não tinham base (G20). */}
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="h-4 w-4" aria-hidden="true" /> Lojas aprovadas pela Pet+
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Tag className="h-4 w-4" aria-hidden="true" /> Sem frete da Pet+
               </span>
             </div>
           </motion.div>

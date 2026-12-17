@@ -1,6 +1,7 @@
 import { format } from "date-fns";
 import { partnerCanTransition } from "./partnerSchedule";
 import type { Appointment } from "./services/appointmentService";
+import { noticesSeenService, parseSeen, type SeenState } from "./services/noticesSeenService";
 import { formatBRL, type Order } from "./services/orderService";
 
 export type NoticeTone = "success" | "info" | "ended";
@@ -115,42 +116,34 @@ export function storeNotices(orders: Order[]): Notice[] {
 }
 
 /* ------------------------------------------------------------------ */
-/* O que já foi visto: guardado neste navegador, separado por conta.   */
+/* O que já foi visto: salvo na conta, com cópia neste navegador para   */
+/* responder na hora e continuar valendo se a API falhar.               */
 /* ------------------------------------------------------------------ */
-
-interface SeenState {
-  /** Tudo até este instante já foi visto. */
-  until: number;
-  /** Vistos um a um, ou resultado de uma ação da própria pessoa. */
-  keys: string[];
-}
 
 const DAY = 86_400_000;
 const MAX_KEYS = 100;
+const PUSH_DELAY = 1_000;
 const storageKey = (userId: string) => `petplus_notices:${userId}`;
 const states = new Map<string, SeenState>();
 const listeners = new Set<() => void>();
+let activeUser: string | undefined;
+let pushTimer: ReturnType<typeof setTimeout> | undefined;
 
 export function seenState(userId: string): SeenState {
   const cached = states.get(userId);
   if (cached) return cached;
-  // Primeiro acesso neste navegador: só o último dia conta como novidade.
-  let state: SeenState = { until: Date.now() - DAY, keys: [] };
-  let stored = false;
+  let state: SeenState | null = null;
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(storageKey(userId)) || "null");
-    if (parsed && typeof parsed === "object") {
-      const { until, keys } = parsed as Partial<SeenState>;
-      if (typeof until === "number" && Array.isArray(keys)) {
-        state = { until, keys: keys.filter((key): key is string => typeof key === "string") };
-        stored = true;
-      }
-    }
+    state = parseSeen(JSON.parse(localStorage.getItem(storageKey(userId)) || "null"));
   } catch {
-    /* Sem armazenamento: vale só enquanto a página estiver aberta. */
+    /* Sem armazenamento: vale a cópia da conta. */
+  }
+  // Primeiro acesso: só o último dia conta como novidade.
+  if (!state) {
+    state = { until: Date.now() - DAY, keys: [], fresh: true };
+    persist(userId, state);
   }
   states.set(userId, state);
-  if (!stored) persist(userId, state);
   return state;
 }
 
@@ -168,6 +161,38 @@ function update(userId: string, state: SeenState) {
   listeners.forEach((listener) => listener());
 }
 
+/** Conta em uso: um envio agendado nunca sai com a sessão de outra pessoa. */
+export function setNoticesUser(userId: string | undefined) {
+  activeUser = userId;
+}
+
+/** Envia de uma vez as marcações próximas. Falha fica na cópia local e vai no próximo envio. */
+function schedulePush(userId: string) {
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => {
+    if (activeUser !== userId) return;
+    const { until, keys } = seenState(userId);
+    void noticesSeenService.save({ until: Math.round(until), keys }).catch(() => undefined);
+  }, PUSH_DELAY);
+}
+
+/** Junta o que a conta já viu em outros aparelhos e devolve a ela o que só existe aqui. */
+export function mergeSeen(userId: string, remote: SeenState | null) {
+  const local = seenState(userId);
+  if (!remote) {
+    if (local.fresh) update(userId, { until: local.until, keys: local.keys });
+    schedulePush(userId);
+    return;
+  }
+  // O ponto de partida automático não pode esconder o que a conta ainda não viu.
+  const until = local.fresh ? remote.until : Math.max(local.until, remote.until);
+  const keys = [...new Set([...remote.keys, ...local.keys])].slice(-MAX_KEYS);
+  const changed =
+    !!local.fresh || until !== local.until || keys.join() !== local.keys.join();
+  if (changed) update(userId, { until, keys });
+  if (until > remote.until || keys.some((key) => !remote.keys.includes(key))) schedulePush(userId);
+}
+
 export function subscribeSeen(listener: () => void) {
   listeners.add(listener);
   return () => void listeners.delete(listener);
@@ -182,7 +207,8 @@ export function markSeen(userId: string | undefined, key: string) {
   if (!userId) return;
   const state = seenState(userId);
   if (state.keys.includes(key)) return;
-  update(userId, { ...state, keys: [...state.keys, key].slice(-MAX_KEYS) });
+  update(userId, { until: state.until, keys: [...state.keys, key].slice(-MAX_KEYS) });
+  schedulePush(userId);
 }
 
 export function markAllSeen(userId: string | undefined, notices: Notice[]) {
@@ -192,5 +218,6 @@ export function markAllSeen(userId: string | undefined, notices: Notice[]) {
   if (!unseen.length) return;
   // Usa a hora do servidor, que pode diferir da deste computador.
   const until = Math.max(state.until, ...unseen.map((notice) => new Date(notice.at).getTime()));
-  update(userId, { ...state, until });
+  update(userId, { until, keys: state.keys });
+  schedulePush(userId);
 }
