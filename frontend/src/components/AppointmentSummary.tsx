@@ -28,20 +28,13 @@ const Field = ({ label, children }: { label: string; children: ReactNode }) => (
 export function AppointmentSummary({
   appointment: item,
   onUpdated,
-  actions,
-  children,
-  statusLabel,
 }: {
   appointment: Appointment;
   onUpdated?: (value: Appointment) => void;
-  actions?: ReactNode;
-  children?: ReactNode;
-  statusLabel?: string;
 }) {
-  const isTutorView = actions === undefined;
   const { canPay, canCancel } = tutorActions(item);
   // Sem ação possível, o rodapé some; o conteúdo segue montado para um diálogo aberto.
-  const emptyFooter = isTutorView && !canPay && !canCancel && item.status !== "CONCLUIDO";
+  const emptyFooter = !canPay && !canCancel && item.status !== "CONCLUIDO";
   return (
     <article
       aria-label={item.service?.name || "Agendamento"}
@@ -59,7 +52,7 @@ export function AppointmentSummary({
         <span
           className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${statusColors[item.status] || statusColors.CANCELADO}`}
         >
-          {statusLabel || APPOINTMENT_LABELS[item.status]}
+          {APPOINTMENT_LABELS[item.status]}
         </span>
       </header>
       <div className="space-y-4 px-5 py-4">
@@ -70,13 +63,12 @@ export function AppointmentSummary({
             <span className="font-bold text-slate-900">{appointmentMoney(item.total_price)}</span>
           </Field>
           <Field label="Pagamento">{paymentLabel(item)}</Field>
-          {isTutorView && item.notes && (
+          {item.notes && (
             <div className="col-span-2">
               <Field label="Observações">{item.notes}</Field>
             </div>
           )}
         </dl>
-        {children}
       </div>
       <div
         className={cn(
@@ -84,14 +76,12 @@ export function AppointmentSummary({
           emptyFooter && "hidden"
         )}
       >
-        {actions ?? <AppointmentActions appointment={item} onUpdated={onUpdated} />}
-        {isTutorView && (
-          <ReviewComposer
-            completed={item.status === "CONCLUIDO"}
-            label={item.service?.name || "atendimento"}
-            origin={{ provider_id: item.provider_id, appointment_id: item.id }}
-          />
-        )}
+        <AppointmentActions appointment={item} onUpdated={onUpdated} />
+        <ReviewComposer
+          completed={item.status === "CONCLUIDO"}
+          label={item.service?.name || "atendimento"}
+          origin={{ provider_id: item.provider_id, appointment_id: item.id }}
+        />
       </div>
     </article>
   );

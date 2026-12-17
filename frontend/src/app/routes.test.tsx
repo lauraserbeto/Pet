@@ -22,7 +22,7 @@ it.each([
   ["financeiro", [2, 3, 4]],
   ["products", [2]],
   ["orders", [2]],
-  ["customers", [2, 3, 4]],
+  ["orders/:orderId", [2]],
   ["settings", [1]],
   ["aprovacoes", [1]],
   ["usuarios", [1]],

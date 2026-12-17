@@ -22,6 +22,7 @@ import {
 import { toast } from "sonner";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { HoursEditor } from "../../components/dashboard/HoursEditor";
+import { PageHeader } from "../../components/dashboard/PageHeader";
 import { ProfilePreview } from "../../components/dashboard/ProfilePreview";
 import { Button } from "../../components/ui/button";
 import { FormField, RequiredMark, RequiredNote, fieldState } from "../../components/ui/form-field";
@@ -337,7 +338,7 @@ export function PublicProfile() {
   }
   if (loadError || !provider) {
     return (
-      <div role="alert" className="space-y-4 rounded-2xl bg-white px-4 py-16 text-center">
+      <div role="alert" className="space-y-4 rounded-2xl border border-slate-200 bg-white px-4 py-16 shadow-sm text-center">
         <p>Não foi possível carregar seu perfil público.</p>
         <Button onClick={() => setAttempt((value) => value + 1)}>Tentar novamente</Button>
       </div>
@@ -348,15 +349,12 @@ export function PublicProfile() {
   const addressHint = "Inclua o número.";
 
   return (
-    <div className="pb-4">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 className="text-3xl font-black text-[var(--color-secondary-900)]">
-            Meu Perfil Público
-          </h2>
-          <p className="mt-1 text-slate-600">O que você muda aqui aparece na prévia na hora.</p>
-        </div>
-        <div className="flex flex-wrap gap-3">
+    <div className="space-y-6 pb-4">
+      <PageHeader
+        title="Meu Perfil Público"
+        description="O que você muda aqui aparece na prévia na hora."
+        actions={
+          <>
           <Button
             type="button"
             variant="outline"
@@ -374,8 +372,9 @@ export function PublicProfile() {
               </a>
             </Button>
           )}
-        </div>
-      </div>
+          </>
+        }
+      />
 
       <form onSubmit={submit} noValidate>
         <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_23rem]">

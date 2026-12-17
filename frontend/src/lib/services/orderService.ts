@@ -230,11 +230,14 @@ export function getOrderStatusBadge(status: string): OrderStatusBadgeInfo {
   };
 }
 
-async function fetchOrdersPage(path: string, page: number, q?: string, signal?: AbortSignal) {
-  const result = await httpClient.get<OrdersPage>(path, { query: { page, limit: 20, view: 'page', q }, signal });
+async function fetchOrdersPage(
+  path: string, page: number, q?: string, signal?: AbortSignal,
+  { limit = 20, status }: { limit?: number; status?: string } = {},
+) {
+  const result = await httpClient.get<OrdersPage>(path, { query: { page, limit, view: 'page', q, status }, signal });
   if (!result || !Array.isArray(result.orders) ||
     !Number.isInteger(result.total) || result.total < 0 || result.page !== page ||
-    result.limit !== 20 || result.totalPages !== Math.ceil(result.total / result.limit) ||
+    result.limit !== limit || result.totalPages !== Math.ceil(result.total / result.limit) ||
     (path.includes('providers') && (!result.summary ||
       ![result.summary.totalOrders, result.summary.pendingOrders, result.summary.monthlyRevenue].every(n => Number.isFinite(n) && n >= 0))))
     throw new ApiError(502, 'INVALID_RESPONSE', 'Não foi possível conferir a paginação dos pedidos. Tente novamente.');
@@ -243,8 +246,9 @@ async function fetchOrdersPage(path: string, page: number, q?: string, signal?: 
 export const orderService = {
   listMyOrdersPage: (page: number, signal?: AbortSignal) =>
     fetchOrdersPage('/orders', page, undefined, signal),
-  listProviderOrdersPage: (page: number, q: string, signal?: AbortSignal) =>
-    fetchOrdersPage('/providers/orders', page, q, signal),
+  listProviderOrdersPage: (
+    page: number, q: string, signal?: AbortSignal, options?: { limit?: number; status?: string },
+  ) => fetchOrdersPage('/providers/orders', page, q, signal, options),
   // 1. Cria o pedido real baseado no carrinho e endereço
   createOrder: async (payload: { address_id?: string | null }) => {
     const response = await httpClient.post<{ order: Order; orders?: Order[] }>('/orders', payload);

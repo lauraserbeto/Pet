@@ -45,8 +45,8 @@ const DashboardHome = lazy(() =>
 const Schedule = lazy(() =>
   import("../pages/dashboard/Schedule").then((m) => ({ default: m.Schedule }))
 );
-const Customers = lazy(() =>
-  import("../pages/dashboard/Customers").then((m) => ({ default: m.Customers }))
+const OrderDetails = lazy(() =>
+  import("../pages/dashboard/OrderDetails").then((m) => ({ default: m.OrderDetails }))
 );
 const Products = lazy(() =>
   import("../pages/dashboard/Products").then((m) => ({ default: m.Products }))
@@ -416,9 +416,8 @@ export const rootRoutes: RouteObject[] = [
         element: dashboardOnly(DASHBOARD_ACCESS["/dashboard/orders"], <Orders />),
       },
       {
-        // Tela demonstrativa (dados fictícios, fora do menu); restrita a parceiros.
-        path: "customers",
-        element: dashboardOnly(DASHBOARD_ACCESS["/dashboard/customers"], <Customers />),
+        path: "orders/:orderId",
+        element: dashboardOnly(DASHBOARD_ACCESS["/dashboard/orders"], <OrderDetails />),
       },
       {
         path: "products",

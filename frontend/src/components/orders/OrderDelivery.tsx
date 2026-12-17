@@ -3,7 +3,13 @@ import { InfoCard } from "../ui/info-card";
 import { formatShippingAddress, type OrderShippingAddress } from "../../lib/services/orderService";
 
 /** Endereço escolhido na compra; pedidos anteriores ao E-05 não têm endereço gravado. */
-export function OrderDelivery({ address }: { address?: OrderShippingAddress | null }) {
+export function OrderDelivery({
+  address,
+  note = "A entrega é combinada com a loja.",
+}: {
+  address?: OrderShippingAddress | null;
+  note?: string;
+}) {
   const lines = formatShippingAddress(address);
   return (
     <InfoCard icon={MapPin} title="Endereço de entrega">
@@ -18,7 +24,7 @@ export function OrderDelivery({ address }: { address?: OrderShippingAddress | nu
       ) : (
         <p className="text-slate-600">Endereço não registrado neste pedido.</p>
       )}
-      {lines && <p className="text-sm text-slate-600">A entrega é combinada com a loja.</p>}
+      {lines && <p className="text-sm text-slate-600">{note}</p>}
     </InfoCard>
   );
 }

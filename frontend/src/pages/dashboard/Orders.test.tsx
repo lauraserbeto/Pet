@@ -1,6 +1,8 @@
 import { it, expect, vi, afterEach } from "vitest";
-import { render, screen, fireEvent, within, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter, Route, Routes } from "react-router";
+import { OrderDetails } from "./OrderDetails";
 import { Orders } from "./Orders";
 import { orderService, type Order } from "../../lib/services/orderService";
 vi.mock('../../contexts/AuthContext', () => ({ useAuth: () => ({ user: { id: 'store-qa', role_id: 2 } }) }));
@@ -24,14 +26,19 @@ const renderTela = () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <Orders />
+      <MemoryRouter initialEntries={["/dashboard/orders"]}>
+        <Routes>
+          <Route path="/dashboard/orders" element={<Orders />} />
+          <Route path="/dashboard/orders/:orderId" element={<OrderDetails />} />
+        </Routes>
+      </MemoryRouter>
     </QueryClientProvider>
   );
 };
 
 const abrirDetalhe = async () => {
-  fireEvent.click(await screen.findByRole("button", { name: /^Ver detalhes do pedido #/ }));
-  return screen.findByRole("dialog");
+  fireEvent.click(await screen.findByRole("link", { name: /^Ver detalhes do pedido #/ }));
+  await screen.findByRole("heading", { name: "Pedido #ABCDEF12" });
 };
 
 afterEach(() => vi.restoreAllMocks());
@@ -52,21 +59,21 @@ it("mostra ao lojista o endereço de entrega gravado no pedido (E-05)", async ()
   ]));
 
   renderTela();
-  const detalhe = within(await abrirDetalhe());
+  await abrirDetalhe();
 
-  expect(detalhe.getByText("Endereço de Entrega")).toBeTruthy();
-  expect(detalhe.getByText("Praça da Sé, 100 — Apto 12")).toBeTruthy();
-  expect(detalhe.getByText("Sé, São Paulo/SP")).toBeTruthy();
-  expect(detalhe.getByText("CEP 01001-000")).toBeTruthy();
+  expect(screen.getByText("Endereço de entrega")).toBeTruthy();
+  expect(screen.getByText("Praça da Sé, 100 — Apto 12")).toBeTruthy();
+  expect(screen.getByText("Sé, São Paulo/SP")).toBeTruthy();
+  expect(screen.getByText("CEP 01001-000")).toBeTruthy();
 });
 
 it("pedido antigo, sem endereço gravado, avisa em vez de quebrar", async () => {
   vi.spyOn(orderService, "listProviderOrdersPage").mockResolvedValue(pageOf([pedido({ shipping_address: null })]));
 
   renderTela();
-  const detalhe = within(await abrirDetalhe());
+  await abrirDetalhe();
 
-  expect(detalhe.getByText("Endereço não registrado neste pedido.")).toBeTruthy();
+  expect(screen.getByText("Endereço não registrado neste pedido.")).toBeTruthy();
 });
 
 it("usa componentes do design system: indicadores, sem cor crua inline e ação com nome acessível (E-23)", async () => {
@@ -75,21 +82,19 @@ it("usa componentes do design system: indicadores, sem cor crua inline e ação 
   expect(await screen.findByText("Vendas reconhecidas no mês")).toBeTruthy();
   expect(screen.queryByText("Receita do Mês")).toBeNull();
   expect(container.querySelector('[style*="#3b82f6"], [style*="#eff6ff"]')).toBeNull();
-  expect(await screen.findByRole("table")).toBeTruthy();
-  // Cartões do celular e tabela compartilham o mesmo pedido, cada um com rótulo próprio.
-  expect(screen.getByRole("button", { name: "Detalhes do pedido #ABCDEF12" })).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Ver detalhes do pedido #ABCDEF12" })).toBeTruthy();
+  expect(await screen.findByRole("link", { name: "Ver detalhes do pedido #ABCDEF12" })).toBeTruthy();
 });
 
 it("mensagem de busca vazia mostra o termo aplicado, não o que ainda está sendo digitado (E-23)", async () => {
   const list = vi.spyOn(orderService, "listProviderOrdersPage").mockResolvedValue(pageOf([]));
   renderTela();
   const campo = await screen.findByRole("searchbox", { name: "Buscar pedidos por ID ou cliente" });
-  await waitFor(() => expect((campo as HTMLInputElement).disabled).toBe(false));
   fireEvent.change(campo, { target: { value: "maria" } });
-  fireEvent.click(screen.getByRole("button", { name: "Buscar" }));
   expect(await screen.findByText('Nenhum pedido encontrado para "maria".')).toBeTruthy();
-  expect(list).toHaveBeenLastCalledWith(1, "maria", expect.anything());
+  expect(list).toHaveBeenLastCalledWith(1, "maria", expect.anything(), {
+    limit: 10,
+    status: undefined,
+  });
   fireEvent.change(campo, { target: { value: "joão" } });
   expect(screen.getByText('Nenhum pedido encontrado para "maria".')).toBeTruthy();
 });

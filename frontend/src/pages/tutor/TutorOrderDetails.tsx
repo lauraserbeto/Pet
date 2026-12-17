@@ -1,20 +1,20 @@
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Store } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { OrderDelivery } from "../../components/orders/OrderDelivery";
+import { OrderItems } from "../../components/orders/OrderItems";
 import { OrderPayment } from "../../components/orders/OrderPayment";
 import { OrderReviews } from "../../components/orders/OrderReviews";
 import { SituationBanner } from "../../components/ui/situation-banner";
 import { OrderSteps } from "../../components/orders/OrderSteps";
-import { ProductThumb } from "../../components/orders/ProductThumb";
 import { BackLink } from "../../components/ui/back-link";
 import { Button } from "../../components/ui/button";
 import { HamsterLoader } from "../../components/ui/HamsterLoader";
 import { ApiError } from "../../lib/httpClient";
 import { orderSituation, orderStep } from "../../lib/orderProgress";
-import { formatBRL, formatOrderDateTime, type Order } from "../../lib/services/orderService";
-import { paymentConfirmed, paymentService } from "../../lib/services/paymentService";
+import { formatOrderDateTime, type Order } from "../../lib/services/orderService";
+import { paymentService } from "../../lib/services/paymentService";
 
 export function TutorOrderDetails() {
   const { orderId = "" } = useParams();
@@ -59,7 +59,6 @@ export function TutorOrderDetails() {
 
 function Details({ order }: { order: Order }) {
   const placed = formatOrderDateTime(order.created_at);
-  const items = order.items || [];
   return (
     <>
       <header>
@@ -88,48 +87,19 @@ function Details({ order }: { order: Order }) {
         <OrderPayment order={order} />
       </div>
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-100 px-5 py-4">
-          <h2 className="text-lg font-bold text-slate-900">Itens do pedido</h2>
-          {order.provider?.business_name && (
+      <OrderItems
+        order={order}
+        subtitle={
+          order.provider?.business_name && (
             <p className="mt-0.5 flex items-center gap-1.5 text-sm text-slate-600">
               <Store className="size-4 shrink-0" aria-hidden="true" />
               {order.provider.business_name}
             </p>
-          )}
-        </div>
-        <ul className="divide-y divide-slate-100">
-          {items.map((item) => (
-            <li key={item.id} className="flex items-center gap-4 p-5">
-              <ProductThumb src={item.product?.image_url} />
-              <div className="min-w-0 flex-1">
-                <Link
-                  to={`/shopping/${item.product_id}`}
-                  className="line-clamp-2 break-words font-semibold text-slate-900 hover:underline"
-                >
-                  {item.product?.name || "Produto"}
-                </Link>
-                <p className="mt-1 text-sm text-slate-600">
-                  {item.quantity} x {formatBRL(item.unit_price)}
-                </p>
-              </div>
-              <p className="shrink-0 font-bold text-slate-900">{formatBRL(item.line_total)}</p>
-            </li>
-          ))}
-          {!items.length && (
-            <li className="p-5 text-sm text-slate-600">Nenhum item disponível neste pedido.</li>
-          )}
-        </ul>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-primary-200)] bg-[var(--color-primary-50)] px-5 py-4">
-          <p className="font-semibold text-slate-800">
-            {paymentConfirmed(order.status) ? "Total pago" : "Total do pedido"}
-          </p>
-          <p className="text-2xl font-extrabold text-slate-900 font-[family-name:var(--font-display)]">
-            {formatBRL(order.total_price)}
-          </p>
-        </div>
+          )
+        }
+      >
         <OrderReviews order={order} />
-      </section>
+      </OrderItems>
     </>
   );
 }

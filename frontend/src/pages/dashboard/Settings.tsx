@@ -1,6 +1,7 @@
 import { Link } from "react-router";
-import { Settings as SettingsIcon, ClipboardCheck, DollarSign, ShieldAlert } from "lucide-react";
+import { ClipboardCheck, DollarSign, ShieldAlert } from "lucide-react";
 
+import { PageHeader } from "../../components/dashboard/PageHeader";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../components/ui/card";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
@@ -38,16 +39,11 @@ const sections = [
 
 export function Settings() {
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-2">
-        <h2 className="text-2xl font-bold text-slate-900 font-[family-name:var(--font-display)] flex items-center gap-2">
-          <SettingsIcon className="w-6 h-6 text-[var(--color-primary-700)]" aria-hidden="true" />
-          Configurações da Plataforma
-        </h2>
-        <p className="text-slate-500">
-          Regras em vigor nesta versão. Ainda não há configurações editáveis pelo painel.
-        </p>
-      </div>
+    <div className="min-w-0 space-y-6 pb-8">
+      <PageHeader
+        title="Configurações da Plataforma"
+        description="Regras em vigor nesta versão. Ainda não há configurações editáveis pelo painel."
+      />
 
       <div className="grid gap-4">
         {sections.map(({ icon: Icon, title, status, description, action }) => (

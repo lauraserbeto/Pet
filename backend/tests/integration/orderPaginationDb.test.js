@@ -40,13 +40,19 @@ test('E-19: paginação completa, empate estável, busca global e indicadores is
     assert.equal(result.body.total, 1); assert.equal(result.body.orders[0].id, found.id);
     assert.equal(result.body.summary.totalOrders, 26);
   }
+  const waiting = await get('/api/v1/providers/orders?view=page&limit=10&status=AGUARDANDO_PAGAMENTO', store.storeUser);
+  assert.equal(waiting.body.total, 5);
+  assert(waiting.body.orders.every(o => o.status === 'AGUARDANDO_PAGAMENTO'));
+  assert.equal(waiting.body.summary.totalOrders, 26); assert.equal(waiting.body.summary.pendingOrders, 25);
+  const both = await get('/api/v1/providers/orders?view=page&status=PAGO&q=Localizavel', store.storeUser);
+  assert.equal(both.body.total, 0);
   const literal = await get('/api/v1/providers/orders?view=page&q=%25', store.storeUser);
   assert.equal(literal.body.total, 0);
   const mine = await get('/api/v1/orders?view=page&page=2', tutor);
   assert.equal(mine.body.total, 25); assert.equal(mine.body.orders.length, 5);
   const legacy = await get('/api/v1/orders', tutor);
   assert(Array.isArray(legacy.body)); assert.equal(legacy.headers['x-total-count'], '25');
-  for (const query of ['page=0', 'page=10000000000', 'limit=101', 'q=' + 'a'.repeat(101)])
+  for (const query of ['page=0', 'page=10000000000', 'limit=101', 'status=QUALQUER', 'q=' + 'a'.repeat(101)])
     assert.equal((await get('/api/v1/providers/orders?' + query, store.storeUser)).status, 422);
   assert.equal((await request(app).get('/api/v1/orders?view=page')).status, 401);
   const beyond = await get('/api/v1/providers/orders?view=page&page=3', store.storeUser);

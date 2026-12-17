@@ -25,7 +25,9 @@ import {
   panel,
   panelTitle,
   statusRows,
+  whiteStat,
 } from "../../../components/dashboard/overview";
+import { PageHeader } from "../../../components/dashboard/PageHeader";
 import duplaImg from "../../../assets/imgs/sobre/dupla.webp";
 
 /**
@@ -125,17 +127,18 @@ export function AdminOverview() {
         </Button>
       </GreetingBand>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <h2 className="text-2xl font-black text-[var(--color-secondary-900)]">
-          Visão Geral da Plataforma
-        </h2>
-        <div className="flex flex-wrap items-center gap-3">
-          <Button variant="outline" disabled={isFetching} onClick={() => void refetch()}>
-            Atualizar métricas
-          </Button>
-          <PeriodPicker days={days} onChange={setDays} />
-        </div>
-      </div>
+      <PageHeader
+        title="Visão Geral da Plataforma"
+        level={2}
+        actions={
+          <>
+            <Button variant="outline" disabled={isFetching} onClick={() => void refetch()}>
+              Atualizar métricas
+            </Button>
+            <PeriodPicker days={days} onChange={setDays} />
+          </>
+        }
+      />
 
       <section
         aria-label="Indicadores da plataforma"
@@ -167,7 +170,7 @@ export function AdminOverview() {
           title="Pets cadastrados"
           value={data.engagement.pets}
           hint={`${data.engagement.active_carts} ${data.engagement.active_carts === 1 ? "carrinho" : "carrinhos"} com itens`}
-          className="bg-white text-[var(--color-secondary-950)]"
+          className={whiteStat}
         />
       </section>
 

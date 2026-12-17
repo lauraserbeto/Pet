@@ -13,7 +13,7 @@ const { ORDER_STATUS } = require('../../constants/orderStatus');
  * - Inclui dados seguros do cliente e dados dos produtos/itens
  */
 class ListProviderOrdersUseCase {
-  async execute({ userId, page = 1, limit = 20, q = '', includeSummary = false }) {
+  async execute({ userId, page = 1, limit = 20, q = '', status, includeSummary = false }) {
     // Resolve o parceiro vinculado ao usuário autenticado
     const provider = await prisma.provider.findUnique({
       where: { user_id: userId },
@@ -49,7 +49,7 @@ class ListProviderOrdersUseCase {
       },
     };
 
-    const where = { provider_id: provider.id };
+    const where = { provider_id: provider.id, ...(status && { status }) };
     if (q) {
       const needle = q.replace(/[\\%_]/g, '\\$&');
       // UUID só aceita igualdade no Prisma; prefixos também podem ser buscados.
@@ -82,7 +82,7 @@ class ListProviderOrdersUseCase {
       const now = new Date();
       const window = metricsWindow(Number(dayKey(now).slice(8)), now);
       const [allOrders, pendingOrders, revenue] = await Promise.all([
-        q ? prisma.order.count({ where: base }) : Promise.resolve(total),
+        q || status ? prisma.order.count({ where: base }) : Promise.resolve(total),
         prisma.order.count({ where: { ...base, status: { in: [
           ORDER_STATUS.AWAITING_PAYMENT, ORDER_STATUS.PAID,
           ORDER_STATUS.PREPARING, ORDER_STATUS.SHIPPED,

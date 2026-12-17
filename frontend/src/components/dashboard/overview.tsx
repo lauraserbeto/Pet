@@ -53,7 +53,11 @@ export const statusRows = (values: Record<string, number>): Row[] =>
     .map(([key, value]) => ({ label: key, color: GRAY, ...STATUS[key], value }))
     .sort((a, b) => b.value - a.value);
 
-export const panel = "min-w-0 rounded-2xl bg-white p-5 sm:p-6";
+/** Borda e sombra: branco sobre o fundo claro do painel some sem contorno. */
+export const panel = "min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6";
+/** O mesmo para o indicador branco, ao lado dos coloridos. */
+export const whiteStat =
+  "border border-slate-200 bg-white text-[var(--color-secondary-950)] shadow-sm";
 export const panelTitle = "text-xl font-extrabold text-[var(--color-secondary-900)]";
 
 /** Faixa de abertura com a mensagem do dia, os atalhos e a ilustração. */
@@ -104,7 +108,7 @@ export function PeriodPicker({ days, onChange }: { days: number; onChange: (days
           className={cn(
             "min-h-9 rounded-lg px-3.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-secondary-600)]",
             days === value
-              ? "bg-[var(--color-secondary-900)] text-white"
+              ? "bg-[var(--color-primary-500)] text-[var(--color-primary-950)]"
               : "text-slate-700 hover:bg-slate-100"
           )}
         >

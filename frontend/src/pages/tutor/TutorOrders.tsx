@@ -8,7 +8,7 @@ import { HamsterLoader } from "../../components/ui/HamsterLoader";
 import { Button } from "../../components/ui/button";
 import { OrderReviews } from "../../components/orders/OrderReviews";
 import { SituationBanner } from "../../components/ui/situation-banner";
-import { orderSituation } from "../../lib/orderProgress";
+import { orderItemsTitle, orderSituation } from "../../lib/orderProgress";
 import { OrderThumbs } from "../../components/orders/ProductThumb";
 import { paymentUrl } from "../../lib/services/paymentService";
 import {
@@ -17,14 +17,6 @@ import {
   formatOrderDate,
   type Order,
 } from "../../lib/services/orderService";
-
-function itemsTitle(order: Order) {
-  const [first, ...rest] = order.items || [];
-  if (!first) return "Itens sob processamento";
-  const name = first.product?.name || "Produto";
-  if (!rest.length) return name;
-  return `${name} e mais ${rest.length} ${rest.length === 1 ? "produto" : "produtos"}`;
-}
 
 function OrderCard({ order }: { order: Order }) {
   const code = order.id.slice(0, 8).toUpperCase();
@@ -37,7 +29,7 @@ function OrderCard({ order }: { order: Order }) {
           <OrderThumbs items={order.items || []} />
           <div className="min-w-0">
             <h2 className="line-clamp-2 break-words text-base font-bold text-slate-900">
-              {itemsTitle(order)}
+              {orderItemsTitle(order)}
             </h2>
             {order.provider?.business_name && (
               <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-700">

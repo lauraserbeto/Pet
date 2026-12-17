@@ -1,19 +1,33 @@
 import { useEffect, useState } from "react";
-import { CalendarClock, Pencil, Plus, RefreshCw, Search, Settings2, Trash2 } from "lucide-react";
+import {
+  CalendarClock,
+  ClipboardList,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Settings2,
+  Tags,
+  Trash2,
+  Wallet,
+} from "lucide-react";
 import { useSearchParams } from "react-router";
 import { toast } from "sonner";
 
 import { BillingDialog } from "../../components/dashboard/BillingDialog";
+import {
+  FilterSelect,
+  ListCard,
+  ListCell,
+  ListMessage,
+  ListRow,
+  ListTable,
+  SearchField,
+} from "../../components/dashboard/ListCard";
 import { ListPagination } from "../../components/dashboard/ListPagination";
+import { PageHeader } from "../../components/dashboard/PageHeader";
+import { StatCard } from "../../components/dashboard/StatCard";
 import { ServiceFormDialog } from "../../components/dashboard/ServiceFormDialog";
 import { Button } from "../../components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../../components/ui/select";
 import { HamsterLoader } from "../../components/ui/HamsterLoader";
 import {
   Dialog,
@@ -33,7 +47,11 @@ import {
   type ServiceInput,
 } from "../../lib/services/serviceService";
 import { providerService } from "../../lib/services/providerService";
-import { normalizePaymentPolicy, type PaymentPolicy } from "../../lib/constants/paymentPolicy";
+import {
+  normalizePaymentPolicy,
+  PAYMENT_POLICY,
+  type PaymentPolicy,
+} from "../../lib/constants/paymentPolicy";
 import { ApiError } from "../../lib/httpClient";
 import { formatMoney } from "../../lib/utils/masks";
 
@@ -44,6 +62,13 @@ import { formatMoney } from "../../lib/utils/masks";
  * (`ServiceFormDialog`). A unidade de cobrança (diária/hora) vem no
  * `billing_unit` que o backend deriva do papel do parceiro.
  */
+
+const COLUMNS = [
+  { label: "Serviço" },
+  { label: "Tipo" },
+  { label: "Preço", right: true },
+  { label: "Ações", right: true },
+];
 
 export function Services() {
   const {
@@ -131,181 +156,175 @@ export function Services() {
     }
   };
 
-  const newServiceButton = (
-    <Button onClick={() => openForm(null)}>
-      <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
-      Novo serviço
-    </Button>
-  );
-
   return (
-    <div className="space-y-5 pb-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 className="text-3xl font-black text-[var(--color-secondary-900)]">Meus Serviços</h2>
-          <p className="mt-1 text-slate-600">O que você oferece aos tutores e quanto cobra.</p>
-        </div>
-        <Button
-          variant="outline"
-          disabled={paymentPolicy === null}
-          onClick={() => setBillingOpen(true)}
-        >
-          <Settings2 className="mr-2 h-4 w-4" aria-hidden="true" />
-          Configuração de cobrança
-        </Button>
+    <div className="min-w-0 space-y-6 pb-8">
+      <PageHeader
+        title="Meus Serviços"
+        description="O que você oferece aos tutores e quanto cobra."
+        actions={
+          <>
+            <Button
+              variant="outline"
+              disabled={paymentPolicy === null}
+              onClick={() => setBillingOpen(true)}
+            >
+              <Settings2 className="mr-2 h-4 w-4" aria-hidden="true" />
+              Configuração de cobrança
+            </Button>
+            <Button onClick={() => openForm(null)}>
+              <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
+              Novo serviço
+            </Button>
+          </>
+        }
+      />
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <StatCard
+          title="Total de serviços"
+          value={isLoading || error ? "—" : services.length}
+          icon={ClipboardList}
+          tone="action"
+          hint="Cadastrados por você."
+        />
+        <StatCard
+          title="Tipos oferecidos"
+          value={isLoading || error ? "—" : new Set(services.map((item) => item.category)).size}
+          icon={Tags}
+          hint="Com pelo menos um serviço."
+        />
+        <StatCard
+          title="Forma de cobrança"
+          value={
+            paymentPolicy === null
+              ? "—"
+              : paymentPolicy === PAYMENT_POLICY.PREPAID
+                ? "Antecipada"
+                : "Presencial"
+          }
+          icon={Wallet}
+          hint="Vale para as novas solicitações."
+        />
       </div>
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-        <div className="flex flex-wrap items-center justify-between gap-3 p-5 sm:px-6">
-          <h3 className="text-xl font-extrabold text-[var(--color-secondary-900)]">
-            Serviços cadastrados
-          </h3>
-          {newServiceButton}
-        </div>
-
-        {services.length > 0 && (
-          <div className="flex flex-col gap-3 border-t border-slate-200 px-5 py-4 sm:flex-row sm:px-6">
-            <label className="flex h-10 flex-1 items-center gap-2 rounded-md border border-slate-200 px-3 focus-within:border-[var(--color-primary-400)] focus-within:ring-2 focus-within:ring-[var(--color-primary-200)]">
-              <Search className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
-              <input
-                aria-label="Buscar serviço"
-                placeholder="Buscar por nome ou descrição"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                className="w-full min-w-0 bg-transparent text-sm outline-none"
-              />
-            </label>
-            <div className="sm:w-52">
-              <Select value={category} onValueChange={setCategory}>
-                <SelectTrigger aria-label="Filtrar por tipo">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todos os tipos</SelectItem>
-                  {SERVICE_CATEGORIES.map((item) => (
-                    <SelectItem key={item} value={item}>
-                      {SERVICE_CATEGORY_LABELS[item]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        )}
-
+      <ListCard
+        title="Lista de serviços"
+        search={
+          <SearchField
+            label="Buscar serviço"
+            placeholder="Buscar por nome ou descrição"
+            value={search}
+            onChange={setSearch}
+          />
+        }
+        filters={
+          <FilterSelect
+            label="Filtrar por tipo"
+            value={category}
+            onChange={setCategory}
+            options={[
+              ["all", "Todos os tipos"],
+              ...SERVICE_CATEGORIES.map((item): [string, string] => [
+                item,
+                SERVICE_CATEGORY_LABELS[item],
+              ]),
+            ]}
+          />
+        }
+      >
         {isLoading ? (
           <HamsterLoader size="sm" message="Carregando seus serviços..." />
         ) : error ? (
-          <div role="alert" className="border-t border-slate-200 px-4 py-14 text-center">
-            <p className="text-slate-700">
+          <ListMessage alert>
+            <p>
               {error instanceof ApiError ? error.message : "Não foi possível carregar os serviços."}
             </p>
-            <Button variant="outline" className="mt-4" onClick={() => refetch()}>
+            <Button variant="outline" className="mt-2" onClick={() => refetch()}>
               <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
               Tentar novamente
             </Button>
-          </div>
+          </ListMessage>
         ) : services.length === 0 ? (
-          <div className="flex flex-col items-center border-t border-slate-200 px-4 py-16 text-center">
+          <ListMessage>
             <CalendarClock
-              className="h-12 w-12 text-[var(--color-primary-500)]"
+              className="h-10 w-10 text-[var(--color-primary-500)]"
               aria-hidden="true"
             />
-            <p className="mt-4 text-lg font-bold text-[var(--color-secondary-900)]">
-              Nenhum serviço cadastrado ainda
-            </p>
-            <p className="mt-1 max-w-sm text-sm text-slate-600">
+            <p className="text-lg font-bold text-slate-900">Nenhum serviço cadastrado ainda</p>
+            <p className="max-w-sm text-sm">
               Seu perfil só aparece para os tutores com pelo menos um serviço ativo. Comece pelo
               botão “Novo serviço”.
             </p>
-          </div>
+          </ListMessage>
+        ) : filtered.length === 0 ? (
+          <ListMessage>
+            <p>Nenhum serviço encontrado com esses filtros.</p>
+            <Button
+              variant="outline"
+              className="mt-2"
+              onClick={() => {
+                setSearch("");
+                setCategory("all");
+              }}
+            >
+              Limpar busca e filtros
+            </Button>
+          </ListMessage>
         ) : (
           <>
-            <div
-              className="overflow-x-auto border-t border-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-secondary-600)]"
-              tabIndex={0}
-              role="region"
-              aria-label="Tabela de serviços (role para o lado)"
-            >
-              <table className="w-full min-w-[680px] border-collapse text-left">
-                <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-sm text-slate-700">
-                    <th scope="col" className="px-6 py-3.5 font-semibold">
-                      Serviço
-                    </th>
-                    <th scope="col" className="px-6 py-3.5 font-semibold">
-                      Tipo
-                    </th>
-                    <th scope="col" className="px-6 py-3.5 text-right font-semibold">
-                      Preço
-                    </th>
-                    <th scope="col" className="px-6 py-3.5 text-right font-semibold">
-                      Ações
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200">
-                  {filtered.length === 0 && (
-                    <tr>
-                      <td colSpan={4} className="px-6 py-14 text-center text-slate-600">
-                        Nenhum serviço encontrado com esses filtros.
-                      </td>
-                    </tr>
-                  )}
-                  {paged.items.map((service) => (
-                    <tr key={service.id} className="transition-colors hover:bg-slate-50">
-                      <td className="px-6 py-4">
-                        <p className="break-words font-semibold text-slate-900">{service.name}</p>
-                        {service.description && (
-                          <p className="mt-0.5 line-clamp-1 max-w-md text-sm text-slate-600">
-                            {service.description}
-                          </p>
-                        )}
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="whitespace-nowrap rounded-full bg-[var(--color-secondary-100)] px-2.5 py-1 text-xs font-semibold text-[var(--color-secondary-800)]">
-                          {SERVICE_CATEGORY_LABELS[service.category] ?? service.category}
-                        </span>
-                      </td>
-                      <td className="whitespace-nowrap px-6 py-4 text-right">
-                        <p className="font-bold text-slate-900">{formatMoney(service.price)}</p>
-                        <p className="text-sm text-slate-600">
-                          {BILLING_UNIT_LABELS[service.billing_unit] ?? service.billing_unit}
-                        </p>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex justify-end gap-1">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            title={`Editar ${service.name}`}
-                            aria-label={`Editar ${service.name}`}
-                            onClick={() => openForm(service)}
-                            className="text-slate-600 hover:bg-[var(--color-secondary-50)] hover:text-[var(--color-secondary-700)]"
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            title={`Excluir ${service.name}`}
-                            aria-label={`Excluir ${service.name}`}
-                            onClick={() => setServiceToDelete(service)}
-                            className="text-slate-600 hover:bg-red-50 hover:text-red-700"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <ListTable columns={COLUMNS}>
+              {paged.items.map((service) => (
+                <ListRow key={service.id}>
+                  <ListCell wide>
+                    <p className="break-words font-bold text-slate-900">{service.name}</p>
+                    {service.description && (
+                      <p className="line-clamp-1 max-w-md text-xs text-slate-600">
+                        {service.description}
+                      </p>
+                    )}
+                  </ListCell>
+                  <ListCell label="Tipo">
+                    {SERVICE_CATEGORY_LABELS[service.category] ?? service.category}
+                  </ListCell>
+                  <ListCell label="Preço" right>
+                    <p className="whitespace-nowrap font-bold text-slate-900">
+                      {formatMoney(service.price)}
+                    </p>
+                    <p className="text-xs text-slate-600">
+                      {BILLING_UNIT_LABELS[service.billing_unit] ?? service.billing_unit}
+                    </p>
+                  </ListCell>
+                  <ListCell right wide>
+                    <div className="flex gap-1 md:justify-end">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        title={`Editar ${service.name}`}
+                        aria-label={`Editar ${service.name}`}
+                        onClick={() => openForm(service)}
+                        className="text-slate-600 hover:bg-[var(--color-secondary-50)] hover:text-[var(--color-secondary-700)]"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        title={`Excluir ${service.name}`}
+                        aria-label={`Excluir ${service.name}`}
+                        onClick={() => setServiceToDelete(service)}
+                        className="text-slate-600 hover:bg-red-50 hover:text-red-700"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </ListCell>
+                </ListRow>
+              ))}
+            </ListTable>
             <ListPagination {...paged} nouns={["serviço", "serviços"]} />
           </>
         )}
-      </section>
+      </ListCard>
 
       {paymentPolicy && (
         <BillingDialog

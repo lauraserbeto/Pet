@@ -20,7 +20,6 @@ export const DASHBOARD_ACCESS = {
   "/dashboard/schedule": DASHBOARD_ROLES.BOOKING,
   "/dashboard/financeiro": DASHBOARD_ROLES.PARTNER,
   "/dashboard/orders": DASHBOARD_ROLES.STORE,
-  "/dashboard/customers": DASHBOARD_ROLES.PARTNER,
   "/dashboard/products": DASHBOARD_ROLES.STORE,
   "/dashboard/servicos": DASHBOARD_ROLES.BOOKING,
   "/dashboard/settings": DASHBOARD_ROLES.ADMIN,
@@ -30,6 +29,7 @@ export const DASHBOARD_ACCESS = {
 };
 
 const OTHER_PROTECTED_ROUTES: Record<string, readonly number[]> = {
+  "/dashboard/orders/:orderId": DASHBOARD_ROLES.STORE,
   "/tutor/perfil": [5],
   "/tutor/pets": [5],
   "/tutor/agendamentos": [5],

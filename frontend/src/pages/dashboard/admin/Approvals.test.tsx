@@ -72,7 +72,7 @@ it("busca parceiros pelo documento", async () => {
   renderTela();
   await screen.findByText("Loja do Rex");
 
-  fireEvent.change(screen.getByPlaceholderText("Buscar por Nome ou Documento..."), {
+  fireEvent.change(screen.getByPlaceholderText("Buscar por nome ou documento"), {
     target: { value: "12345678" },
   });
 
@@ -126,16 +126,19 @@ it("reativar devolve o acesso sem passar pela confirmação", async () => {
   expect(screen.getByRole("button", { name: /Desativar/ })).toBeTruthy();
 });
 
-it("exibe a mensagem da API quando a listagem é negada", async () => {
+it("falha na listagem mostra a mensagem da API e permite repetir, sem parecer lista vazia", async () => {
   respondeCom(403, { error: "Acesso negado. Apenas administradores podem realizar esta ação." });
 
   renderTela();
 
-  await waitFor(() =>
-    expect(toast.error).toHaveBeenCalledWith(
-      "Acesso negado. Apenas administradores podem realizar esta ação."
-    )
-  );
+  expect(
+    await screen.findByText("Acesso negado. Apenas administradores podem realizar esta ação.")
+  ).toBeTruthy();
+  expect(screen.queryByText("Nenhum registro encontrado")).toBeNull();
+
+  respondeCom(200, parceiros);
+  fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
+  expect(await screen.findByText("Loja do Rex")).toBeTruthy();
 });
 
 
@@ -192,6 +195,6 @@ it("pagina a lista e volta à página 1 ao filtrar", async () => {
   expect(screen.getByText("Loja 11")).toBeTruthy();
   expect(screen.getByText("11–12 de 12 parceiros")).toBeTruthy();
 
-  fireEvent.change(screen.getByPlaceholderText("Buscar por Nome ou Documento..."), { target: { value: "Loja" } });
+  fireEvent.change(screen.getByPlaceholderText("Buscar por nome ou documento"), { target: { value: "Loja" } });
   expect(await screen.findByText("Loja 1")).toBeTruthy();
 });
