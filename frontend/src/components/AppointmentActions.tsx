@@ -3,6 +3,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../contexts/AuthContext";
 import { appointmentService, type Appointment } from "../lib/services/appointmentService";
 import { appointmentMoney } from "../lib/appointmentBooking";
+import { tutorActions } from "../lib/appointmentProgress";
+import { markSeen, noticeKey } from "../lib/notices";
 import { Button } from "./ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "./ui/dialog";
 
@@ -19,14 +21,7 @@ export function AppointmentActions({
   const [busy, setBusy] = useState(false);
   const running = useRef(false);
   const [error, setError] = useState("");
-  const future = new Date(appointment.start_time).getTime() > Date.now();
-  const canPay =
-    future &&
-    appointment.status === "PENDENTE" &&
-    appointment.payment_policy === "PRE_PAGO" &&
-    !appointment.payment;
-  const canCancel =
-    future && ["PENDENTE", "AGUARDANDO_CONFIRMACAO", "CONFIRMADO"].includes(appointment.status);
+  const { canPay, canCancel } = tutorActions(appointment);
   const run = async () => {
     if (!action || running.current) return;
     running.current = true;
@@ -41,6 +36,8 @@ export function AppointmentActions({
         );
       }
       const result = await appointmentService[action](appointment.id);
+      // A própria ação não vira aviso.
+      markSeen(user?.id, noticeKey("appointment", result.id, result.status));
       onUpdated?.(result);
       setAction(null);
     } catch (err) {

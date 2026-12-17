@@ -37,6 +37,8 @@ interface SidebarProps {
   onToggleCollapse?: () => void;
   onLogout?: () => void;
   isLoggingOut?: boolean;
+  /** Contador por rota, com o texto lido por leitores de tela. */
+  badges?: Record<string, { count: number; label: string }>;
 }
 
 export function Sidebar({ 
@@ -47,7 +49,8 @@ export function Sidebar({
   isCollapsed = false,
   onToggleCollapse,
   onLogout,
-  isLoggingOut = false
+  isLoggingOut = false,
+  badges = {},
 }: SidebarProps) {
   const navigate = useNavigate();
 
@@ -115,8 +118,29 @@ export function Sidebar({
               )
             }
           >
-            <link.icon size={20} className="shrink-0 group-hover:scale-110 transition-transform" />
+            <span className="relative shrink-0">
+              <link.icon size={20} className="group-hover:scale-110 transition-transform" />
+              {isCollapsed && !!badges[link.href]?.count && (
+                <span
+                  aria-hidden="true"
+                  className="absolute -right-1.5 -top-1.5 h-2.5 w-2.5 rounded-full bg-red-600 ring-2 ring-slate-900"
+                />
+              )}
+            </span>
             {!isCollapsed && <span className="font-medium leading-snug">{link.name}</span>}
+            {!!badges[link.href]?.count && (
+              <>
+                {!isCollapsed && (
+                  <span
+                    aria-hidden="true"
+                    className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 text-xs font-bold text-white"
+                  >
+                    {badges[link.href].count > 99 ? "99+" : badges[link.href].count}
+                  </span>
+                )}
+                <span className="sr-only">{badges[link.href].label}</span>
+              </>
+            )}
           </NavLink>
         ))}
       </nav>

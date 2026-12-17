@@ -1,5 +1,5 @@
 import { Link, NavLink, useNavigate, useLocation } from "react-router"; // Se der erro aqui, mude para "react-router"
-import { useState, useRef, useEffect, type FormEvent } from "react";
+import { useState, useRef, useEffect, type FormEvent, type ReactNode } from "react";
 import { isApprovedProviderStatus, PROVIDER_STATUS } from "../../lib/constants/providerStatus";
 import {
   Menu,
@@ -85,7 +85,7 @@ function CartIconButton({ variant = "desktop" }: { variant?: "desktop" | "mobile
   );
 }
 
-export function Navbar() {
+export function Navbar({ notices }: { notices?: ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [moreDropdownOpen, setMoreDropdownOpen] = useState(false);
@@ -352,6 +352,7 @@ export function Navbar() {
 
               {/* Cart & Authentication */}
               <div className="flex items-center gap-4">
+                {notices}
                 {showCart && <CartIconButton variant="desktop" />}
                 
                 {isLoading ? (
@@ -481,6 +482,7 @@ export function Navbar() {
 
             {/* Mobile Menu Toggle */}
             <div className="-mr-2 flex items-center md:hidden gap-1">
+              {notices}
               {showCart && <CartIconButton variant="mobile" />}
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}

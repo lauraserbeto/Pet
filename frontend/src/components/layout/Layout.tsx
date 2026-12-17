@@ -1,11 +1,15 @@
 import { Suspense } from "react";
 import { Outlet } from "react-router";
+import { useAuth } from "../../contexts/AuthContext";
+import { NoticeBell } from "../notices/NoticeBell";
+import { NoticeWatcher } from "../notices/NoticeWatcher";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 import { ScrollToTop } from "../../app/components/ScrollToTop";
 import { HamsterLoader } from "../ui/HamsterLoader";
 
 export function Layout() {
+  const { user } = useAuth();
   return (
     <div className="flex flex-col min-h-screen bg-white font-[family-name:var(--font-body)]">
       <ScrollToTop />
@@ -16,7 +20,9 @@ export function Layout() {
       >
         Pular para o conteúdo
       </a>
-      <Navbar />
+      {/* No site, só o tutor recebe avisos; o painel tem os do parceiro. */}
+      <Navbar notices={<NoticeBell />} />
+      {user?.role_id === 5 && <NoticeWatcher />}
       <main id="main-content" tabIndex={-1} className="flex-grow">
         <Suspense fallback={<HamsterLoader />}>
           <Outlet />

@@ -12,6 +12,8 @@ export interface Appointment {
   status: AppointmentStatus;
   start_time: string;
   end_time: string;
+  created_at?: string;
+  updated_at?: string;
   total_price: number;
   payment_policy: PaymentPolicy;
   pet?: {

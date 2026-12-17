@@ -8,6 +8,9 @@ import { Sidebar } from "./Sidebar";
 import { authService } from "../../lib/services/authService";
 import { Dialog, DialogContent, DialogTitle } from "../ui/dialog";
 import { ConfirmDialog } from "../ConfirmDialog";
+import { NoticeWatcher } from "../notices/NoticeWatcher";
+import { useNotices } from "../../lib/hooks/useNotices";
+import { markAllSeen } from "../../lib/notices";
 import { useCompleteness } from "../../lib/hooks/useCompleteness";
 import { missingFieldActions, requiredFieldLabel } from "../../lib/profileCompleteness";
 
@@ -15,6 +18,18 @@ export function DashboardLayout() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  // Agenda conta o que espera resposta; Pedidos, o que ainda não foi visto.
+  const { userId, notices, unseen, pending } = useNotices();
+  const newOrders = unseen.filter((item) => item.kind === "order").length;
+  const badges = {
+    "/dashboard/schedule": { count: pending, label: `${pending} esperando sua resposta` },
+    "/dashboard/orders": { count: newOrders, label: `${newOrders} com pagamento novo` },
+  };
+  const hasBadge = pending + newOrders > 0;
+  useEffect(() => {
+    if (pathname === "/dashboard/orders") markAllSeen(userId, notices);
+  }, [pathname, userId, notices]);
 
   // Global Dashboard State
   const [roleId, setRoleId] = useState<number | null>(null);
@@ -122,6 +137,7 @@ export function DashboardLayout() {
 
   return (
     <div className="flex h-screen bg-slate-50 font-[family-name:var(--font-body)] overflow-hidden">
+      <NoticeWatcher />
       <ConfirmDialog
         open={confirmLogout}
         title="Sair da conta?"
@@ -160,6 +176,7 @@ export function DashboardLayout() {
               onLinkClick={() => setIsMobileMenuOpen(false)}
               onLogout={askLogout}
               isLoggingOut={isLoggingOut}
+              badges={badges}
               className="w-full flex-1"
             />
           </div>
@@ -174,6 +191,7 @@ export function DashboardLayout() {
         onToggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
         onLogout={askLogout}
         isLoggingOut={isLoggingOut}
+        badges={badges}
         className="hidden md:flex" 
       />
 
@@ -185,15 +203,20 @@ export function DashboardLayout() {
             <Button 
                 variant="ghost" 
                 size="icon" 
-                className="md:hidden rounded-lg text-slate-600 hover:bg-slate-100"
+                className="relative md:hidden rounded-lg text-slate-600 hover:bg-slate-100"
                 onClick={() => setIsMobileMenuOpen(true)}
                 aria-label="Abrir menu"
                 aria-expanded={isMobileMenuOpen}
             >
                 <Menu className="h-6 w-6" />
+                {hasBadge && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-red-600 ring-2 ring-white"
+                  />
+                )}
             </Button>
-            {/* Busca do painel e sino de notificações removidos: não havia busca
-                nem backend de notificações; o ponto vermelho era fixo (G19). */}
+            {/* Sem busca nem sino fixo (G19): os avisos do parceiro ficam no menu. */}
           </div>
           <div className="flex items-center gap-3">
             <Button asChild variant="ghost" size="icon" className="rounded-full md:hidden">

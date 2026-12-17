@@ -15,6 +15,7 @@ import { HamsterLoader } from "../../components/ui/HamsterLoader";
 import { AppointmentSummary } from "../../components/AppointmentSummary";
 import { PartnerAppointmentActions } from "../../components/PartnerAppointmentActions";
 import { usePartnerAppointments } from "../../lib/hooks/usePartnerAppointments";
+import { partnerPending } from "../../lib/notices";
 import { appointmentsOnDay, partnerStatusLabel, scheduleDays } from "../../lib/partnerSchedule";
 import { APPOINTMENT_LABELS } from "../../lib/appointmentBooking";
 import type { AppointmentStatus } from "../../lib/services/appointmentService";
@@ -31,6 +32,9 @@ export function Schedule() {
   }, []);
   const days = scheduleDays(date, view);
   const items = (query.data || []).filter((item) => status === "all" || item.status === status);
+  // O contador do menu soma todos os dias; aqui ficam os que não estão na tela.
+  const visible = new Set(days.flatMap((day) => appointmentsOnDay(items, day).map(({ id }) => id)));
+  const elsewhere = partnerPending(query.data || [], now).filter((item) => !visible.has(item.id));
   const hasItems = days.some((day) => appointmentsOnDay(items, day).length > 0);
   const period =
     view === "day"
@@ -141,6 +145,31 @@ export function Schedule() {
               <Button variant="outline" onClick={() => void query.refetch()}>
                 Tentar novamente
               </Button>
+            </div>
+          )}
+          {elsewhere.length > 0 && (
+            <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
+              <p className="font-semibold text-amber-900">
+                {elsewhere.length === 1
+                  ? "1 solicitação fora desta visão espera sua resposta"
+                  : `${elsewhere.length} solicitações fora desta visão esperam sua resposta`}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {elsewhere.slice(0, 6).map((item) => (
+                  <Button
+                    key={item.id}
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setStatus("all");
+                      setDate(startOfDay(new Date(item.start_time)));
+                    }}
+                  >
+                    Ver {item.service?.name || "agendamento"},{" "}
+                    {format(new Date(item.start_time), "dd/MM 'às' HH:mm")}
+                  </Button>
+                ))}
+              </div>
             </div>
           )}
           {!query.isError && !hasItems && (
