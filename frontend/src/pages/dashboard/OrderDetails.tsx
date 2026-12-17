@@ -4,6 +4,7 @@ import { Package, User } from "lucide-react";
 import { OrderDelivery } from "../../components/orders/OrderDelivery";
 import { OrderItems } from "../../components/orders/OrderItems";
 import { OrderSteps } from "../../components/orders/OrderSteps";
+import { StoreOrderAction } from "../../components/orders/StoreOrderAction";
 import { BackLink } from "../../components/ui/back-link";
 import { Button } from "../../components/ui/button";
 import { HamsterLoader } from "../../components/ui/HamsterLoader";
@@ -91,6 +92,7 @@ function Details({ order }: { order: Order }) {
             <OrderSteps status={order.status} />
           </div>
         )}
+        <StoreOrderAction order={order} />
       </section>
       <div className="grid gap-5 md:grid-cols-2">
         <OrderDelivery address={order.shipping_address} note="Combine a entrega com o cliente." />

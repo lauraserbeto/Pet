@@ -85,6 +85,44 @@ export function storeOrderSituation(status: string): ReturnType<typeof orderSitu
   }
 }
 
+/** Próxima etapa que a loja pode marcar; null quando depende do cliente ou já terminou. */
+export function nextOrderStep(status: string): {
+  status: string;
+  label: string;
+  hint: string;
+  question: string;
+  consequence: string;
+} | null {
+  switch (status) {
+    case "PAGO":
+      return {
+        status: "PREPARANDO",
+        label: "Começar preparação",
+        hint: "Avise o cliente que você começou a separar os produtos.",
+        question: "Começar a preparar este pedido?",
+        consequence: "O cliente verá que o pedido está em preparação.",
+      };
+    case "PREPARANDO":
+      return {
+        status: "ENVIADO",
+        label: "Marcar como enviado",
+        hint: "Quando os produtos saírem da loja, marque o envio.",
+        question: "Marcar este pedido como enviado?",
+        consequence: "O cliente verá que os produtos saíram da loja.",
+      };
+    case "ENVIADO":
+      return {
+        status: "CONCLUIDO",
+        label: "Concluir pedido",
+        hint: "Quando o cliente receber os produtos, conclua o pedido.",
+        question: "Concluir este pedido?",
+        consequence: "Confirme só se o cliente já recebeu. Ele poderá avaliar os produtos.",
+      };
+    default:
+      return null;
+  }
+}
+
 /** "Ração e mais 2 produtos" */
 export function orderItemsTitle(order: Order) {
   const [first, ...rest] = order.items || [];
