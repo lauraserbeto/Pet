@@ -20,7 +20,6 @@ import {
   MessageCircle,
   ChevronDown,
   PawPrint,
-  Headphones,
   HelpCircle,
   Building2,
   Instagram,
@@ -270,12 +269,6 @@ export function ContactPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <div className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm px-4 py-2 rounded-full mb-4">
-              <Headphones className="h-4 w-4 text-white" />
-              <span className="text-xs sm:text-sm text-white font-medium">
-                Fale Conosco
-              </span>
-            </div>
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white font-[family-name:var(--font-display)] leading-tight">
               Como podemos ajudar?
             </h1>
@@ -644,10 +637,6 @@ export function ContactPage() {
             viewport={{ once: true }}
             className="text-center mb-8"
           >
-            <div className="inline-flex items-center gap-2 bg-violet-50 text-violet-600 px-4 py-2 rounded-full mb-3">
-              <HelpCircle className="h-4 w-4" />
-              <span className="text-xs sm:text-sm font-medium">Perguntas Frequentes</span>
-            </div>
             <h2 className="text-xl sm:text-2xl font-bold text-slate-900 font-[family-name:var(--font-display)]">
               Dúvidas mais comuns
             </h2>

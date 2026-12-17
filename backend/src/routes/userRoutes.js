@@ -14,6 +14,7 @@ const {
   reviewSitterEvaluationSchema,
   evaluationsQuerySchema,
 } = require("../schemas/userSchemas");
+const { noticesSeenSchema } = require("../schemas/noticeSchemas");
 
 router.use(authMiddleware);
 
@@ -30,6 +31,33 @@ router.use(authMiddleware);
  *         description: Dados do usuário
  */
 router.get("/me", UserController.getMe);
+
+/**
+ * @swagger
+ * /api/v1/users/me/notices-seen:
+ *   get:
+ *     summary: O que a conta já viu nos avisos (null se nada foi registrado)
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Objeto seen com until (ms) e keys, ou null
+ *   put:
+ *     summary: Junta avisos vistos aos já registrados
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Estado resultante
+ */
+router.get("/me/notices-seen", UserController.getNoticesSeen);
+router.put(
+  "/me/notices-seen",
+  validate({ body: noticesSeenSchema }),
+  UserController.updateNoticesSeen,
+);
 
 /**
  * @swagger

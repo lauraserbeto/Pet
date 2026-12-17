@@ -7,6 +7,7 @@ const {
   ReviewSitterEvaluationUseCase,
 } = require("../useCases/users/SitterEvaluationUseCases");
 const setUserActiveUseCase = require("../useCases/users/SetUserActiveUseCase");
+const noticesSeenUseCase = require("../useCases/users/NoticesSeenUseCase");
 
 const PROFILE_SELECT = {
   id: true,
@@ -60,6 +61,22 @@ class UserController {
       }
 
       return res.status(200).json(user);
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  async getNoticesSeen(req, res, next) {
+    try {
+      return res.json({ seen: await noticesSeenUseCase.get(req.userId) });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  async updateNoticesSeen(req, res, next) {
+    try {
+      return res.json({ seen: await noticesSeenUseCase.merge(req.userId, req.body) });
     } catch (error) {
       return next(error);
     }

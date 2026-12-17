@@ -10,7 +10,6 @@ import {
   Trash2,
   Minus,
   Plus,
-  ArrowLeft,
   ArrowRight,
   ShieldCheck,
   Truck,
@@ -249,14 +248,6 @@ export function CartPage() {
                 Finalizar Compra
                 <ArrowRight className="h-4 w-4" />
               </Button>
-
-              <Link
-                to="/shopping"
-                className="flex items-center justify-center gap-1.5 text-sm text-[var(--color-primary-700)] hover:text-[var(--color-primary-700)] font-medium transition-colors"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                Continuar comprando
-              </Link>
 
               {/* Trust badges */}
               <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100">
