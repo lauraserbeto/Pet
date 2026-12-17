@@ -1,4 +1,9 @@
 import { test, expect, type Page } from "@playwright/test";
+
+// Leituras ainda em andamento quando o teste acaba não são falha dele.
+test.afterEach(async ({ page }) => {
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
 const base = process.env.REG_E2E_API;
 function validateBase() {
   if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/api\/v1$/.test(base))

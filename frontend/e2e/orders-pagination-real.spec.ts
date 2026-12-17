@@ -1,5 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
+
+// Leituras ainda em andamento quando o teste acaba não são falha dele.
+test.afterEach(async ({ page }) => {
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
 const file = process.env.E19_FIXTURE;
 const accounts = file ? JSON.parse(readFileSync(file, 'utf8')) : null;
 for (const width of [1280, 390]) test(`E-19 API/PostgreSQL reais: paginação e totais em ${width}px`, async ({ page }, info) => {
