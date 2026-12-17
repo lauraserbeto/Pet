@@ -124,6 +124,9 @@ const TutorFavorites = lazy(() =>
 const TutorOrders = lazy(() =>
   import("../pages/tutor/TutorOrders").then((m) => ({ default: m.TutorOrders }))
 );
+const TutorOrderDetails = lazy(() =>
+  import("../pages/tutor/TutorOrderDetails").then((m) => ({ default: m.TutorOrderDetails }))
+);
 const CheckoutPaymentPage = lazy(() =>
   import('../pages/CheckoutPaymentPage').then((m) => ({ default: m.CheckoutPaymentPage }))
 );
@@ -322,6 +325,14 @@ export const rootRoutes: RouteObject[] = [
         element: (
           <ProtectedRoute allowedRoles={[5]}>
             <TutorOrders />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "tutor/pedidos/:orderId",
+        element: (
+          <ProtectedRoute allowedRoles={[5]}>
+            <TutorOrderDetails />
           </ProtectedRoute>
         ),
       },

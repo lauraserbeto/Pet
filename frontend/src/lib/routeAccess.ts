@@ -35,6 +35,7 @@ const OTHER_PROTECTED_ROUTES: Record<string, readonly number[]> = {
   "/tutor/agendamentos": [5],
   "/tutor/agendar/:providerId": [5],
   "/tutor/pedidos": [5],
+  "/tutor/pedidos/:orderId": [5],
   "/tutor/favoritos": [5],
   "/checkout": [5],
   "/checkout/payment": [5],

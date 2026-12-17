@@ -78,7 +78,7 @@ export function tutorNotices(appointments: Appointment[], orders: Order[]): Noti
     }),
     ...orders.flatMap((order) => {
       const text = TUTOR_ORDER[order.status];
-      return text ? [fromOrder(order, text[0], text[1], "/tutor/pedidos")] : [];
+      return text ? [fromOrder(order, text[0], text[1], `/tutor/pedidos/${order.id}`)] : [];
     }),
   ]);
 }
