@@ -134,7 +134,7 @@ export function ProductDetailPage() {
               onClick={() =>
                 navigator.clipboard
                   .writeText(window.location.href)
-                  .then(() => toast("Link copiado!"))
+                  .then(() => toast.success("Link copiado!"))
                   .catch(() => toast.error("Não foi possível copiar o link."))
               }
               aria-label="Copiar link do produto"
