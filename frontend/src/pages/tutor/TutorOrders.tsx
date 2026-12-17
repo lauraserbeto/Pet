@@ -19,7 +19,7 @@ import {
 import { HamsterLoader } from "../../components/ui/HamsterLoader";
 import { Button } from "../../components/ui/button";
 import { OrderShippingAddress } from "../../components/orders/OrderShippingAddress";
-import { paymentUrl } from "../../lib/services/paymentService";
+import { paymentConfirmed, paymentUrl } from "../../lib/services/paymentService";
 import {
   orderService,
   formatBRL,
@@ -338,7 +338,7 @@ export function TutorOrders() {
                             </div>
                           )}
                           <div className="min-w-0">
-                            <p className="font-medium text-slate-800 truncate">
+                            <p className="font-medium text-slate-800 line-clamp-2 break-words">
                               {item.product?.name || "Produto"}
                             </p>
                             <p className="text-xs text-slate-400">
@@ -361,7 +361,9 @@ export function TutorOrders() {
 
               {/* Resumo financeiro */}
               <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 flex justify-between items-center">
-                <span className="font-bold text-slate-700">Total Pago</span>
+                <span className="font-bold text-slate-700">
+                  {paymentConfirmed(selectedOrder.status) ? "Total pago" : "Total do pedido"}
+                </span>
                 <span className="text-xl font-extrabold text-slate-900">
                   {formatBRL(selectedOrder.total_price)}
                 </span>

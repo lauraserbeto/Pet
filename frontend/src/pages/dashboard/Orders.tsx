@@ -351,7 +351,7 @@ export function Orders() {
                   {selectedOrder.customer.email && (
                     <div className="flex items-center gap-2 text-sm text-slate-600">
                       <Mail className="w-4 h-4 text-slate-400 shrink-0" />
-                      <span>{selectedOrder.customer.email}</span>
+                      <span className="min-w-0 break-words">{selectedOrder.customer.email}</span>
                     </div>
                   )}
                   {selectedOrder.customer.phone && (
@@ -388,7 +388,7 @@ export function Orders() {
                             </div>
                           )}
                           <div className="min-w-0">
-                            <p className="font-medium text-slate-800 truncate">
+                            <p className="font-medium text-slate-800 line-clamp-2 break-words">
                               {item.product?.name || 'Produto'}
                             </p>
                             <p className="text-xs text-slate-600">
