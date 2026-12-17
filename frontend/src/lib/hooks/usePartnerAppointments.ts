@@ -5,6 +5,7 @@ import {
   type Appointment,
   type PartnerAppointmentStatus,
 } from "../services/appointmentService";
+import { markSeen, noticeKey } from "../notices";
 import { appointmentSnapshot, partnerCanTransition } from "../partnerSchedule";
 
 export function usePartnerAppointments() {
@@ -42,6 +43,8 @@ export function useUpdateAppointmentStatus() {
       return appointmentService.updateStatus(appointment.id, status);
     },
     onSuccess: (item) => {
+      // A própria ação não vira aviso.
+      markSeen(user?.id, noticeKey("appointment", item.id, item.status));
       client.setQueryData([...prefix, "provider"], (previous: Appointment[] | undefined) =>
         previous?.map((value) => (value.id === item.id ? item : value))
       );

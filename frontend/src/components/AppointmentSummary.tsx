@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import type { Appointment } from "../lib/services/appointmentService";
 import { APPOINTMENT_LABELS, appointmentDate, appointmentMoney } from "../lib/appointmentBooking";
+import { tutorActions, tutorSituation } from "../lib/appointmentProgress";
+import { cn } from "../lib/utils";
 import { AppointmentActions } from "./AppointmentActions";
 import { ReviewComposer } from "./reviews/ReviewComposer";
 
@@ -27,8 +29,8 @@ function paymentLabel(item: Appointment) {
 
 const Field = ({ label, children }: { label: string; children: ReactNode }) => (
   <div>
-    <dt className="text-xs font-bold uppercase tracking-wider text-slate-500">{label}</dt>
-    <dd className="mt-0.5 text-sm font-medium text-slate-800">{children}</dd>
+    <dt className="text-sm text-slate-600">{label}</dt>
+    <dd className="mt-0.5 break-words font-medium text-slate-900">{children}</dd>
   </div>
 );
 
@@ -38,14 +40,20 @@ export function AppointmentSummary({
   actions,
   children,
   statusLabel,
+  showSituation = true,
 }: {
   appointment: Appointment;
   onUpdated?: (value: Appointment) => void;
   actions?: ReactNode;
   children?: ReactNode;
   statusLabel?: string;
+  /** Falso quando a tela já mostra a situação em destaque. */
+  showSituation?: boolean;
 }) {
   const isTutorView = actions === undefined;
+  const { canPay, canCancel } = tutorActions(item);
+  // Sem ação possível, o rodapé some; o conteúdo segue montado para um diálogo aberto.
+  const emptyFooter = isTutorView && !canPay && !canCancel && item.status !== "CONCLUIDO";
   return (
     <article
       aria-label={item.service?.name || "Agendamento"}
@@ -53,7 +61,7 @@ export function AppointmentSummary({
     >
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 bg-slate-50 px-5 py-4">
         <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+          <p className="break-words text-sm text-slate-600">
             {item.provider?.business_name || "Parceiro"}
           </p>
           <h2 className="break-words text-base font-bold text-slate-900">
@@ -74,15 +82,23 @@ export function AppointmentSummary({
             <span className="font-bold text-slate-900">{appointmentMoney(item.total_price)}</span>
           </Field>
           <Field label="Pagamento">{paymentLabel(item)}</Field>
+          {isTutorView && item.notes && (
+            <div className="col-span-2">
+              <Field label="Observações">{item.notes}</Field>
+            </div>
+          )}
         </dl>
-        {isTutorView && item.status === "PENDENTE" && item.payment_policy === "PRESENCIAL" && (
-          <p className="text-sm text-slate-600">
-            Solicitação enviada. Aguarde a confirmação do parceiro.
-          </p>
+        {isTutorView && showSituation && (
+          <p className="text-sm text-slate-600">{tutorSituation(item).message}</p>
         )}
         {children}
       </div>
-      <div className="space-y-3 border-t border-slate-100 px-5 py-4 empty:hidden">
+      <div
+        className={cn(
+          "space-y-3 border-t border-slate-100 px-5 py-4 empty:hidden",
+          emptyFooter && "hidden"
+        )}
+      >
         {actions ?? <AppointmentActions appointment={item} onUpdated={onUpdated} />}
         {isTutorView && (
           <ReviewComposer

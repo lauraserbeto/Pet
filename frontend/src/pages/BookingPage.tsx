@@ -32,6 +32,7 @@ import { Textarea } from "../components/ui/textarea";
 import { BookingPeriodFields } from "../components/BookingPeriodFields";
 import { PetFormDialog } from "../components/tutor/PetFormDialog";
 import { HamsterLoader } from "../components/ui/HamsterLoader";
+import { AppointmentSituation } from "../components/AppointmentSituation";
 import { AppointmentSummary } from "../components/AppointmentSummary";
 
 export function BookingPage() {
@@ -186,42 +187,57 @@ function BookingForm({ providerId, userId }: { providerId: string; userId: strin
       setBusy(false);
     }
   };
+  const partnerRole = provider.data?.user?.role_id;
+  const backLink = (partnerRole === 3 || partnerRole === 4) && (
+    <BackLink to={`/${partnerRole === 3 ? "hotels" : "walkers"}/${providerId}`}>
+      {partnerRole === 3 ? "Voltar para o hotel" : "Voltar para o pet sitter"}
+    </BackLink>
+  );
   if (draft.createdId)
     return (
       <section className="mx-auto max-w-3xl space-y-5 px-4 py-8">
-        <h1 className="text-2xl font-bold">Sua solicitação</h1>
+        <header>
+          {backLink}
+          <h1 className="text-2xl font-bold sm:text-3xl">Sua solicitação</h1>
+        </header>
         {result.isPending ? (
           <HamsterLoader message="Carregando agendamento..." />
         ) : result.isError ? (
-          <div role="alert">
+          <div role="alert" className="space-y-3">
             <p>Não foi possível consultar a solicitação.</p>
             <Button onClick={() => void result.refetch()}>Tentar novamente</Button>
           </div>
         ) : (
-          <AppointmentSummary
-            appointment={result.data}
-            onUpdated={(value) => client.setQueryData(["appointments", userId, value.id], value)}
-          />
+          <>
+            <AppointmentSituation appointment={result.data} />
+            <AppointmentSummary
+              appointment={result.data}
+              showSituation={false}
+              onUpdated={(value) => client.setQueryData(["appointments", userId, value.id], value)}
+            />
+          </>
         )}
-        <Button asChild variant="outline">
-          <Link to="/tutor/agendamentos">Meus Agendamentos</Link>
-        </Button>
-        <Button variant="ghost" onClick={() => persist({ ...EMPTY_DRAFT, ...defaultPeriod() })}>
-          Nova solicitação
-        </Button>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Button asChild variant="outline">
+            <Link to="/tutor/agendamentos">Meus Agendamentos</Link>
+          </Button>
+          <Button
+            variant="soft"
+            className="gap-2"
+            onClick={() => persist({ ...EMPTY_DRAFT, ...defaultPeriod() })}
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Nova solicitação
+          </Button>
+        </div>
       </section>
     );
-  const partnerRole = provider.data?.user?.role_id;
   const selectedPet = pets.data?.find((item) => item.id === draft.pet);
   const daily = selected?.billing_unit === "DIARIA";
   return (
     <section className="mx-auto max-w-5xl space-y-6 px-4 py-8">
       <header>
-        {(partnerRole === 3 || partnerRole === 4) && (
-          <BackLink to={`/${partnerRole === 3 ? "hotels" : "walkers"}/${providerId}`}>
-            {partnerRole === 3 ? "Voltar para o hotel" : "Voltar para o pet sitter"}
-          </BackLink>
-        )}
+        {backLink}
         <h1 className="text-2xl font-bold sm:text-3xl">Solicitar agendamento</h1>
         {provider.data && (
           <p className="mt-1 break-words text-slate-600">{provider.data.business_name}</p>

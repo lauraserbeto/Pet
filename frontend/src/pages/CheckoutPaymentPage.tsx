@@ -5,7 +5,6 @@ import { refreshOrderHistory } from '../lib/orderCache';
 import {
   AlertCircle,
   Ban,
-  Check,
   CheckCircle2,
   Clock,
   CreditCard,
@@ -21,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { Button } from '../components/ui/button';
+import { Steps } from '../components/ui/steps';
 import { HamsterLoader } from '../components/ui/HamsterLoader';
 import { formatBRL, formatShippingAddress, orderService, type Order } from '../lib/services/orderService';
 import { paymentConfirmed, paymentService } from '../lib/services/paymentService';
@@ -43,42 +43,6 @@ const STAGES: Record<Stage, { label: string; icon: LucideIcon; className: string
 };
 
 const STEPS = ['Pedido criado', 'Pagamento', 'Confirmação'];
-
-/** current = passo em andamento; 3 = todos concluídos. */
-function Progress({ current }: { current: number }) {
-  return (
-    <ol aria-label="Etapas do pagamento" className="flex items-start">
-      {STEPS.map((step, index) => {
-        const done = index < current;
-        const active = index === current;
-        return (
-          <li key={step} aria-current={active ? 'step' : undefined} className="relative flex flex-1 flex-col items-center gap-2 text-center">
-            {index > 0 && (
-              <span
-                aria-hidden="true"
-                className={cn('absolute right-1/2 top-4 h-0.5 w-full -translate-y-1/2', done || active ? 'bg-emerald-500' : 'bg-slate-200')}
-              />
-            )}
-            <span
-              className={cn(
-                'relative z-10 flex size-8 items-center justify-center rounded-full border-2 text-sm font-bold',
-                done && 'border-emerald-500 bg-emerald-500 text-white',
-                active && 'border-[var(--color-primary-500)] bg-white text-[var(--color-primary-700)]',
-                !done && !active && 'border-slate-200 bg-white text-slate-500',
-              )}
-            >
-              {done ? <Check className="size-4" aria-hidden="true" /> : index + 1}
-            </span>
-            <span className={cn('text-xs sm:text-sm', done || active ? 'font-semibold text-slate-800' : 'text-slate-600')}>
-              {step}
-              {done && <span className="sr-only"> (concluído)</span>}
-            </span>
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
 
 function OrderItems({ order }: { order: Order }) {
   if (!order.items?.length) return null;
@@ -253,7 +217,7 @@ export function CheckoutPaymentPage() {
               <p className="mt-1 text-slate-600">{intro}</p>
             </div>
           </div>
-          <Progress current={allPaid ? 3 : waitingOnly ? 2 : 1} />
+          <Steps label="Etapas do pagamento" steps={STEPS} current={allPaid ? 3 : waitingOnly ? 2 : 1} />
         </header>
 
         {slow && confirming && (
