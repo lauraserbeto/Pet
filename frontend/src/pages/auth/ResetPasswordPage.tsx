@@ -336,7 +336,7 @@ export function ResetPasswordPage() {
 
                     <Button
                       type="submit"
-                      className="w-full bg-[var(--color-primary-500)] hover:bg-[var(--color-primary-600)] h-10 font-semibold"
+                      className="w-full bg-[var(--color-primary-500)] hover:bg-[var(--color-primary-400)] h-10 font-semibold"
                       disabled={status === "loading" || !token}
                     >
                       {status === "loading" ? (

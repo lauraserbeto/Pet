@@ -1,146 +1,60 @@
 import { useMemo, useState } from "react";
-import {
-  AlertTriangle,
-  ClipboardCheck,
-  Heart,
-  Package,
-  PawPrint,
-  ShoppingCart,
-  Store,
-  Users as UsersIcon,
-} from "lucide-react";
-import {
-  Area,
-  AreaChart,
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { Link } from "react-router";
+import { useQuery } from "@tanstack/react-query";
+import { AlertTriangle, CheckCircle2 } from "lucide-react";
+import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
 import { useAuth } from "../../../contexts/AuthContext";
 import { useAdminMetrics } from "../../../lib/hooks/useAdminMetrics";
-import { StatCard } from "../../../components/dashboard/StatCard";
-import { CommerceMetricsPanel } from "../../../components/dashboard/CommerceMetricsPanel";
+import { adminService, type AdminMetrics } from "../../../lib/services/adminService";
+import { PROVIDER_STATUS } from "../../../lib/constants/providerStatus";
+import { cn } from "../../../lib/utils";
 import { Button } from "../../../components/ui/button";
 import { HamsterLoader } from "../../../components/ui/HamsterLoader";
+import { Card, CardContent } from "../../../components/ui/card";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../../../components/ui/select";
+  BarsPanel,
+  GRAY,
+  GreetingBand,
+  ORANGE,
+  PeriodPicker,
+  SalesPanel,
+  Stat,
+  TOOLTIP_STYLE,
+  currency,
+  formatDay,
+  panel,
+  panelTitle,
+  statusRows,
+} from "../../../components/dashboard/overview";
+import duplaImg from "../../../assets/imgs/sobre/dupla.webp";
 
 /**
  * Visão Geral da plataforma (admin).
  *
- * Mantém indicadores institucionais e usa o mesmo contrato comercial do
- * parceiro para pedidos, agendamentos e valores de teste.
+ * Ordem: saudação com a pendência do dia, indicadores, fila de análise ao lado
+ * do crescimento, vendas ao lado dos perfis e, por fim, as situações.
  */
 
-const ROLE_LABELS: Record<string, string> = {
-  admin: "Admin",
-  lojista: "Lojista",
-  hotel: "Hotel",
-  pet_sitter: "Pet Sitter",
-  tutor: "Tutor",
+const ROLES: Partial<Record<string, { label: string; color: string }>> = {
+  tutor: { label: "Tutores", color: "#f58b05" },
+  lojista: { label: "Lojistas", color: "#57b7e3" },
+  pet_sitter: { label: "Pet Sitters", color: "#c4e9f2" },
+  hotel: { label: "Hotéis", color: "#34d399" },
+  admin: { label: "Admin", color: "#94a3b8" },
 };
 
-const ROLE_COLORS: Record<string, string> = {
-  tutor: "#10B981",
-  pet_sitter: "#F58B05",
-  hotel: "#6366F1",
-  lojista: "#3699D2",
-  admin: "#64748B",
+const PARTNER_TYPES: Record<number, { label: string; tone: string }> = {
+  2: { label: "Lojista", tone: "bg-[var(--color-secondary-200)]" },
+  3: { label: "Hotel", tone: "bg-[var(--color-primary-200)]" },
+  4: { label: "Pet Sitter", tone: "bg-emerald-100" },
 };
 
-const FAVORITE_LABELS: Record<string, string> = {
-  PRODUCT: "Produtos",
-  HOTEL: "Hotéis",
-  SITTER: "Pet Sitters",
-};
-
-const PARTNER_STATUS = [
-  { key: "aprovados", label: "Aprovados", color: "#10B981" },
-  { key: "pendentes", label: "Em análise", color: "#F59E0B" },
-  { key: "recusados", label: "Recusados", color: "#EF4444" },
-] as const;
-
-const CATEGORY_COLORS = ["#3699D2", "#F58B05", "#10B981", "#6366F1", "#EC4899", "#64748B"];
-
-/** "2026-07-24" → "24/07". Fatiar a string evita o deslocamento de fuso do `new Date`. */
-function formatDay(iso: string) {
-  return `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
-}
-
-const TOOLTIP_STYLE = {
-  borderRadius: "8px",
-  border: "none",
-  boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
-} as const;
-
+const QUEUE_SIZE = 3;
 export function AdminOverview() {
   const { user } = useAuth();
   const isAdmin = user?.role_id === 1;
-  const [days, setDays] = useState("30");
-
-  const { data, isLoading, isError, error, refetch, isFetching } = useAdminMetrics(isAdmin, Number(days));
-
-  const growthData = useMemo(
-    () => (data?.growth ?? []).map((d) => ({ ...d, label: formatDay(d.date) })),
-    [data]
-  );
-
-  const roleData = useMemo(
-    () =>
-      Object.entries(data?.users.by_role ?? {})
-        .map(([key, value]) => ({
-          name: ROLE_LABELS[key] ?? key,
-          value,
-          color: ROLE_COLORS[key] ?? "#94A3B8",
-        }))
-        .sort((a, b) => b.value - a.value),
-    [data]
-  );
-
-  const partnerStatusData = useMemo(
-    () =>
-      PARTNER_STATUS.map((s) => ({
-        name: s.label,
-        value: data?.partners[s.key] ?? 0,
-        color: s.color,
-      })),
-    [data]
-  );
-
-  const categoryData = useMemo(
-    () =>
-      Object.entries(data?.catalog.by_category ?? {})
-        .map(([name, value], i) => ({ name, value, color: CATEGORY_COLORS[i % CATEGORY_COLORS.length] }))
-        .sort((a, b) => b.value - a.value),
-    [data]
-  );
-
-  const favoriteEntries = Object.entries(data?.engagement.favorites_by_type ?? {});
-
-  const today = new Date().toLocaleDateString("pt-BR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  const [days, setDays] = useState(30);
+  const { data, isLoading, isError, error, refetch, isFetching } = useAdminMetrics(isAdmin, days);
 
   if (!isAdmin) {
     return (
@@ -169,313 +83,299 @@ export function AdminOverview() {
       <Card className="border-dashed">
         <CardContent className="flex flex-col items-center justify-center py-16 text-center">
           <AlertTriangle className="mb-4 h-12 w-12 text-amber-400" />
-          <h3 className="mb-1 text-lg font-bold text-slate-900">Não foi possível carregar as métricas</h3>
+          <h3 className="mb-1 text-lg font-bold text-slate-900">
+            Não foi possível carregar as métricas
+          </h3>
           <p className="text-slate-500">
             {error instanceof Error ? error.message : "Tente novamente em alguns instantes."}
           </p>
-          <Button className="mt-4" onClick={() => void refetch()}>Tentar novamente</Button>
+          <Button className="mt-4" onClick={() => void refetch()}>
+            Tentar novamente
+          </Button>
         </CardContent>
       </Card>
     );
   }
 
-  const pendingTotal = data.moderation.partners_pending + data.moderation.sitter_evaluations_pending;
+  // Todo Pet Sitter candidato também é um parceiro em análise: somar as duas
+  // filas contava a mesma pessoa duas vezes.
+  const pending = data.moderation.partners_pending;
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-2 space-y-6 pb-8 duration-500">
-      {/* Cabeçalho */}
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold text-slate-900">
-            Visão Geral da Plataforma
-          </h2>
-          <p className="mt-1 text-slate-500">
-            {pendingTotal > 0
-              ? `Olá, ${user?.full_name?.split(" ")[0] ?? "admin"}! Você tem ${pendingTotal} ${pendingTotal === 1 ? "item" : "itens"} aguardando análise.`
-              : `Olá, ${user?.full_name?.split(" ")[0] ?? "admin"}! Nenhuma pendência de moderação hoje.`}
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Button variant="outline" disabled={isFetching} onClick={() => void refetch()}>Atualizar métricas</Button>
-          <span className="hidden text-sm text-slate-500 md:inline">{today}</span>
-          <div className="w-40">
-            <Select value={days} onValueChange={setDays}>
-              <SelectTrigger className="w-full" aria-label="Período das métricas">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="7">Últimos 7 dias</SelectItem>
-                <SelectItem value="30">Últimos 30 dias</SelectItem>
-                <SelectItem value="90">Últimos 90 dias</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+    <div className="space-y-5 pb-8">
+      <GreetingBand
+        title={`Olá, ${user?.full_name?.split(" ")[0] ?? "admin"}!`}
+        text={
+          pending === 0
+            ? "Nenhum cadastro esperando análise."
+            : pending === 1
+              ? "1 cadastro espera sua análise."
+              : `${pending} cadastros esperam sua análise.`
+        }
+        image={duplaImg}
+      >
+        <Button asChild className="h-11 px-5 text-base font-extrabold">
+          <Link to="/dashboard/aprovacoes">{pending > 0 ? "Analisar agora" : "Ver parceiros"}</Link>
+        </Button>
+        <Button
+          asChild
+          className="h-11 border-2 border-white bg-transparent px-5 text-base font-extrabold text-white hover:bg-white/15"
+        >
+          <Link to="/dashboard/usuarios">Ver usuários</Link>
+        </Button>
+      </GreetingBand>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <h2 className="text-2xl font-black text-[var(--color-secondary-900)]">
+          Visão Geral da Plataforma
+        </h2>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button variant="outline" disabled={isFetching} onClick={() => void refetch()}>
+            Atualizar métricas
+          </Button>
+          <PeriodPicker days={days} onChange={setDays} />
         </div>
       </div>
 
-      {/* Fila de trabalho — o que depende do admin */}
-      <section className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-        <StatCard
-          title="Parceiros aguardando aprovação"
-          value={data.moderation.partners_pending}
-          icon={ClipboardCheck}
-          tone={data.moderation.partners_pending > 0 ? "warning" : "neutral"}
-          hint={data.moderation.partners_pending > 0 ? "Analisar cadastros" : "Nada na fila"}
-          to="/dashboard/aprovacoes"
-        />
-        <StatCard
-          title="Avaliações de pet sitter pendentes"
-          value={data.moderation.sitter_evaluations_pending}
-          icon={Heart}
-          tone={data.moderation.sitter_evaluations_pending > 0 ? "warning" : "neutral"}
-          hint={data.moderation.sitter_evaluations_pending > 0 ? "Revisar avaliações" : "Nada na fila"}
-          to="/dashboard/avaliacoes-sitters"
-        />
-      </section>
-
-      {/* KPIs */}
-      <section className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-        <StatCard
+      <section
+        aria-label="Indicadores da plataforma"
+        className="grid grid-cols-2 gap-4 xl:grid-cols-4"
+      >
+        <Stat
           title="Usuários cadastrados"
           value={data.users.total}
-          icon={UsersIcon}
-          tone="action"
-          hint={`+${data.users.new_in_range} no período`}
+          hint={`${data.users.new_in_range} novos no período`}
+          className="bg-[var(--color-primary-500)] text-[var(--color-secondary-950)]"
         />
-        <StatCard
+        <Stat
           title="Parceiros aprovados"
           value={data.partners.aprovados}
-          icon={Store}
-          hint={`${data.partners.total} cadastros no total`}
+          hint={`de ${data.partners.total} cadastros`}
+          className="bg-[var(--color-secondary-900)] text-white"
         />
-        <StatCard
+        <Stat
           title="Produtos ativos"
           value={data.catalog.products_active}
-          icon={Package}
           hint={
             data.catalog.out_of_stock > 0
               ? `${data.catalog.out_of_stock} sem estoque`
               : "Todos com estoque"
           }
+          className="bg-[var(--color-secondary-200)] text-[var(--color-secondary-950)]"
         />
-        <StatCard title="Pets cadastrados" value={data.engagement.pets} icon={PawPrint} />
+        <Stat
+          title="Pets cadastrados"
+          value={data.engagement.pets}
+          hint={`${data.engagement.active_carts} ${data.engagement.active_carts === 1 ? "carrinho" : "carrinhos"} com itens`}
+          className="bg-white text-[var(--color-secondary-950)]"
+        />
       </section>
 
-      <CommerceMetricsPanel data={data.commerce} />
+      <div className="grid gap-5 xl:grid-cols-[1.9fr_1fr]">
+        <Queue pending={pending} />
+        <Growth data={data} />
+      </div>
 
-      {/* Crescimento + distribuição por perfil */}
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle className="text-lg font-bold text-slate-800">Novos usuários</CardTitle>
-            <CardDescription>
-              Cadastros por dia nos últimos {data.range_days} dias — {data.users.new_in_range} no total.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="pl-0">
-            <div className="h-[300px] w-full">
-              <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
-                <AreaChart data={growthData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="colorGrowth" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#3699D2" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="#3699D2" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-                  <XAxis
-                    dataKey="label"
-                    axisLine={false}
-                    tickLine={false}
-                    tick={{ fill: "#64748B", fontSize: 12 }}
-                    dy={10}
-                    minTickGap={16}
-                  />
-                  <YAxis
-                    axisLine={false}
-                    tickLine={false}
-                    tick={{ fill: "#64748B", fontSize: 12 }}
-                    allowDecimals={false}
-                  />
-                  <Tooltip
-                    contentStyle={TOOLTIP_STYLE}
-                    formatter={(value) => [value, "Novos usuários"]}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="count"
-                    stroke="#3699D2"
-                    strokeWidth={3}
-                    fillOpacity={1}
-                    fill="url(#colorGrowth)"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
+      <div className="grid gap-5 xl:grid-cols-[1.9fr_1fr]">
+        <SalesPanel
+          revenue={data.commerce.revenue}
+          details={[
+            ["Ticket médio", currency(data.commerce.revenue.average_order)],
+            [
+              "Pré-pagamentos simulados",
+              currency(data.commerce.appointment_payments.gross_amount),
+            ],
+            ["Estornos simulados", currency(data.commerce.appointment_payments.refunded_amount)],
+          ]}
+        />
+        <People data={data} />
+      </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg font-bold text-slate-800">Usuários por perfil</CardTitle>
-            <CardDescription>Composição da base.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="relative h-[200px] w-full">
-              {/* Gráfico decorativo: os mesmos valores estão na lista abaixo (E-34). */}
-              <div aria-hidden="true" className="h-full w-full">
-              <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
-                <PieChart>
-                  <Pie
-                    data={roleData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={60}
-                    outerRadius={80}
-                    paddingAngle={4}
-                    dataKey="value"
-                    rootTabIndex={-1}
-                  >
-                    {roleData.map((entry) => (
-                      <Cell key={entry.name} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip contentStyle={TOOLTIP_STYLE} />
-                </PieChart>
-              </ResponsiveContainer>
-              </div>
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
-                <span className="block text-2xl font-bold text-slate-900">{data.users.total}</span>
-                <span className="text-xs text-slate-500">usuários</span>
-              </div>
-            </div>
-            <ul className="mt-4 space-y-2">
-              {roleData.map((item) => (
-                <li key={item.name} className="flex items-center justify-between text-sm">
-                  <span className="flex items-center gap-2">
-                    <span className="h-3 w-3 rounded-full" style={{ backgroundColor: item.color }} />
-                    <span className="font-medium text-slate-600">{item.name}</span>
-                  </span>
-                  <span className="font-bold text-slate-900">{item.value}</span>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
-      </section>
-
-      {/* Parceiros, catálogo e engajamento */}
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg font-bold text-slate-800">Parceiros por situação</CardTitle>
-            <CardDescription>{data.partners.total} cadastros no total.</CardDescription>
-          </CardHeader>
-          <CardContent className="pl-0">
-            <div className="h-[220px] w-full">
-              <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
-                <BarChart data={partnerStatusData} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-                  <XAxis
-                    dataKey="name"
-                    axisLine={false}
-                    tickLine={false}
-                    tick={{ fill: "#64748B", fontSize: 12 }}
-                    dy={8}
-                  />
-                  <YAxis
-                    axisLine={false}
-                    tickLine={false}
-                    tick={{ fill: "#64748B", fontSize: 12 }}
-                    allowDecimals={false}
-                  />
-                  <Tooltip cursor={{ fill: "#F1F5F9" }} contentStyle={TOOLTIP_STYLE} formatter={(value) => [value, "Parceiros"]} />
-                  <Bar dataKey="value" radius={[6, 6, 0, 0]} maxBarSize={56}>
-                    {partnerStatusData.map((entry) => (
-                      <Cell key={entry.name} fill={entry.color} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg font-bold text-slate-800">Catálogo por categoria</CardTitle>
-            <CardDescription>
-              {data.catalog.products_total} produtos cadastrados.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {categoryData.length === 0 ? (
-              <p className="py-8 text-center text-sm text-slate-500">Nenhum produto cadastrado ainda.</p>
-            ) : (
-              <ul className="space-y-3">
-                {categoryData.map((item) => (
-                  <li key={item.name}>
-                    <div className="mb-1 flex items-center justify-between text-sm">
-                      <span className="font-medium text-slate-600">{item.name}</span>
-                      <span className="font-bold text-slate-900">{item.value}</span>
-                    </div>
-                    <div className="h-2 w-full rounded-full bg-slate-100">
-                      <div
-                        className="h-2 rounded-full"
-                        style={{
-                          width: `${(item.value / data.catalog.products_total) * 100}%`,
-                          backgroundColor: item.color,
-                        }}
-                      />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg font-bold text-slate-800">Engajamento</CardTitle>
-            <CardDescription>Uso da plataforma pelos tutores.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between rounded-xl bg-slate-50 p-4">
-              <span className="flex items-center gap-2 text-sm font-medium text-slate-600">
-                <PawPrint className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-                Pets cadastrados
-              </span>
-              <span className="text-xl font-bold text-slate-900">{data.engagement.pets}</span>
-            </div>
-            <div className="flex items-center justify-between rounded-xl bg-slate-50 p-4">
-              <span className="flex items-center gap-2 text-sm font-medium text-slate-600">
-                <ShoppingCart className="h-4 w-4 text-[#3699D2]" aria-hidden="true" />
-                Carrinhos com itens
-              </span>
-              <span className="text-xl font-bold text-slate-900">{data.engagement.active_carts}</span>
-            </div>
-            <div className="rounded-xl bg-slate-50 p-4">
-              <span className="flex items-center gap-2 text-sm font-medium text-slate-600">
-                <Heart className="h-4 w-4 text-[#F58B05]" aria-hidden="true" />
-                Favoritos
-              </span>
-              {favoriteEntries.length === 0 ? (
-                <p className="mt-2 text-sm text-slate-400">Nenhum favorito ainda.</p>
-              ) : (
-                <ul className="mt-2 space-y-1">
-                  {favoriteEntries.map(([type, count]) => (
-                    <li key={type} className="flex items-center justify-between text-sm">
-                      <span className="text-slate-600">{FAVORITE_LABELS[type] ?? type}</span>
-                      <span className="font-bold text-slate-900">{count}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-      </section>
+      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <BarsPanel
+          title="Situação dos pedidos"
+          total={data.commerce.orders.total}
+          rows={statusRows(data.commerce.orders.by_status)}
+          empty="Nenhum pedido no período."
+        />
+        <BarsPanel
+          title="Agendamentos"
+          total={data.commerce.appointments.total}
+          rows={statusRows(data.commerce.appointments.by_status)}
+          empty="Nenhum agendamento no período."
+        />
+        <BarsPanel
+          title="Produtos por categoria"
+          total={data.catalog.products_total}
+          rows={Object.entries(data.catalog.by_category)
+            .map(([label, value]) => ({ label, value, color: ORANGE }))
+            .sort((a, b) => b.value - a.value)}
+          empty="Nenhum produto cadastrado ainda."
+        />
+      </div>
     </div>
+  );
+}
+
+function Queue({ pending }: { pending: number }) {
+  const { user } = useAuth();
+  const query = useQuery({
+    queryKey: ["admin", "partners", user?.id],
+    queryFn: () => adminService.listPartners(),
+    enabled: pending > 0,
+    staleTime: 0,
+  });
+  const waiting = (Array.isArray(query.data) ? query.data : []).filter(
+    (item) =>
+      item.status === PROVIDER_STATUS.PENDING || item.status === PROVIDER_STATUS.IN_REVIEW
+  );
+
+  return (
+    <section className={panel}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className={panelTitle}>Para resolver agora</h3>
+        {waiting.length > QUEUE_SIZE && (
+          <Link
+            to="/dashboard/aprovacoes"
+            className="text-sm font-bold text-[var(--color-secondary-700)] underline underline-offset-4"
+          >
+            Ver os {waiting.length}
+          </Link>
+        )}
+      </div>
+      {pending === 0 ? (
+        <div className="flex min-h-44 flex-col items-center justify-center text-center">
+          <CheckCircle2 className="h-11 w-11 text-emerald-500" aria-hidden="true" />
+          <p className="mt-3 font-bold text-[var(--color-secondary-900)]">Tudo em dia</p>
+          <p className="text-sm text-slate-600">Novos cadastros de parceiros aparecem aqui.</p>
+        </div>
+      ) : query.isPending ? (
+        <p className="py-12 text-center text-sm text-slate-600">Carregando cadastros...</p>
+      ) : query.isError ? (
+        <p className="py-12 text-center text-sm text-slate-600">
+          Não foi possível listar os cadastros aqui. Abra Aprovações para ver a fila.
+        </p>
+      ) : (
+        <ul className="mt-2 divide-y divide-slate-200">
+          {waiting.slice(0, QUEUE_SIZE).map((item) => {
+            const type = PARTNER_TYPES[item.role_id ?? 0] ?? { label: "Parceiro", tone: "bg-slate-100" };
+            const isSitter = item.role_id === 4;
+            return (
+              <li key={item.id} className="flex items-center gap-3.5 py-3.5">
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "grid h-11 w-11 shrink-0 place-items-center rounded-xl font-[family-name:var(--font-display)] text-lg font-black text-[var(--color-secondary-950)]",
+                    type.tone
+                  )}
+                >
+                  {(item.business_name || item.full_name || "?").charAt(0).toUpperCase()}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold text-slate-900">
+                    {item.business_name || item.full_name}
+                  </p>
+                  <p className="text-sm text-slate-600">
+                    {type.label}
+                    {item.status === PROVIDER_STATUS.IN_REVIEW && ", reenviado após correção"}
+                  </p>
+                </div>
+                <Button asChild className="font-extrabold">
+                  <Link
+                    to={isSitter ? "/dashboard/avaliacoes-sitters" : "/dashboard/aprovacoes"}
+                    aria-label={`Analisar ${item.business_name || item.full_name}`}
+                  >
+                    Analisar
+                  </Link>
+                </Button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/** Soma acumulada dos cadastros: mostra o ritmo mesmo com poucos por dia. */
+function Growth({ data }: { data: AdminMetrics }) {
+  const points = useMemo(() => {
+    let sum = 0;
+    return data.growth.map((item) => {
+      sum += item.count;
+      return { label: formatDay(item.date), total: sum };
+    });
+  }, [data.growth]);
+
+  return (
+    <section className="flex min-w-0 flex-col overflow-hidden rounded-2xl bg-[var(--color-primary-500)] text-[var(--color-secondary-950)]">
+      <div className="p-5 pb-0 sm:p-6 sm:pb-0">
+        <h3 className="font-[family-name:var(--font-body)] text-base font-semibold">
+          Novos cadastros em {data.range_days} dias
+        </h3>
+        <p className="font-[family-name:var(--font-display)] text-6xl font-black leading-none">
+          {data.users.new_in_range}
+        </p>
+      </div>
+      <div
+        className="mt-auto h-36 pt-4"
+        role="img"
+        aria-label={`Total acumulado de novos cadastros no período, chegando a ${data.users.new_in_range}`}
+      >
+        <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
+          <AreaChart data={points} margin={{ top: 6, right: 0, left: 0, bottom: 0 }}>
+            <XAxis dataKey="label" hide />
+            <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(value) => [value, "Acumulado"]} />
+            <Area
+              type="monotone"
+              dataKey="total"
+              stroke="var(--color-secondary-900)"
+              strokeWidth={4}
+              fill="#ffffff"
+              fillOpacity={0.35}
+            />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+    </section>
+  );
+}
+
+function People({ data }: { data: AdminMetrics }) {
+  const rows = Object.entries(data.users.by_role)
+    .map(([key, value]) => ({ label: key, color: GRAY, ...ROLES[key], value }))
+    .sort((a, b) => b.value - a.value);
+  return (
+    <section className="flex min-w-0 flex-col rounded-2xl bg-[var(--color-secondary-900)] p-5 text-white sm:p-6">
+      <h3 className="text-xl font-extrabold">Quem usa o Pet+</h3>
+      <div className="mt-5 flex h-9 gap-1" aria-hidden="true">
+        {rows
+          .filter((row) => row.value > 0)
+          .map((row) => (
+            <span
+              key={row.label}
+              className="min-w-1.5 rounded-md"
+              style={{ flexGrow: row.value, flexBasis: 0, backgroundColor: row.color }}
+            />
+          ))}
+      </div>
+      <ul className="mt-5 flex flex-1 flex-col justify-between gap-3.5 divide-y divide-white/15">
+        {rows.map((row) => (
+          <li key={row.label} className="flex flex-1 items-center justify-between pt-3.5 first:pt-0">
+            <span className="flex items-center gap-2.5">
+              <span
+                aria-hidden="true"
+                className="h-3.5 w-3.5 rounded"
+                style={{ backgroundColor: row.color }}
+              />
+              {row.label}
+            </span>
+            <span className="font-[family-name:var(--font-display)] text-lg font-black">
+              {row.value}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

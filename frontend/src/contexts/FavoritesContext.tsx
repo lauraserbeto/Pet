@@ -26,18 +26,23 @@ type FavoritesContextValue = {
   toggle: (type: FavoriteTargetType, id: string) => Promise<void>;
   refresh: () => Promise<void>;
   isReady: boolean;
+  /** Lojista, hotel, sitter e admin não favoritam: a tela Meus Favoritos é do tutor. */
+  favoritesDisabled?: boolean;
 };
+
+const TUTOR_ROLE = 5;
 
 const FavoritesContext = createContext<FavoritesContextValue | undefined>(undefined);
 
 export function FavoritesProvider({ children }: { children: ReactNode }) {
-  const { isAuthenticated, token } = useAuth();
+  const { isAuthenticated, token, user } = useAuth();
+  const favoritesDisabled = !!user && user.role_id !== TUTOR_ROLE;
   const [keys, setKeys] = useState<Set<Key>>(new Set());
   const [isReady, setIsReady] = useState(false);
   const inFlightRef = useRef<Set<Key>>(new Set());
 
   const refresh = useCallback(async () => {
-    if (!token) {
+    if (!token || favoritesDisabled) {
       setKeys(new Set());
       setIsReady(true);
       return;
@@ -51,7 +56,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
     } finally {
       setIsReady(true);
     }
-  }, [token]);
+  }, [token, favoritesDisabled]);
 
   useEffect(() => {
     void refresh();
@@ -66,6 +71,10 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
     async (type: FavoriteTargetType, id: string) => {
       if (!isAuthenticated) {
         toast.info("Faça login para favoritar.");
+        return;
+      }
+      if (favoritesDisabled) {
+        toast.info("Só contas de tutor podem favoritar.");
         return;
       }
       const key = makeKey(type, id);
@@ -102,12 +111,12 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
         inFlightRef.current.delete(key);
       }
     },
-    [isAuthenticated, keys]
+    [isAuthenticated, favoritesDisabled, keys]
   );
 
   const value = useMemo<FavoritesContextValue>(
-    () => ({ isFavorite, toggle, refresh, isReady }),
-    [isFavorite, toggle, refresh, isReady]
+    () => ({ isFavorite, toggle, refresh, isReady, favoritesDisabled }),
+    [isFavorite, toggle, refresh, isReady, favoritesDisabled]
   );
 
   return <FavoritesContext.Provider value={value}>{children}</FavoritesContext.Provider>;

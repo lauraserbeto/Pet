@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { useAuth } from "../../../contexts/AuthContext";
 import { userService, type AdminUser } from "../../../lib/services/userService";
 import { HamsterLoader } from "../../../components/ui/HamsterLoader";
+import { ListPagination } from "../../../components/dashboard/ListPagination";
 import { Card, CardContent } from "../../../components/ui/card";
 import {
   Select,
@@ -69,12 +70,20 @@ export function Users() {
   const [roleFilter, setRoleFilter] = useState<string>("all");
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [total, setTotal] = useState(0);
 
   // Evita uma requisição por tecla digitada.
   useEffect(() => {
-    const timer = setTimeout(() => setDebouncedSearch(search.trim()), 350);
+    const timer = setTimeout(() => {
+      const next = search.trim();
+      if (next === debouncedSearch) return;
+      setDebouncedSearch(next);
+      setPage(1);
+    }, 350);
     return () => clearTimeout(timer);
-  }, [search]);
+  }, [search, debouncedSearch]);
 
   useEffect(() => {
     if (!isAdmin) return;
@@ -84,10 +93,15 @@ export function Users() {
       try {
         setLoading(true);
         const data = await userService.listUsers({
+          page,
+          limit: pageSize,
           ...(roleFilter !== "all" ? { role_id: Number(roleFilter) } : {}),
           ...(debouncedSearch ? { q: debouncedSearch } : {}),
         });
-        if (!cancelled) setUsers(data);
+        if (!cancelled) {
+          setUsers(data.users);
+          setTotal(data.total);
+        }
       } catch (err) {
         console.error("Erro ao carregar usuários:", err);
         if (!cancelled) toast.error("Erro ao carregar os usuários.");
@@ -99,7 +113,7 @@ export function Users() {
     return () => {
       cancelled = true;
     };
-  }, [isAdmin, roleFilter, debouncedSearch]);
+  }, [isAdmin, roleFilter, debouncedSearch, page, pageSize]);
 
   if (authLoading) {
     return (
@@ -145,7 +159,10 @@ export function Users() {
           />
         </div>
         <div className="w-full sm:w-52">
-          <Select value={roleFilter} onValueChange={setRoleFilter}>
+          <Select value={roleFilter} onValueChange={(value) => {
+              setRoleFilter(value);
+              setPage(1);
+            }}>
             <SelectTrigger className="w-full" aria-label="Filtrar por perfil">
               <SelectValue placeholder="Todos os perfis" />
             </SelectTrigger>
@@ -173,9 +190,6 @@ export function Users() {
         </Card>
       ) : (
         <>
-          <p className="text-sm text-slate-500">
-            {users.length} {users.length === 1 ? "usuário" : "usuários"}
-          </p>
           <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
             <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabela de usuários (role para o lado)">
               <table className="w-full text-left border-collapse">
@@ -225,6 +239,17 @@ export function Users() {
                 </tbody>
               </table>
             </div>
+            <ListPagination
+              page={page}
+              pageSize={pageSize}
+              total={total}
+              nouns={["usuário", "usuários"]}
+              onPage={setPage}
+              onPageSize={(size) => {
+                setPageSize(size);
+                setPage(1);
+              }}
+            />
           </div>
         </>
       )}

@@ -473,7 +473,7 @@ export const PetSitterOnboarding = () => {
                             <button
                                 type="button"
                                 onClick={nextStep}
-                                className="flex items-center px-6 py-2.5 bg-[var(--color-primary-700)] text-white text-sm font-semibold rounded-xl hover:bg-[var(--color-primary-800)] transition-all shadow-sm active:scale-95"
+                                className="flex items-center px-6 py-2.5 bg-[var(--color-primary-500)] text-slate-950 text-sm font-semibold rounded-xl hover:bg-[var(--color-primary-400)] transition-all shadow-sm active:scale-95"
                             >
                                 Avançar
                                 <ChevronRight className="w-4 h-4 ml-1" />
@@ -483,15 +483,15 @@ export const PetSitterOnboarding = () => {
                                 type="button"
                                 onClick={handleSubmit}
                                 disabled={isSubmitting || !quizData.q1 || !quizData.q2 || !quizData.q3}
-                                className={`flex items-center px-6 py-2.5 text-sm font-semibold rounded-xl transition-all shadow-sm active:scale-95 text-white ${
+                                className={`flex items-center px-6 py-2.5 text-sm font-semibold rounded-xl transition-all shadow-sm active:scale-95 text-slate-950 ${
                                     isSubmitting || !quizData.q1 || !quizData.q2 || !quizData.q3
                                     ? 'bg-orange-300 cursor-not-allowed'
-                                    : 'bg-[var(--color-primary-700)] hover:bg-[var(--color-primary-800)]'
+                                    : 'bg-[var(--color-primary-500)] hover:bg-[var(--color-primary-400)]'
                                 }`}
                             >
                                 {isSubmitting ? (
                                     <>
-                                        <div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin mr-2"></div>
+                                        <div className="w-4 h-4 border-2 border-slate-950/20 border-t-slate-950 rounded-full animate-spin mr-2"></div>
                                         {submitText}
                                     </>
                                 ) : (

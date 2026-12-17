@@ -63,3 +63,30 @@ export function isValidDocument(value: string): boolean {
 // Use no front; o backend é mais tolerante (aceita com/sem máscara).
 export const PHONE_MASKED_REGEX = /^\(\d{2}\) \d{4,5}-\d{4}$/;
 export const CEP_MASKED_REGEX = /^\d{5}-\d{3}$/;
+
+// ─── Dinheiro (R$) ───
+
+const BRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+/** Espaço comum: o Intl usa espaço não separável, que atrapalha comparar e colar. */
+const normalizeSpace = (value: string) => value.replace(/\u00a0/g, " ");
+
+/** Máscara de digitação: "12990" → "R$ 129,90". Vazio continua vazio. */
+export function maskMoney(value: string): string {
+  // Dez dígitos = R$ 99.999.999,99, o limite aceito pela API.
+  const digits = (value ?? "").replace(/\D/g, "").replace(/^0+/, "").slice(0, 10);
+  return digits ? normalizeSpace(BRL.format(Number(digits) / 100)) : "";
+}
+
+/**
+ * Valor vindo da API (número ou texto como "120" e "120.5") → "R$ 120,00".
+ * Não use `maskMoney` aqui: ela lê dígitos como centavos e mostraria R$ 1,20.
+ */
+export function formatMoney(value: number | string | null | undefined): string {
+  const number = Number(value ?? 0);
+  return normalizeSpace(BRL.format(Number.isFinite(number) ? number : 0));
+}
+
+/** "R$ 1.234,56" → 1234.56. Vazio vira 0. */
+export function parseMoney(value: string): number {
+  return Number((value ?? "").replace(/\D/g, "") || 0) / 100;
+}

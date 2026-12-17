@@ -116,7 +116,7 @@ export function ShoppingPage() {
   const [selectedPet, setSelectedPet] = useState("all");
   const [selectedPrice, setSelectedPrice] = useState("all");
   const [sortBy, setSortBy] = useState("relevance");
-  const { isFavorite, toggle: toggleFavoriteCtx } = useFavorites();
+  const { isFavorite, toggle: toggleFavoriteCtx, favoritesDisabled } = useFavorites();
   const { addItem } = useCart();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
@@ -248,6 +248,9 @@ export function ShoppingPage() {
         break;
     }
 
+    // Esgotados sempre no fim; a ordenação escolhida vale dentro de cada grupo.
+    result.sort((a, b) => Number(b.available) - Number(a.available));
+
     return result;
   }, [search, selectedCategory, selectedPet, selectedPrice, sortBy, apiProducts]);
 
@@ -369,7 +372,7 @@ export function ShoppingPage() {
       case "Novo":
         return "bg-blue-700";
       case "Popular":
-        return "bg-[var(--color-primary-700)]";
+        return "bg-[var(--color-primary-500)] !text-slate-950";
       case "Premium":
         return "bg-amber-700";
       default:
@@ -488,7 +491,7 @@ export function ShoppingPage() {
                   <SlidersHorizontal className="h-4 w-4" />
                   Filtros
                   {hasActiveFilters && (
-                    <span className="h-5 w-5 flex items-center justify-center rounded-full bg-[var(--color-primary-700)] text-white text-[10px] font-bold">
+                    <span className="h-5 w-5 flex items-center justify-center rounded-full bg-[var(--color-primary-500)] text-slate-950 text-[10px] font-bold">
                       !
                     </span>
                   )}
@@ -571,6 +574,12 @@ export function ShoppingPage() {
                         />
                       )}
 
+                      {!product.available && (
+                        <span className="absolute inset-x-0 bottom-0 z-10 bg-slate-800/85 py-1.5 text-center text-xs font-semibold text-white">
+                          Esgotado
+                        </span>
+                      )}
+
                       {/* Badge */}
                       {product.badge && (
                         <span
@@ -582,6 +591,7 @@ export function ShoppingPage() {
                     </Link>
 
                     {/* Favorite */}
+                    {!favoritesDisabled && (
                     <button
                       onClick={() => toggleFavorite(product.id)}
                       aria-label={`${isFavorite("PRODUCT", String(product.id)) ? "Remover dos favoritos" : "Favoritar"}: ${product.name}`}
@@ -596,6 +606,7 @@ export function ShoppingPage() {
                         }`}
                       />
                     </button>
+                    )}
 
                     {/* Info */}
                     <div className="flex-1 flex flex-col p-3 sm:p-4">
@@ -628,7 +639,7 @@ export function ShoppingPage() {
                                 : `Esgotado: ${product.name}`
                             }
                             title={product.available ? undefined : "Esgotado"}
-                            className="shrink-0 h-8 w-8 sm:h-9 sm:w-9 rounded-lg sm:rounded-xl bg-[var(--color-primary-700)] hover:bg-[var(--color-primary-800)] text-white flex items-center justify-center shadow-md shadow-orange-200 transition-colors disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600 disabled:shadow-none"
+                            className="shrink-0 h-8 w-8 sm:h-9 sm:w-9 rounded-lg sm:rounded-xl bg-[var(--color-primary-500)] hover:bg-[var(--color-primary-400)] text-slate-950 flex items-center justify-center shadow-md shadow-orange-200 transition-colors disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600 disabled:shadow-none"
                           >
                             <ShoppingCart className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                           </button>
@@ -688,7 +699,7 @@ export function ShoppingPage() {
               <div className="p-4 border-t border-slate-100">
                 <button
                   onClick={() => setMobileFiltersOpen(false)}
-                  className="w-full py-3 bg-[var(--color-primary-700)] hover:bg-[var(--color-primary-800)] text-white font-bold rounded-xl transition-colors"
+                  className="w-full py-3 bg-[var(--color-primary-500)] hover:bg-[var(--color-primary-400)] text-slate-950 font-bold rounded-xl transition-colors"
                 >
                   Ver {filtered.length} produto{filtered.length !== 1 ? "s" : ""}
                 </button>

@@ -3,6 +3,9 @@ import { toast } from 'sonner';
 import { Eye, CheckCircle2, XCircle, Clock, Image as ImageIcon, Search, Loader2 } from 'lucide-react';
 import { HamsterLoader } from '../../components/ui/HamsterLoader';
 import { userService } from '../../lib/services/userService';
+import { usePagedList } from '../../lib/hooks/usePagedList';
+import { ListPagination } from '../../components/dashboard/ListPagination';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs";
 import { Button } from "../../components/ui/button";
 import { Card, CardContent } from "../../components/ui/card";
@@ -30,6 +33,8 @@ export const SitterEvaluations = () => {
     const [loading, setLoading] = useState(true);
     const [activeTab, setActiveTab] = useState<TabType>('PENDING');
     const [searchQuery, setSearchQuery] = useState('');
+    const [period, setPeriod] = useState('all');
+    const [order, setOrder] = useState('newest');
 
     // Modal states
     const [selectedEval, setSelectedEval] = useState<SitterEvaluation | null>(null);
@@ -118,13 +123,18 @@ export const SitterEvaluations = () => {
     };
 
     const filteredEvaluations = evaluations.filter(e => {
+        if (period !== 'all' && Date.now() - new Date(e.created_at).getTime() > Number(period) * 86_400_000) return false;
         if (!searchQuery) return true;
         const query = searchQuery.toLowerCase();
         return (
             e.user?.full_name.toLowerCase().includes(query) ||
             e.user?.email.toLowerCase().includes(query)
         );
+    }).sort((a, b) => {
+        const diff = new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+        return order === 'newest' ? diff : -diff;
     });
+    const paged = usePagedList(filteredEvaluations, [activeTab, searchQuery, period, order].join('|'));
 
     const getStatusBadge = (status: string) => {
         switch (status) {
@@ -170,6 +180,30 @@ export const SitterEvaluations = () => {
                             className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors"
                         />
                     </div>
+                    <div className="w-full sm:w-48">
+                        <Select value={period} onValueChange={setPeriod}>
+                            <SelectTrigger aria-label="Filtrar por período da solicitação">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">Todo o período</SelectItem>
+                                <SelectItem value="7">Últimos 7 dias</SelectItem>
+                                <SelectItem value="30">Últimos 30 dias</SelectItem>
+                                <SelectItem value="90">Últimos 90 dias</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <div className="w-full sm:w-48">
+                        <Select value={order} onValueChange={setOrder}>
+                            <SelectTrigger aria-label="Ordenar solicitações">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="newest">Mais recentes</SelectItem>
+                                <SelectItem value="oldest">Mais antigas</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
                 </div>
 
                 {loading ? (
@@ -195,7 +229,7 @@ export const SitterEvaluations = () => {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
-                                    {filteredEvaluations.map((evalItem) => (
+                                    {paged.items.map((evalItem) => (
                                         <tr key={evalItem.id} className="hover:bg-slate-50/50 transition-colors">
                                             <td className="px-6 py-4">
                                                 <div className="flex flex-col">
@@ -225,6 +259,7 @@ export const SitterEvaluations = () => {
                                 </tbody>
                             </table>
                         </div>
+                        <ListPagination {...paged} nouns={['candidatura', 'candidaturas']} />
                     </div>
                 )}
                 </TabsContent>

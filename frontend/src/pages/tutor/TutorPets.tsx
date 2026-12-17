@@ -13,6 +13,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
 import { Loader2, Plus, PawPrint, Calendar, Activity, Trash2, Edit2 } from "lucide-react";
+import { RequiredMark } from "../../components/ui/form-field";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "../../components/ui/dialog";
 import { HamsterLoader } from "../../components/ui/HamsterLoader";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
@@ -177,7 +178,7 @@ export function TutorPets() {
           </div>
           <button
             onClick={openCreate}
-            className="bg-[var(--color-primary-700)] hover:bg-[var(--color-primary-800)] text-white px-6 py-2.5 rounded-xl font-bold shadow-md shadow-primary-500/20 transition-all flex items-center gap-2"
+            className="bg-[var(--color-primary-500)] hover:bg-[var(--color-primary-400)] text-slate-950 px-6 py-2.5 rounded-xl font-bold shadow-md shadow-primary-500/20 transition-all flex items-center gap-2"
           >
             <Plus className="w-5 h-5" /> Adicionar Pet
           </button>
@@ -275,7 +276,7 @@ export function TutorPets() {
 
             <form onSubmit={onSubmit} className="space-y-4">
               <div>
-                <label htmlFor="pet-name" className="block text-sm font-medium text-slate-700 mb-1">Nome do Pet</label>
+                <label htmlFor="pet-name" className="block text-sm font-medium text-slate-700 mb-1">Nome do Pet<RequiredMark /></label>
                 <input
                   id="pet-name"
                   type="text"
@@ -289,7 +290,7 @@ export function TutorPets() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="pet-species" className="block text-sm font-medium text-slate-700 mb-1">Espécie</label>
+                  <label htmlFor="pet-species" className="block text-sm font-medium text-slate-700 mb-1">Espécie<RequiredMark /></label>
                   <Controller
                     name="species"
                     control={control}
@@ -373,7 +374,7 @@ export function TutorPets() {
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="bg-[var(--color-primary-700)] hover:bg-[var(--color-primary-800)] text-white px-6 py-2 rounded-xl font-bold shadow-md transition-colors flex items-center gap-2"
+                  className="bg-[var(--color-primary-500)] hover:bg-[var(--color-primary-400)] text-slate-950 px-6 py-2 rounded-xl font-bold shadow-md transition-colors flex items-center gap-2"
                 >
                   {isSaving && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
                   {editingId ? "Salvar Alterações" : "Cadastrar Pet"}

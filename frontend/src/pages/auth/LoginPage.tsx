@@ -352,7 +352,7 @@ export function LoginPage() {
 
               <Button
                 type="submit"
-                className="w-full bg-gradient-to-r from-[var(--color-primary-500)] to-[var(--color-primary-600)] hover:from-[var(--color-primary-600)] hover:to-[var(--color-primary-700)] h-11 font-bold rounded-xl shadow-lg shadow-orange-200/50 transition-all hover:shadow-xl hover:shadow-orange-200/60 hover:scale-[1.01] active:scale-[0.99] text-base"
+                className="w-full bg-gradient-to-r from-[var(--color-primary-500)] to-[var(--color-primary-400)] hover:from-[var(--color-primary-400)] hover:to-[var(--color-primary-400)] h-11 font-bold rounded-xl shadow-lg shadow-orange-200/50 transition-all hover:shadow-xl hover:shadow-orange-200/60 hover:scale-[1.01] active:scale-[0.99] text-base"
                 disabled={isLoading}
               >
                 {isLoading ? (

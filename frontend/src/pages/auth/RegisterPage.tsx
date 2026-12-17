@@ -2,6 +2,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
+import { RequiredMark } from "../../components/ui/form-field";
 import { Checkbox } from "../../components/ui/checkbox";
 import {
   Select,
@@ -440,6 +441,7 @@ export function RegisterPage() {
                   className="text-xs font-semibold text-slate-600 uppercase tracking-wide"
                 >
                   Nome Completo
+                  <RequiredMark />
                 </Label>
                 <div className="relative overflow-visible">
                   <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none z-10" />
@@ -471,6 +473,7 @@ export function RegisterPage() {
                         className="text-xs font-semibold text-slate-600 uppercase tracking-wide"
                       >
                         Tipo
+                        <RequiredMark />
                       </Label>
                       <Select
                         value={formData.partnerType}
@@ -495,6 +498,7 @@ export function RegisterPage() {
                         className="text-xs font-semibold text-slate-600 uppercase tracking-wide"
                       >
                         Nome do Negócio
+                        <RequiredMark />
                       </Label>
                       <div className="relative overflow-visible">
                         <Briefcase className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none z-10" />
@@ -518,6 +522,7 @@ export function RegisterPage() {
                         className="text-xs font-semibold text-slate-600 uppercase tracking-wide"
                       >
                         Documento
+                        <RequiredMark />
                       </Label>
                       <div className="flex gap-0 overflow-visible">
                         <Select
@@ -571,6 +576,7 @@ export function RegisterPage() {
                         className="text-xs font-semibold text-slate-600 uppercase tracking-wide"
                       >
                         E-mail
+                        <RequiredMark />
                       </Label>
                       <div className="relative overflow-visible">
                         <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none z-10" />
@@ -595,6 +601,7 @@ export function RegisterPage() {
                     className="text-xs font-semibold text-slate-600 uppercase tracking-wide"
                   >
                     E-mail
+                    <RequiredMark />
                   </Label>
                   <div className="relative overflow-visible">
                     <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none z-10" />
@@ -620,6 +627,7 @@ export function RegisterPage() {
                     className="text-xs font-semibold text-slate-600 uppercase tracking-wide"
                   >
                     Senha
+                    <RequiredMark />
                   </Label>
                   <div className="relative overflow-visible">
                     <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none z-10" />
@@ -650,6 +658,7 @@ export function RegisterPage() {
                     className="text-xs font-semibold text-slate-600 uppercase tracking-wide"
                   >
                     Confirmar Senha
+                    <RequiredMark />
                   </Label>
                   <div className="relative overflow-visible">
                     <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none z-10" />
@@ -796,9 +805,9 @@ export function RegisterPage() {
                 type="submit"
                 className={`w-full h-11 font-bold rounded-xl shadow-lg transition-all hover:shadow-xl hover:scale-[1.01] active:scale-[0.99] text-base mt-1 ${
                   isPartner
-                    // Tons 700/800: texto branco com contraste AA (G03; o axe não mede degradê).
-                    ? "bg-gradient-to-r from-[var(--color-secondary-700)] to-[var(--color-secondary-800)] hover:from-[var(--color-secondary-800)] hover:to-[var(--color-secondary-800)] shadow-sky-200/40 hover:shadow-sky-200/60"
-                    : "bg-gradient-to-r from-[var(--color-primary-700)] to-[var(--color-primary-800)] hover:from-[var(--color-primary-800)] hover:to-[var(--color-primary-800)] shadow-orange-200/50 hover:shadow-orange-200/60"
+                    // Azul escuro com texto branco; laranja da marca com texto escuro (contraste AA).
+                    ? "text-white bg-gradient-to-r from-[var(--color-secondary-700)] to-[var(--color-secondary-800)] hover:from-[var(--color-secondary-800)] hover:to-[var(--color-secondary-800)] shadow-sky-200/40 hover:shadow-sky-200/60"
+                    : "bg-gradient-to-r from-[var(--color-primary-500)] to-[var(--color-primary-400)] hover:from-[var(--color-primary-400)] hover:to-[var(--color-primary-400)] shadow-orange-200/50 hover:shadow-orange-200/60"
                 }`}
                 disabled={isLoading || !legalReady}
               >

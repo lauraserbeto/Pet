@@ -143,7 +143,7 @@ const popularCategories = [
 
 function ProductCard({ product }: { product: Product }) {
   // Favoritos reais (antes era estado local com toast de sucesso falso — G19).
-  const { isFavorite, toggle } = useFavorites();
+  const { isFavorite, toggle, favoritesDisabled } = useFavorites();
   const fav = isFavorite("PRODUCT", String(product.id));
   const { addItem } = useCart();
 
@@ -187,6 +187,7 @@ function ProductCard({ product }: { product: Product }) {
         </div>
       </Link>
         {/* Fav: fora do link da imagem, para não aninhar controles. */}
+        {!favoritesDisabled && (
         <button
           type="button"
           aria-label={`${fav ? "Remover dos favoritos" : "Favoritar"}: ${product.name}`}
@@ -200,6 +201,7 @@ function ProductCard({ product }: { product: Product }) {
             }`}
           />
         </button>
+        )}
       </div>
 
       {/* Content */}
@@ -245,7 +247,7 @@ function ProductCard({ product }: { product: Product }) {
               toast.success(`${product.name} adicionado ao carrinho!`);
             }
           }}
-          className="mt-1.5 w-full flex items-center justify-center gap-2 py-2 rounded-xl bg-gradient-to-r from-[var(--color-primary-700)] to-orange-400 text-white text-xs font-semibold hover:from-[var(--color-primary-800)] hover:to-orange-500 active:scale-[0.98] transition-all shadow-sm disabled:cursor-not-allowed disabled:from-slate-300 disabled:to-slate-300 disabled:text-slate-700 disabled:shadow-none disabled:active:scale-100"
+          className="mt-1.5 w-full flex items-center justify-center gap-2 py-2 rounded-xl bg-gradient-to-r from-[var(--color-primary-500)] to-[var(--color-primary-400)] text-slate-950 text-xs font-semibold hover:from-[var(--color-primary-400)] hover:to-[var(--color-primary-400)] active:scale-[0.98] transition-all shadow-sm disabled:cursor-not-allowed disabled:from-slate-300 disabled:to-slate-300 disabled:text-slate-700 disabled:shadow-none disabled:active:scale-100"
         >
           <ShoppingCart className="h-4 w-4" aria-hidden="true" />
           {product.available ? "Adicionar" : "Esgotado"}
@@ -590,7 +592,7 @@ function HeroCarousel() {
                 <Link to={slide.ctaLink}>
                   <Button
                     size="lg"
-                    className="bg-[var(--color-primary-700)] text-white hover:bg-[var(--color-primary-800)] shadow-lg rounded-full px-10 h-14 text-lg font-bold transition-all hover:scale-105 active:scale-95 border-none"
+                    className="bg-[var(--color-primary-500)] text-slate-950 hover:bg-[var(--color-primary-400)] shadow-lg rounded-full px-10 h-14 text-lg font-bold transition-all hover:scale-105 active:scale-95 border-none"
                   >
                     {slide.ctaText}
                   </Button>
@@ -674,7 +676,7 @@ function HeroCarousel() {
             onClick={() => setCurrentSlide(i)}
             className={`h-2.5 rounded-full transition-all ${
               i === currentSlide
-                ? "w-8 bg-[var(--color-primary-600)]"
+                ? "w-8 bg-[var(--color-primary-500)]"
                 : "w-2.5 bg-slate-300 hover:bg-slate-400"
             }`}
             aria-label={`Ir para slide ${i + 1}`}
@@ -743,7 +745,8 @@ export default function LandingPage() {
             available: p.status === "ACTIVE" && Number(p.stock_quantity) > 0,
           };
         });
-        setHighlights(mapped.slice(0, 8));
+        // Destaque é convite à compra: produto esgotado não entra.
+        setHighlights(mapped.filter((product) => product.available).slice(0, 8));
       } catch {
         if (!cancelled) { setHighlights([]); setLoadError(true); }
       } finally {
@@ -834,6 +837,7 @@ export default function LandingPage() {
                 {
                   name: "Hotelaria",
                   bgColor: "bg-[#7148c4]",
+                  textColor: "text-white",
                   gradient: "from-[#7148c4] via-[#7148c4]/30 to-transparent",
                   desc: "Hospedagem segura e confortável para o seu pet.",
                   href: "/hotels",
@@ -843,8 +847,9 @@ export default function LandingPage() {
                 },
                 {
                   name: "Pet Sitter",
-                  bgColor: "bg-[var(--color-primary-700)]",
-                  gradient: "from-[var(--color-primary-700)] via-[var(--color-primary-700)]/20 to-transparent",
+                  bgColor: "bg-[var(--color-primary-500)]",
+                  textColor: "text-slate-950",
+                  gradient: "from-[var(--color-primary-500)] via-[var(--color-primary-500)]/20 to-transparent",
                   desc: "Cuidadores verificados na sua casa ou na deles.",
                   href: "/walkers",
                   image: petSitterImg,
@@ -854,6 +859,7 @@ export default function LandingPage() {
                 {
                   name: "Shopping",
                   bgColor: "bg-[#2563eb]",
+                  textColor: "text-white",
                   gradient: "from-[#2563eb] via-[#2563eb]/30 to-transparent",
                   desc: "Rações, brinquedos e tudo para o dia a dia.",
                   href: "/shopping",
@@ -865,7 +871,7 @@ export default function LandingPage() {
                 <Link
                   key={cat.name}
                   to={cat.href}
-                  className={`group relative block rounded-[2rem] overflow-hidden ${cat.bgColor} hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 min-h-[280px]`}
+                  className={`group relative block rounded-[2rem] overflow-hidden ${cat.bgColor} ${cat.textColor} hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 min-h-[280px]`}
                 >
                   {/* Decorative blob */}
                   <div className="absolute -bottom-16 -right-16 w-64 h-64 bg-white opacity-5 rounded-full blur-3xl group-hover:scale-110 transition-transform duration-700" />
@@ -890,16 +896,16 @@ export default function LandingPage() {
                   </div>
 
                   {/* Content */}
-                  <div className="relative z-20 flex flex-col h-full p-6 sm:p-8 w-[65%] sm:w-[60%]">
-                    <h3 className="text-xl sm:text-2xl font-bold text-white font-[family-name:var(--font-display)] mb-2 leading-tight">
+                  <div className="relative z-20 flex flex-col h-full p-6 sm:p-8 w-[65%] sm:w-[60%] text-inherit">
+                    <h3 className="text-xl sm:text-2xl font-bold font-[family-name:var(--font-display)] mb-2 leading-tight">
                       {cat.name}
                     </h3>
-                    <p className="text-white/95 font-medium text-sm sm:text-[15px] leading-relaxed mb-6">
+                    <p className="font-medium text-sm sm:text-[15px] leading-relaxed mb-6">
                       {cat.desc}
                     </p>
 
-                    <div className="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-white">
-                      <span className="underline underline-offset-[5px] decoration-1 decoration-white/70 group-hover:decoration-white transition-colors">
+                    <div className="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold">
+                      <span className="underline underline-offset-[5px] decoration-1 transition-colors">
                         Explorar
                       </span>
                       <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform ml-1" />
@@ -1000,7 +1006,7 @@ export default function LandingPage() {
                   <Link to="/partners" className="w-full sm:w-auto">
                     <Button
                       size="lg"
-                      className="w-full sm:w-auto bg-[var(--color-primary-700)] hover:bg-[var(--color-primary-800)] text-white font-bold shadow-md shadow-primary-500/10 px-6 rounded-full h-11 text-sm"
+                      className="w-full sm:w-auto bg-[var(--color-primary-500)] hover:bg-[var(--color-primary-400)] text-slate-950 font-bold shadow-md shadow-primary-500/10 px-6 rounded-full h-11 text-sm"
                     >
                       Conhecer Área de Parceiros
                     </Button>

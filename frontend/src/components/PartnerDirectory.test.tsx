@@ -4,6 +4,14 @@ import { MemoryRouter } from "react-router";
 import { PartnerDirectory } from "./PartnerDirectory";
 import { providerService } from "../lib/services/providerService";
 
+// jsdom não implementa o que o Select do Radix usa para abrir.
+Element.prototype.scrollIntoView = vi.fn();
+Element.prototype.hasPointerCapture = vi.fn(() => false);
+async function choose(label: string, option: string) {
+  fireEvent.keyDown(screen.getByRole("combobox", { name: label }), { key: "Enter" });
+  fireEvent.click(await screen.findByRole("option", { name: option }));
+}
+
 const toggle = vi.fn();
 vi.mock("../contexts/FavoritesContext", () => ({
   useFavorites: () => ({ isFavorite: () => false, toggle }),
@@ -61,12 +69,12 @@ describe.each(["HOTEL", "SITTER"] as const)("vitrine %s", (kind) => {
     expect(screen.queryByText(/km|anos|verificado/i)).toBeNull();
     expect(within(article).getByText("4,2")).toBeTruthy();
     expect(screen.getByText("Ainda sem avaliações")).toBeTruthy();
-    expect(screen.getByRole("option", { name: "Melhor avaliados" })).toBeTruthy();
+    expect(document.querySelector("main select:not([aria-hidden])")).toBeNull();
   });
   it("busca por local, filtra serviços e ordena por preço", async () => {
     open();
     await screen.findByRole("article", { name: "Alfa" });
-    fireEvent.change(screen.getByLabelText("Ordenar por"), { target: { value: "price" } });
+    await choose("Ordenar por", "Menor preço");
     expect(screen.getAllByRole("article")[0].getAttribute("aria-label")).toBe("Beta");
     fireEvent.change(screen.getByLabelText("Buscar por nome, local ou serviço"), {
       target: { value: "Anápolis" },
@@ -75,9 +83,23 @@ describe.each(["HOTEL", "SITTER"] as const)("vitrine %s", (kind) => {
     fireEvent.change(screen.getByLabelText("Buscar por nome, local ou serviço"), {
       target: { value: "" },
     });
-    fireEvent.change(screen.getByLabelText("Serviço"), { target: { value: "Passeio" } });
+    await choose("Serviço", "Passeio");
     expect(screen.getByRole("article", { name: "Beta" })).toBeTruthy();
     expect(screen.queryByRole("article", { name: "Alfa" })).toBeNull();
+  });
+  it("mostra só o que o parceiro cadastrou e limpa filtros sem resultado", async () => {
+    const fetch = kind === "HOTEL" ? providerService.fetchHotels : providerService.fetchSitters;
+    vi.mocked(fetch).mockResolvedValueOnce([
+      { ...fixtures[0], amenities: ["Piscina"], allowed_animals: ["Gato"], sitter_roles: ["Dog Walker"] },
+    ]);
+    open();
+    const article = await screen.findByRole("article", { name: "Alfa" });
+    expect(within(article).getByText(kind === "HOTEL" ? "Piscina" : "Dog Walker")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Buscar por nome, local ou serviço"), {
+      target: { value: "inexistente" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Limpar filtros" }));
+    expect(screen.getByRole("article", { name: "Alfa" })).toBeTruthy();
   });
   it("mantém favoritos e navegação", async () => {
     open();
@@ -115,7 +137,7 @@ describe.each(["HOTEL", "SITTER"] as const)("vitrine %s", (kind) => {
     ]);
     open();
     await screen.findByRole("article", { name: "Alfa" });
-    fireEvent.change(screen.getByLabelText("Ordenar por"), { target: { value: "rating" } });
+    await choose("Ordenar por", "Melhor avaliados");
     expect(screen.getAllByRole("article")[0].getAttribute("aria-label")).toBe("Beta");
     expect(screen.getByText("4,8")).toBeTruthy();
   });

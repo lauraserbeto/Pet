@@ -49,6 +49,21 @@ const statusTone: Record<string, string> = {
   CANCELADO: "bg-slate-100 text-slate-700 border-slate-200",
 };
 
+// Mesmas famílias de cor dos selos, em tom cheio para as barras.
+const statusBar: Record<string, string> = {
+  AGUARDANDO_PAGAMENTO: "bg-amber-500",
+  PENDENTE: "bg-amber-500",
+  PAGO: "bg-blue-500",
+  AGUARDANDO_CONFIRMACAO: "bg-blue-500",
+  PREPARANDO: "bg-purple-500",
+  ENVIADO: "bg-indigo-500",
+  CONFIRMADO: "bg-indigo-500",
+  CONCLUIDO: "bg-emerald-500",
+  RECUSADO: "bg-rose-500",
+  CANCELADO: "bg-slate-400",
+};
+const AXIS_TICK = { fill: "#475569", fontSize: 12 };
+
 function StatusPill({ status }: { status: string }) {
   return (
     <span
@@ -73,10 +88,6 @@ export function CommerceMetricsPanel({
   const payments = data.appointment_payments;
   return (
     <section aria-label="Indicadores de pedidos e agendamentos" className="space-y-6 min-w-0">
-      <p className="text-sm text-slate-600">
-        Período: {dateTime(data.range.since)} a {dateTime(data.range.until)} (São Paulo). Pedidos e
-        agendamentos são contados pela data de criação.
-      </p>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {showOrders && (
           <>
@@ -116,125 +127,40 @@ export function CommerceMetricsPanel({
           </>
         )}
       </div>
-      {/* Aviso curto; a regra de contagem fica sob demanda (G14). */}
-      <div className="rounded-xl border border-[var(--color-secondary-200)] bg-[var(--color-secondary-50)] p-4 text-sm text-slate-700 space-y-2">
-        <p>
-          Ambiente de testes: os valores não representam dinheiro recebido em produção ou saldo para
-          saque.
-        </p>
-        <details className="space-y-2">
-          <summary className="cursor-pointer font-semibold text-slate-900">
-            Como os valores são contados
-          </summary>
-        {showOrders && (
-          <p>
-            Vendas reconhecidas incluem pedidos pagos, em preparação, enviados e concluídos, criados
-            neste período. Cancelados e tentativas de pagamento não aprovadas ficam fora. A data de
-            criação não é a data do recebimento. Pedidos sem registro do gateway mantêm a
-            classificação pelo estado, inclusive legados.
-          </p>
-        )}
-        {showAppointments && (
-          <p>
-            O saldo de eventos simulados no período é {currency(payments.net_amount)}:
-            pré-pagamentos menos estornos. Um estorno de pagamento anterior ao período pode tornar
-            esse valor negativo. Pagamentos presenciais não são registrados como recebidos.
-          </p>
-        )}
-        </details>
-      </div>
-      {/* Com um só bloco visível (Lojista ou Hotel/Sitter), ele ocupa a largura toda. */}
-      <div className={`grid gap-6 ${showOrders && showAppointments ? "lg:grid-cols-2" : ""}`}>
-        {[
-          ["Pedidos por estado", data.orders.by_status, showOrders],
-          ["Agendamentos por estado", data.appointments.by_status, showAppointments],
-        ].map(
-          ([title, values, visible]) =>
-            visible && (
-              <Card key={String(title)}>
-                <CardHeader>
-                  <CardTitle>{String(title)}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {Object.keys(values as object).length ? (
-                    <dl className="flex flex-wrap gap-2">
-                      {Object.entries(values as Record<string, number>).map(([status, count]) => (
-                        <div
-                          key={status}
-                          className="flex items-center gap-2 rounded-lg border border-slate-100 bg-slate-50 px-3 py-2"
-                        >
-                          <dt>
-                            <StatusPill status={status} />
-                          </dt>
-                          <dd className="text-base font-bold text-slate-900">{count}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  ) : (
-                    <p>Nenhum registro no período.</p>
-                  )}
-                </CardContent>
-              </Card>
-            )
-        )}
-        {showAppointments && (
-          <Card>
-            <CardHeader>
-              <CardTitle>Serviços dos agendamentos</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {data.service_mix.length ? (
-                <ul className="space-y-2">
-                  {data.service_mix.map((item) => (
-                    <li key={item.id} className="flex justify-between gap-4">
-                      <span className="min-w-0 break-words">{item.name}</span>
-                      <span>{item.count}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p>Nenhum serviço contratado no período.</p>
-              )}
-              <p className="mt-3 text-xs text-slate-600">
-                Inclui todos os estados, também recusas e cancelamentos.
-              </p>
-            </CardContent>
-          </Card>
-        )}
-      </div>
       {financial && showOrders && (
         <Card>
           <CardHeader>
-            <CardTitle>Vendas reconhecidas por dia de criação</CardTitle>
+            <CardTitle className="text-lg font-bold text-slate-800">Vendas reconhecidas por dia de criação</CardTitle>
           </CardHeader>
           <CardContent>
             {data.revenue.paid_orders ? (
               <div
-                className="h-64 min-w-0"
+                className="h-72 min-w-0"
                 role="img"
                 aria-label="Gráfico de vendas reconhecidas por dia; os valores estão na tabela abaixo"
               >
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={data.revenue.daily}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="date" tickFormatter={day} minTickGap={35} />
-                    <YAxis width={75} />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+                    <XAxis dataKey="date" tickFormatter={day} minTickGap={35} axisLine={false} tickLine={false} tick={AXIS_TICK} />
+                    <YAxis width={56} axisLine={false} tickLine={false} tick={AXIS_TICK} />
                     <Tooltip
                       labelFormatter={(value) => day(String(value))}
                       formatter={(value) => [currency(Number(value)), "Vendas"]}
                     />
-                    {/* Cor da marca (G03): traço primary-700, preenchimento primary-100. */}
+                    {/* Laranja da marca no traço, tom claro no preenchimento. */}
                     <Area
                       type="monotone"
                       dataKey="amount"
-                      stroke="var(--color-primary-700)"
+                      stroke="var(--color-primary-500)"
+                      strokeWidth={3}
                       fill="var(--color-primary-100)"
                     />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
             ) : (
-              <p>Nenhuma venda reconhecida no período.</p>
+              <EmptyState>Nenhuma venda reconhecida no período.</EmptyState>
             )}
             <details className="mt-4">
               <summary className="cursor-pointer font-semibold text-slate-800">Consultar valores diários</summary>
@@ -265,6 +191,39 @@ export function CommerceMetricsPanel({
           </CardContent>
         </Card>
       )}
+      {/* Situação: barras com o rótulo e o total escritos, sem depender só da cor. */}
+      <div className={`grid gap-6 ${showOrders && showAppointments ? "lg:grid-cols-3" : showAppointments ? "lg:grid-cols-2" : ""}`}>
+        {showOrders && (
+          <StatusCard title="Pedidos por estado" values={data.orders.by_status} />
+        )}
+        {showAppointments && (
+          <StatusCard title="Agendamentos por estado" values={data.appointments.by_status} />
+        )}
+        {showAppointments && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg font-bold text-slate-800">Serviços dos agendamentos</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {data.service_mix.length ? (
+                <ul className="space-y-2">
+                  {data.service_mix.map((item) => (
+                    <li key={item.id} className="flex justify-between gap-4">
+                      <span className="min-w-0 break-words">{item.name}</span>
+                      <span>{item.count}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <EmptyState>Nenhum serviço contratado no período.</EmptyState>
+              )}
+              <p className="mt-3 text-xs text-slate-600">
+                Inclui todos os estados, também recusas e cancelamentos.
+              </p>
+            </CardContent>
+          </Card>
+        )}
+      </div>
       {role && (
         <div className="grid gap-6">
           {showOrders && (
@@ -285,9 +244,78 @@ export function CommerceMetricsPanel({
           )}
         </div>
       )}
+      <p className="text-sm text-slate-600">
+        Período: {dateTime(data.range.since)} a {dateTime(data.range.until)} (São Paulo). Pedidos e
+        agendamentos são contados pela data de criação.
+      </p>
+      {/* Aviso curto; a regra de contagem fica sob demanda (G14). */}
+      <div className="rounded-xl border border-[var(--color-secondary-200)] bg-[var(--color-secondary-50)] p-4 text-sm text-slate-700 space-y-2">
+        <p>
+          Ambiente de testes: os valores não representam dinheiro recebido em produção ou saldo para
+          saque.
+        </p>
+        <details className="space-y-2">
+          <summary className="cursor-pointer font-semibold text-slate-900">
+            Como os valores são contados
+          </summary>
+        {showOrders && (
+          <p>
+            Vendas reconhecidas incluem pedidos pagos, em preparação, enviados e concluídos, criados
+            neste período. Cancelados e tentativas de pagamento não aprovadas ficam fora. A data de
+            criação não é a data do recebimento. Pedidos sem registro do gateway mantêm a
+            classificação pelo estado, inclusive legados.
+          </p>
+        )}
+        {showAppointments && (
+          <p>
+            O saldo de eventos simulados no período é {currency(payments.net_amount)}:
+            pré-pagamentos menos estornos. Um estorno de pagamento anterior ao período pode tornar
+            esse valor negativo. Pagamentos presenciais não são registrados como recebidos.
+          </p>
+        )}
+        </details>
+      </div>
     </section>
   );
 }
+function EmptyState({ children }: { children: string }) {
+  return (
+    <p className="rounded-lg bg-slate-50 px-4 py-8 text-center text-sm text-slate-600">{children}</p>
+  );
+}
+
+function StatusCard({ title, values }: { title: string; values: Record<string, number> }) {
+  const entries = Object.entries(values).sort((a, b) => b[1] - a[1]);
+  const total = entries.reduce((sum, [, count]) => sum + count, 0);
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-lg font-bold text-slate-800">{title}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        {entries.length ? (
+          <dl className="space-y-3">
+            {entries.map(([status, count]) => (
+              <div key={status} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1.5">
+                <dt className="text-sm text-slate-700">{labels[status] || status}</dt>
+                <dd className="text-sm font-bold text-slate-900">{count}</dd>
+                <dd className="col-span-2 h-2 rounded-full bg-slate-100" aria-hidden="true">
+                  <span
+                    className={`block h-2 rounded-full ${statusBar[status] || statusBar.CANCELADO}`}
+                    style={{ width: `${total ? (count / total) * 100 : 0}%` }}
+                  />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <EmptyState>Nenhum registro no período.</EmptyState>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
 function Recent({
   title,
   items,
@@ -305,7 +333,7 @@ function Recent({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
+        <CardTitle className="text-lg font-bold text-slate-800">{title}</CardTitle>
       </CardHeader>
       <CardContent>
         <p className="mb-3 text-sm text-slate-600">

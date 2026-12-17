@@ -103,7 +103,11 @@ export const userService = {
   },
 
   // Lista todos os usuários da plataforma (tutores, parceiros e admins).
-  listUsers(params: ListUsersParams = {}) {
-    return httpClient.get<AdminUser[]>(`/users/admin/users`, { query: { ...params } });
+  async listUsers(params: ListUsersParams = {}) {
+    const { data, headers } = await httpClient.getWithHeaders<AdminUser[]>(`/users/admin/users`, {
+      query: { ...params },
+    });
+    const total = Number(headers.get("X-Total-Count") ?? data.length);
+    return { users: data, total: Number.isFinite(total) ? total : data.length };
   },
 };
