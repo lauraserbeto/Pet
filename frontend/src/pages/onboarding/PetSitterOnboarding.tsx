@@ -4,7 +4,7 @@ import { authService } from "../../lib/services/authService";
 import { userService } from "../../lib/services/userService";
 import { useAuth } from "../../contexts/AuthContext";
 import { Button } from "../../components/ui/button";
-import { EVALUATION_MAX_PHOTOS, acceptAttribute, validateImageFile } from "../../lib/utils/imageUpload";
+import { EVALUATION_MAX_PHOTOS, acceptAttribute, readFileAsDataUrl, validateImageFile } from "../../lib/utils/imageUpload";
 import { toast } from 'sonner';
 import {
     Select,
@@ -42,8 +42,8 @@ export const PetSitterOnboarding = () => {
         elderly: ''
     });
     
-    const [photos, setPhotos] = useState<File[]>([]);
-    const [photoPreviews, setPhotoPreviews] = useState<string[]>([]);
+    // Guardadas já lidas (data URL): o arquivo original pode mudar ou sumir antes do envio.
+    const [photos, setPhotos] = useState<string[]>([]);
     
     const [quizData, setQuizData] = useState({
         q1: '',
@@ -92,7 +92,7 @@ export const PetSitterOnboarding = () => {
 
     // Tipo, tamanho e quantidade conferidos na escolha (E-03): a API aceita até
     // 6 fotos JPEG, PNG ou WebP de no máximo 2 MB cada.
-    const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const selected = Array.from(e.target.files || []);
         e.target.value = '';
         if (!selected.length) return;
@@ -102,54 +102,39 @@ export const PetSitterOnboarding = () => {
             toast.error(`Envie no máximo ${EVALUATION_MAX_PHOTOS} fotos do ambiente.`);
         }
 
-        const newFiles: File[] = [];
+        const newPhotos: string[] = [];
         for (const file of selected.slice(0, Math.max(freeSlots, 0))) {
             const error = validateImageFile(file);
-            if (error) toast.error(error);
-            else newFiles.push(file);
+            if (error) {
+                toast.error(error);
+                continue;
+            }
+            try {
+                newPhotos.push(await readFileAsDataUrl(file));
+            } catch {
+                toast.error(`Não foi possível ler "${file.name}". Salve a foto no seu computador e escolha de novo.`);
+            }
         }
-        if (!newFiles.length) return;
+        if (!newPhotos.length) return;
 
-        setPhotos(prev => [...prev, ...newFiles]);
-
-        // Create previews
-        const newPreviews = newFiles.map(file => URL.createObjectURL(file));
-        setPhotoPreviews(prev => [...prev, ...newPreviews]);
+        setPhotos(prev => [...prev, ...newPhotos].slice(0, EVALUATION_MAX_PHOTOS));
     };
 
     const removePhoto = (index: number) => {
         setPhotos(prev => prev.filter((_, i) => i !== index));
-        setPhotoPreviews(prev => prev.filter((_, i) => i !== index));
-    };
-
-    const fileToBase64 = (file: File): Promise<string> => {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.readAsDataURL(file);
-            reader.onload = () => resolve(reader.result as string);
-            reader.onerror = error => reject(error);
-        });
     };
 
     const handleSubmit = async () => {
         try {
             setIsSubmitting(true);
-            setSubmitText('Processando arquivos...');
-            
+            setSubmitText('Enviando...');
+
             const userStr = localStorage.getItem('petplus_user');
             if (!userStr) throw new Error('Usuário não autenticado');
 
-            const uploadedUrls: string[] = [];
-            for (let i = 0; i < photos.length; i++) {
-                const base64Str = await fileToBase64(photos[i]);
-                uploadedUrls.push(base64Str);
-            }
-
-            setSubmitText('Salvando dados...');
-
             await userService.submitSitterEvaluation({
                 experience_details: resumeData,
-                environment_photos: uploadedUrls,
+                environment_photos: photos,
                 quiz_answers: quizData
             });
 
@@ -363,9 +348,9 @@ export const PetSitterOnboarding = () => {
                                 </label>
                             </div>
 
-                            {photoPreviews.length > 0 && (
+                            {photos.length > 0 && (
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-4">
-                                    {photoPreviews.map((src, index) => (
+                                    {photos.map((src, index) => (
                                         <div key={index} className="relative group rounded-xl overflow-hidden border border-gray-200 aspect-square">
                                             <img src={src} alt={`Foto ${index + 1} do ambiente`} className="object-cover w-full h-full" />
                                             <button 
