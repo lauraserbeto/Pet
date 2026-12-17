@@ -1,5 +1,5 @@
 import { it, expect, vi, afterEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { OrderDetails } from "./OrderDetails";
@@ -98,3 +98,34 @@ it("mensagem de busca vazia mostra o termo aplicado, não o que ainda está send
   fireEvent.change(campo, { target: { value: "joão" } });
   expect(screen.getByText('Nenhum pedido encontrado para "maria".')).toBeTruthy();
 });
+
+it("lojista avança o pedido uma etapa por vez, com confirmação", async () => {
+  let atual = pedido();
+  vi.spyOn(orderService, "listProviderOrdersPage").mockImplementation(async () => pageOf([atual]));
+  const updateStatus = vi
+    .spyOn(orderService, "updateStatus")
+    .mockImplementation(async (_id, status) => (atual = { ...atual, status }));
+  renderTela();
+  await abrirDetalhe();
+
+  fireEvent.click(await screen.findByRole("button", { name: "Começar preparação" }));
+  expect(updateStatus).not.toHaveBeenCalled();
+  fireEvent.click(
+    within(screen.getByRole("dialog")).getByRole("button", { name: "Começar preparação" })
+  );
+
+  expect(await screen.findByRole("button", { name: "Marcar como enviado" })).toBeTruthy();
+  expect(updateStatus).toHaveBeenCalledExactlyOnceWith(atual.id, "PREPARANDO");
+});
+
+it.each(["AGUARDANDO_PAGAMENTO", "CONCLUIDO", "CANCELADO"])(
+  "pedido %s não oferece próxima etapa ao lojista",
+  async (status) => {
+    vi.spyOn(orderService, "listProviderOrdersPage").mockResolvedValue(pageOf([pedido({ status })]));
+    renderTela();
+    await abrirDetalhe();
+    expect(
+      screen.queryByRole("button", { name: /Começar preparação|Marcar como enviado|Concluir pedido/ })
+    ).toBeNull();
+  }
+);

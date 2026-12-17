@@ -249,6 +249,10 @@ export const orderService = {
   listProviderOrdersPage: (
     page: number, q: string, signal?: AbortSignal, options?: { limit?: number; status?: string },
   ) => fetchOrdersPage('/providers/orders', page, q, signal, options),
+  /** Só o lojista dono do pedido; a API recusa etapa fora de ordem. */
+  updateStatus: (orderId: string, status: string) =>
+    httpClient.patch<Order>(`/orders/${encodeURIComponent(orderId)}/status`, { status }),
+
   // 1. Cria o pedido real baseado no carrinho e endereço
   createOrder: async (payload: { address_id?: string | null }) => {
     const response = await httpClient.post<{ order: Order; orders?: Order[] }>('/orders', payload);
