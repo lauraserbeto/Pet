@@ -78,7 +78,8 @@ export const userService = {
 
   // Envia avaliação para ser Sitter
   submitSitterEvaluation(payload: SitterEvaluationPayload) {
-    return httpClient.post("/users/me/evaluations", payload);
+    // Até 6 fotos de 2 MB: os 20 s padrão não bastam em conexão lenta.
+    return httpClient.post("/users/me/evaluations", payload, { timeoutMs: 90_000 });
   },
 
   // --- MÉTODOS DE ADMINISTRADOR ---
