@@ -67,4 +67,26 @@
   h3 {
     font-family: var(--font-display);
   }
+
+  /* O Tailwind v4 deixou de aplicar a mãozinha em botões. Regra única para o
+     app: clicável mostra a mão, desabilitado mostra o bloqueio. */
+  button,
+  summary,
+  select,
+  [role="button"],
+  [role="tab"],
+  [role="switch"],
+  [role="checkbox"],
+  [role="radio"],
+  [role="menuitem"],
+  [role="option"],
+  input:is([type="checkbox"], [type="radio"], [type="file"], [type="submit"], [type="button"]),
+  ::file-selector-button {
+    cursor: pointer;
+  }
+
+  :is(button, select, input, textarea):disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
 }

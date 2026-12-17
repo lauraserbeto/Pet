@@ -1,7 +1,7 @@
 # PGT-1: configurar e validar o Mercado Pago de teste
 
 O gateway é opcional. `MERCADO_PAGO_ENABLED=false` mantém o pagamento simulado.
-Habilitado, o backend aceita apenas vendedor de teste e pagamentos com `live_mode=false`.
+Habilitado, o backend aceita apenas pagamentos recebidos pelo vendedor de teste (marca `test_user` na API). O campo `live_mode` não é usado: pagamentos entre usuários de teste chegam com `live_mode=true`.
 Não é uma integração de cobrança real ou de split/repasse aos lojistas.
 
 ## 1. Preparar o Mercado Pago

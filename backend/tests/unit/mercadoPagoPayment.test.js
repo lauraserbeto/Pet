@@ -115,7 +115,7 @@ test('pagamento recusado pode ser aprovado em nova tentativa', async () => {
 
 for (const change of [
   { transaction_amount: 1 }, { currency_id: 'USD' }, { collector_id: 123 },
-  { live_mode: true }, { metadata: { payment_attempt_id: 'unrelated' } },
+  { metadata: { payment_attempt_id: 'unrelated' } },
 ]) {
   test(`webhook bloqueia divergência ${Object.keys(change)[0]}`, async () => {
     const fixture = paymentFixture();
@@ -125,6 +125,24 @@ for (const change of [
     assert.equal(fixture.state.orderUpdates, 0);
   });
 }
+
+test('pagamento entre usuários de teste confirma mesmo com live_mode=true', async () => {
+  const fixture = paymentFixture();
+  await create(fixture);
+  fixture.state.payment.live_mode = true;
+  await notify(fixture);
+  assert.equal(fixture.state.order.status, 'PAGO');
+});
+
+test('webhook com vendedor que não é de teste não consulta nem confirma o pagamento', async () => {
+  const fixture = paymentFixture();
+  await create(fixture);
+  fixture.gateway.assertTestAccount = async () => { throw new Error('conta real'); };
+  const call = mock.method(fixture.gateway, 'getPayment');
+  await assert.rejects(notify(fixture), /conta real/);
+  assert.equal(call.mock.calls.length, 0);
+  assert.equal(fixture.state.order.status, 'AGUARDANDO_PAGAMENTO');
+});
 
 test('pedido cancelado recebe conciliação pendente, sem voltar para PAGO', async () => {
   const fixture = paymentFixture();

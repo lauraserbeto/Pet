@@ -4,6 +4,7 @@ import { authService } from "../../lib/services/authService";
 import { userService } from "../../lib/services/userService";
 import { useAuth } from "../../contexts/AuthContext";
 import { Button } from "../../components/ui/button";
+import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { EVALUATION_MAX_PHOTOS, acceptAttribute, readFileAsDataUrl, validateImageFile } from "../../lib/utils/imageUpload";
 import { toast } from 'sonner';
 import {
@@ -50,6 +51,8 @@ export const PetSitterOnboarding = () => {
         q2: '',
         q3: ''
     });
+
+    const [confirmLogout, setConfirmLogout] = useState(false);
 
     const handleLogout = async () => {
         try {
@@ -228,6 +231,20 @@ export const PetSitterOnboarding = () => {
     return (
         <div className="h-screen w-screen overflow-hidden bg-slate-50 flex flex-col">
             
+            <ConfirmDialog
+              open={confirmLogout}
+              title="Sair da conta?"
+              description="Você será desconectado e precisará entrar de novo para continuar. O que você preencheu e não enviou será perdido."
+              confirmLabel="Sim, sair"
+              cancelLabel="Cancelar"
+              destructive
+              onCancel={() => setConfirmLogout(false)}
+              onConfirm={() => {
+                setConfirmLogout(false);
+                void handleLogout();
+              }}
+            />
+
             {/* Embedded Header */}
             <div className="w-full bg-white px-6 py-4 flex justify-between items-center shadow-sm z-10 shrink-0">
                 <button 
@@ -238,7 +255,7 @@ export const PetSitterOnboarding = () => {
                     Voltar para a Página Inicial
                 </button>
                 <button 
-                    onClick={handleLogout}
+                    onClick={() => setConfirmLogout(true)}
                     className="flex items-center text-sm font-medium text-gray-600 hover:text-red-500 transition-colors"
                 >
                     <LogOut className="w-4 h-4 mr-2" />

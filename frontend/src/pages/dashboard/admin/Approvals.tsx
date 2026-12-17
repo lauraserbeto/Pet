@@ -4,6 +4,7 @@ import { usePagedList } from "../../../lib/hooks/usePagedList";
 import { ListPagination } from "../../../components/dashboard/ListPagination";
 import { API_URL, getHeaders } from "../../../lib/api";
 import { Button } from "../../../components/ui/button";
+import { ConfirmDialog } from "../../../components/ConfirmDialog";
 import { CheckCircle, XCircle, Store, Bed, MapPin, User, AlertTriangle, Search, Loader2, Ban, RefreshCcw } from "lucide-react";
 import { HamsterLoader } from "../../../components/ui/HamsterLoader";
 import { toast } from "sonner";
@@ -123,6 +124,8 @@ export function Approvals() {
 
     fetchPartners();
   }, [isAdmin]);
+
+  const [approvingPartner, setApprovingPartner] = useState<(typeof partners)[number] | null>(null);
 
   const handleApprove = async (providerId: string) => {
     try {
@@ -447,7 +450,7 @@ export function Approvals() {
                                 </Button>
                               ) : (
                                 <Button
-                                  onClick={() => handleApprove(partner.id)}
+                                  onClick={() => setApprovingPartner(partner)}
                                   size="sm"
                                   disabled={isProcessing}
                                   className={`bg-emerald-700 hover:bg-emerald-800 text-white ${isProcessing ? 'cursor-not-allowed opacity-50' : ''}`}
@@ -484,7 +487,7 @@ export function Approvals() {
                           )}
                           {activeTab === 'REJEITADO' && (
                             <Button 
-                              onClick={() => handleApprove(partner.id)}
+                              onClick={() => setApprovingPartner(partner)}
                               variant="outline"
                               size="sm"
                               disabled={isProcessing}
@@ -599,6 +602,19 @@ export function Approvals() {
           </div>
         </DialogContent>
       </Dialog>
+
+      <ConfirmDialog
+        open={!!approvingPartner}
+        title="Aprovar este parceiro?"
+        description={`${approvingPartner?.business_name || approvingPartner?.full_name || "O parceiro"} passa a ter acesso ao painel de parceiro.`}
+        confirmLabel="Sim, aprovar"
+        cancelLabel="Cancelar"
+        onCancel={() => setApprovingPartner(null)}
+        onConfirm={() => {
+          if (approvingPartner) void handleApprove(approvingPartner.id);
+          setApprovingPartner(null);
+        }}
+      />
     </div>
   );
 }
