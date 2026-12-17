@@ -66,6 +66,15 @@ const arquivo = (nome: string, tipo: string, tamanho: number) => {
 };
 
 beforeEach(() => {
+  // O jsdom não tem ResizeObserver, usado pelas caixas de marcar dos horários.
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+  );
   vi.spyOn(providerService, "fetchMe").mockResolvedValue(perfilHotel);
   vi.spyOn(providerService, "updatePublicProfile").mockResolvedValue({});
   vi.spyOn(providerService, "updateMe").mockResolvedValue({});
@@ -80,6 +89,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks();
   vi.clearAllMocks();
+  vi.unstubAllGlobals();
 });
 
 it("recusa foto de perfil acima de 2 MB e avisa, sem trocar a imagem", async () => {
