@@ -33,6 +33,7 @@ const OTHER_PROTECTED_ROUTES: Record<string, readonly number[]> = {
   "/tutor/perfil": [5],
   "/tutor/pets": [5],
   "/tutor/agendamentos": [5],
+  "/tutor/agendamentos/:appointmentId": [5],
   "/tutor/agendar/:providerId": [5],
   "/tutor/pedidos": [5],
   "/tutor/pedidos/:orderId": [5],

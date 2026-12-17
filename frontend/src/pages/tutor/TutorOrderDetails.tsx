@@ -5,14 +5,14 @@ import { useAuth } from "../../contexts/AuthContext";
 import { OrderDelivery } from "../../components/orders/OrderDelivery";
 import { OrderPayment } from "../../components/orders/OrderPayment";
 import { OrderReviews } from "../../components/orders/OrderReviews";
-import { OrderSituation } from "../../components/orders/OrderSituation";
+import { SituationBanner } from "../../components/ui/situation-banner";
 import { OrderSteps } from "../../components/orders/OrderSteps";
 import { ProductThumb } from "../../components/orders/ProductThumb";
 import { BackLink } from "../../components/ui/back-link";
 import { Button } from "../../components/ui/button";
 import { HamsterLoader } from "../../components/ui/HamsterLoader";
 import { ApiError } from "../../lib/httpClient";
-import { orderStep } from "../../lib/orderProgress";
+import { orderSituation, orderStep } from "../../lib/orderProgress";
 import { formatBRL, formatOrderDateTime, type Order } from "../../lib/services/orderService";
 import { paymentConfirmed, paymentService } from "../../lib/services/paymentService";
 
@@ -75,7 +75,7 @@ function Details({ order }: { order: Order }) {
         aria-label="Situação do pedido"
         className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
       >
-        <OrderSituation status={order.status} large />
+        <SituationBanner {...orderSituation(order.status)} large />
         {orderStep(order.status) !== null && (
           <div className="p-6 sm:px-4 sm:py-8">
             <OrderSteps status={order.status} />

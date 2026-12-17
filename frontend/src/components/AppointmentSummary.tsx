@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import type { Appointment } from "../lib/services/appointmentService";
 import { APPOINTMENT_LABELS, appointmentDate, appointmentMoney } from "../lib/appointmentBooking";
-import { tutorActions, tutorSituation } from "../lib/appointmentProgress";
+import { paymentLabel } from "../lib/appointmentDisplay";
+import { tutorActions } from "../lib/appointmentProgress";
 import { cn } from "../lib/utils";
 import { AppointmentActions } from "./AppointmentActions";
 import { ReviewComposer } from "./reviews/ReviewComposer";
@@ -17,16 +18,6 @@ const statusColors: Record<string, string> = {
   CANCELADO: "bg-slate-100 text-slate-700 border-slate-200",
 };
 
-function paymentLabel(item: Appointment) {
-  if (item.payment?.status === "REFUNDED")
-    return `Estornado (simulado): ${appointmentMoney(item.payment.amount)}`;
-  if (item.payment?.status === "APPROVED") return "Pago (simulado)";
-  if (item.payment_policy === "PRESENCIAL") return "Presencial";
-  if (item.status === "PENDENTE") return "Aguardando pagamento";
-  if (["CANCELADO", "RECUSADO"].includes(item.status)) return "Não pago online";
-  return "Pagamento não registrado";
-}
-
 const Field = ({ label, children }: { label: string; children: ReactNode }) => (
   <div>
     <dt className="text-sm text-slate-600">{label}</dt>
@@ -40,15 +31,12 @@ export function AppointmentSummary({
   actions,
   children,
   statusLabel,
-  showSituation = true,
 }: {
   appointment: Appointment;
   onUpdated?: (value: Appointment) => void;
   actions?: ReactNode;
   children?: ReactNode;
   statusLabel?: string;
-  /** Falso quando a tela já mostra a situação em destaque. */
-  showSituation?: boolean;
 }) {
   const isTutorView = actions === undefined;
   const { canPay, canCancel } = tutorActions(item);
@@ -88,9 +76,6 @@ export function AppointmentSummary({
             </div>
           )}
         </dl>
-        {isTutorView && showSituation && (
-          <p className="text-sm text-slate-600">{tutorSituation(item).message}</p>
-        )}
         {children}
       </div>
       <div

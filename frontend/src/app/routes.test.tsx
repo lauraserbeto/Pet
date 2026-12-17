@@ -38,6 +38,7 @@ it.each([
   "tutor/perfil",
   "tutor/pets",
   "tutor/agendamentos",
+  "tutor/agendamentos/:appointmentId",
   "tutor/pedidos",
   "tutor/pedidos/:orderId",
   "tutor/agendar/:providerId",

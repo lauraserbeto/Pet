@@ -118,6 +118,11 @@ const TutorPets = lazy(() =>
 const TutorAppointments = lazy(() =>
   import("../pages/tutor/TutorAppointments").then((m) => ({ default: m.TutorAppointments }))
 );
+const TutorAppointmentDetails = lazy(() =>
+  import("../pages/tutor/TutorAppointmentDetails").then((m) => ({
+    default: m.TutorAppointmentDetails,
+  }))
+);
 const TutorFavorites = lazy(() =>
   import("../pages/tutor/TutorFavorites").then((m) => ({ default: m.TutorFavorites }))
 );
@@ -313,6 +318,14 @@ export const rootRoutes: RouteObject[] = [
         element: (
           <ProtectedRoute allowedRoles={[5]}>
             <TutorAppointments />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "tutor/agendamentos/:appointmentId",
+        element: (
+          <ProtectedRoute allowedRoles={[5]}>
+            <TutorAppointmentDetails />
           </ProtectedRoute>
         ),
       },

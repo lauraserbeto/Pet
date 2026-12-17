@@ -23,7 +23,15 @@ export interface Appointment {
   };
   notes?: string | null;
   service?: { name: string; category: string; billing_unit?: string };
-  provider?: { business_name: string; user?: { role_id: number } };
+  provider?: {
+    business_name: string;
+    user?: { role_id: number };
+    gallery_images?: string[] | null;
+    phone?: string | null;
+    address_line?: string | null;
+    city?: string | null;
+    state?: string | null;
+  };
   payment: null | {
     id: string;
     status: "APPROVED" | "REFUNDED";

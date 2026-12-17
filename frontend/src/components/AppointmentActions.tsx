@@ -11,9 +11,12 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "./ui/dial
 export function AppointmentActions({
   appointment,
   onUpdated,
+  payOnly = false,
 }: {
   appointment: Appointment;
   onUpdated?: (value: Appointment) => void;
+  /** Na lista só aparece o pagamento; cancelar fica no detalhe. */
+  payOnly?: boolean;
 }) {
   const { user } = useAuth();
   const client = useQueryClient();
@@ -21,7 +24,9 @@ export function AppointmentActions({
   const [busy, setBusy] = useState(false);
   const running = useRef(false);
   const [error, setError] = useState("");
-  const { canPay, canCancel } = tutorActions(appointment);
+  const actions = tutorActions(appointment);
+  const canPay = actions.canPay;
+  const canCancel = actions.canCancel && !payOnly;
   const run = async () => {
     if (!action || running.current) return;
     running.current = true;
@@ -48,9 +53,11 @@ export function AppointmentActions({
       setBusy(false);
     }
   };
+  // Na lista, sem nada a pagar, não ocupa espaço ao lado dos botões.
+  if (payOnly && !canPay && !action) return null;
   return (
-    <div className="space-y-2">
-      <div className="flex flex-wrap gap-2">
+    <div>
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         {canPay && (
           <Button
             onClick={() => {

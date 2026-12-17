@@ -212,7 +212,6 @@ function BookingForm({ providerId, userId }: { providerId: string; userId: strin
             <AppointmentSituation appointment={result.data} />
             <AppointmentSummary
               appointment={result.data}
-              showSituation={false}
               onUpdated={(value) => client.setQueryData(["appointments", userId, value.id], value)}
             />
           </>

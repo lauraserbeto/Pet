@@ -1,10 +1,9 @@
+import type { SituationTone } from "../components/ui/situation-banner";
 import { getOrderStatusLabel } from "./services/orderService";
-
-export type OrderTone = "action" | "success" | "progress" | "ended";
 
 /** Situação do pedido em linguagem do tutor: o que aconteceu e o que vem depois. */
 export function orderSituation(status: string): {
-  tone: OrderTone;
+  tone: SituationTone;
   title: string;
   message: string;
 } {
