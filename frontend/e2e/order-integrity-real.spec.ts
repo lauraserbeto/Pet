@@ -66,7 +66,7 @@ for (const width of [1280, 390]) {
     expect(repeated.status()).toBe(200);
     expect(await readStock()).toBe(10);
     await page.goto("/tutor/pedidos", { waitUntil: "domcontentloaded" });
-    await expect(page.getByText("Cancelado", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("Pedido cancelado", { exact: true }).first()).toBeVisible();
     await page.screenshot({
       path: testInfo.outputPath("pedido-cancelado.png"),
       animations: "disabled",

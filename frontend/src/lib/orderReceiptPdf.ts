@@ -1,32 +1,11 @@
 import logoUrl from "../assets/pet+/logo-horizontal.png";
 import {
   formatBRL,
-  formatOrderDateTime,
   formatShippingAddress,
   type Order,
 } from "./services/orderService";
-import { paymentService, type OrderReceiptData } from "./services/paymentService";
-
-type Payment = OrderReceiptData["payment"];
-
-const METHOD_TYPES: Record<string, string> = {
-  credit_card: "Cartão de crédito",
-  debit_card: "Cartão de débito",
-  prepaid_card: "Cartão pré-pago",
-  account_money: "Saldo do Mercado Pago",
-  bank_transfer: "Pix",
-  ticket: "Boleto",
-};
-const BRANDS: Record<string, string> = {
-  visa: "Visa",
-  debvisa: "Visa",
-  master: "Mastercard",
-  debmaster: "Mastercard",
-  amex: "American Express",
-  elo: "Elo",
-  debelo: "Elo",
-  hipercard: "Hipercard",
-};
+import { paymentService } from "./services/paymentService";
+import { dateTime, paymentRows, type Payment } from "./paymentDetails";
 
 /** A fonte padrão do PDF só tem os caracteres do português; o resto sairia como símbolo. */
 const safe = (text: string) =>
@@ -39,30 +18,6 @@ const safe = (text: string) =>
 
 /** O espaço fixo do formato pt-BR desalinha a coluna no PDF. */
 const money = (value: number | string) => formatBRL(value).replace(/\u00a0/g, " ");
-
-const dateTime = (value: string) => {
-  const { date, time } = formatOrderDateTime(value);
-  return `${date} às ${time}`;
-};
-
-function paymentRows(payment?: Payment): [string, string][] {
-  if (payment?.provider === "SIMULATED") return [["Forma", "Pagamento simulado"]];
-  const rows: [string, string][] = [];
-  const details = payment?.details;
-  if (details) {
-    const type = (details.type && METHOD_TYPES[details.type]) || "Mercado Pago";
-    const brand = details.method ? BRANDS[details.method] : undefined;
-    const card = details.card_last_four ? `final ${details.card_last_four}` : "";
-    rows.push(["Forma", [type, brand, card].filter(Boolean).join(" · ")]);
-    if (details.approved_at) rows.push(["Aprovado em", dateTime(details.approved_at)]);
-    if (details.type === "credit_card" && details.installments)
-      rows.push(["Parcelas", details.installments === 1 ? "À vista" : `${details.installments}x`]);
-  }
-  if (payment?.transaction_id) rows.push(["Transação no Mercado Pago", payment.transaction_id]);
-  if (!details)
-    rows.push(["Observação", "Pedido pago. Os detalhes do pagamento não carregaram agora."]);
-  return rows;
-}
 
 /** Logo reduzida: o original tem 2172 px e deixaria o arquivo pesado. */
 async function loadLogo(): Promise<string | null> {

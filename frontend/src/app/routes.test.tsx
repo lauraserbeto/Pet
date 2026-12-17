@@ -39,6 +39,7 @@ it.each([
   "tutor/pets",
   "tutor/agendamentos",
   "tutor/pedidos",
+  "tutor/pedidos/:orderId",
   "tutor/agendar/:providerId",
 ])("rota real %s é exclusiva do tutor", (path) => {
   expect(
