@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { motion, AnimatePresence, useInView } from "motion/react";
 import { toast } from "sonner";
 import { useFavorites } from "../contexts/FavoritesContext";
+import { TUTOR_ONLY_MESSAGE } from "../lib/tutorOnly";
 import { ImageWithFallback } from "../app/components/figma/ImageWithFallback";
 
 // Import local assets for services section
@@ -145,7 +146,7 @@ function ProductCard({ product }: { product: Product }) {
   // Favoritos reais (antes era estado local com toast de sucesso falso — G19).
   const { isFavorite, toggle, favoritesDisabled } = useFavorites();
   const fav = isFavorite("PRODUCT", String(product.id));
-  const { addItem } = useCart();
+  const { addItem, purchaseDisabled } = useCart();
 
   return (
     <motion.div
@@ -231,6 +232,9 @@ function ProductCard({ product }: { product: Product }) {
         </div>
 
         {/* CTA */}
+        {purchaseDisabled ? (
+          <p className="mt-1.5 rounded-xl bg-slate-100 text-center font-semibold text-slate-700 px-2 py-2 text-xs">{TUTOR_ONLY_MESSAGE}</p>
+        ) : (
         <button
           disabled={!product.available}
           onClick={async () => {
@@ -252,6 +256,7 @@ function ProductCard({ product }: { product: Product }) {
           <ShoppingCart className="h-4 w-4" aria-hidden="true" />
           {product.available ? "Adicionar" : "Esgotado"}
         </button>
+        )}
       </div>
     </motion.div>
   );

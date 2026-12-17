@@ -6,6 +6,7 @@ import { RatingBadge, Stars } from "./RatingBadge";
 import { Button } from "../ui/button";
 import { HamsterLoader } from "../ui/HamsterLoader";
 import { useAuth } from "../../contexts/AuthContext";
+import { isNonTutorAccount } from "../../lib/tutorOnly";
 
 export function ReviewsPanel({ target }: { target: ReviewTarget }) {
   return <ReviewPages key={JSON.stringify(target)} target={target} />;
@@ -31,6 +32,7 @@ function ReviewPages({ target }: { target: ReviewTarget }) {
       className="space-y-5 rounded-xl border border-slate-200 bg-white p-4 sm:p-6"
     >
       <h2 className="text-xl font-bold text-slate-900">Avaliações de clientes</h2>
+      {!isNonTutorAccount(user) && (
       <p className="text-sm text-slate-600">
         Após concluir uma compra ou atendimento, avalie pelo histórico de{" "}
         {/* Visitante vai para o login; a rota do histórico é protegida (G18). */}
@@ -43,6 +45,7 @@ function ReviewPages({ target }: { target: ReviewTarget }) {
         </Link>
         {!user && " (entre na sua conta)"}.
       </p>
+      )}
       {summary.isPending ? (
         <p role="status">Carregando resumo das avaliações...</p>
       ) : summary.isError ? (
