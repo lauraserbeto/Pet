@@ -33,14 +33,21 @@ for (const kind of ["hotel", "sitter"] as const) {
       await route.fulfill({ response });
     });
     await page.goto(`/tutor/agendar/${selected.providerId}`);
-    await page.getByRole("combobox", { name: /^Serviço/ }).selectOption(selected.serviceId);
-    await page.getByRole("combobox", { name: /^Pet/ }).selectOption(fixture.petId);
+    await page.getByRole("combobox", { name: /^Serviço/ }).click();
     await page
-      .getByLabel("Início (horário local)")
-      .fill(kind === "hotel" ? "2099-01-10T10:00" : "2099-01-15T10:00");
-    await page
-      .getByLabel("Fim (horário local)")
-      .fill(kind === "hotel" ? "2099-01-11T10:00" : "2099-01-15T11:30");
+      .getByRole("option", { name: kind === "hotel" ? /Hospedagem E2E/ : /Passeio E2E/ })
+      .click();
+    await page.getByRole("combobox", { name: /^Pet/ }).click();
+    await page.getByRole("option").first().click();
+    if (kind === "hotel") {
+      await page.locator("#booking-start").fill("2099-01-10");
+      await page.locator("#booking-end").fill("2099-01-11");
+    } else {
+      await page.locator("#booking-day").fill("2099-01-15");
+      await page.getByRole("combobox", { name: /^Duração/ }).click();
+      await page.getByRole("option", { name: "2 horas", exact: true }).click();
+    }
+    await page.locator("#booking-time").fill("10:00");
     await page.screenshot({ path: testInfo.outputPath("reserva-formulario-integrado.png"), fullPage: true });
     await page.getByRole("button", { name: "Enviar solicitação" }).click();
     await expect(page.getByRole("heading", { name: "Sua solicitação" })).toBeVisible();

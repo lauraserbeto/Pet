@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router";
+import { BackLink } from "../components/ui/back-link";
 import { providerService } from "../lib/services/providerService";
 import { ApiError, isMissingResourceError } from "../lib/httpClient";
 import { ResourceLoadError } from "../components/ResourceLoadError";
@@ -101,15 +102,9 @@ export function StorePage() {
 
         {/* Top Controls */}
         <div className="absolute top-0 left-0 right-0 p-4 flex justify-between items-start z-10">
-          <Button
-            variant="secondary"
-            size="icon"
-            className="rounded-full bg-white/90 backdrop-blur-sm hover:bg-white text-slate-900 shadow-sm h-10 w-10 transition-transform hover:scale-105"
-            onClick={() => navigate(-1)}
-            aria-label="Voltar"
-          >
-            <ArrowLeft size={20} />
-          </Button>
+          <BackLink to="/shopping" className="rounded-full bg-white/90 px-4 shadow-sm hover:bg-white">
+            Voltar para o Shopping
+          </BackLink>
         </div>
       </div>
 

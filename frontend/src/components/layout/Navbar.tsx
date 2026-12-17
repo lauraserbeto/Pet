@@ -77,7 +77,7 @@ function CartIconButton({ variant = "desktop" }: { variant?: "desktop" | "mobile
     >
       <ShoppingCart className="h-5 w-5" />
       {totalItems > 0 && (
-        <span className="absolute -top-1 -right-1 h-5 min-w-[1.25rem] px-1 rounded-full bg-[var(--color-primary-500)] text-slate-950 text-[10px] font-bold flex items-center justify-center shadow-md ring-2 ring-white">
+        <span className="absolute -top-1 -right-1 h-5 min-w-[1.25rem] px-1 rounded-full bg-[var(--color-primary-500)] text-[var(--color-primary-950)] text-[10px] font-bold flex items-center justify-center shadow-md ring-2 ring-white">
           {totalItems > 99 ? "99+" : totalItems}
         </span>
       )}
@@ -367,7 +367,7 @@ export function Navbar() {
                     </Link>
                     <Link 
                       to="/register"
-                      className="bg-[var(--color-primary-500)] text-slate-950 px-5 py-2 rounded-full text-sm font-bold hover:bg-[var(--color-primary-400)] shadow-md shadow-primary-500/20 transition-all transform hover:scale-105"
+                      className="bg-[var(--color-primary-500)] text-[var(--color-primary-950)] px-5 py-2 rounded-full text-sm font-bold hover:bg-[var(--color-primary-400)] shadow-md shadow-primary-500/20 transition-all transform hover:scale-105"
                     >
                       Cadastrar
                     </Link>
@@ -406,7 +406,7 @@ export function Navbar() {
                           : "bg-slate-50 border-slate-200 hover:border-[var(--color-primary-200)] hover:bg-white hover:shadow-sm"
                       )}
                     >
-                      <div className="h-8 w-8 rounded-full bg-gradient-to-br from-[var(--color-primary-400)] to-[var(--color-primary-500)] flex items-center justify-center text-slate-950 text-xs font-bold shadow-sm">
+                      <div className="h-8 w-8 rounded-full bg-gradient-to-br from-[var(--color-primary-400)] to-[var(--color-primary-500)] flex items-center justify-center text-[var(--color-primary-950)] text-xs font-bold shadow-sm">
                         {initials}
                       </div>
                       <span className="text-sm font-semibold text-slate-700 max-w-[120px] truncate">
@@ -552,7 +552,7 @@ export function Navbar() {
                   <Link 
                     to="/register"
                     onClick={closeMobile}
-                    className="flex items-center justify-center w-full py-3 text-sm font-bold text-slate-950 bg-[var(--color-primary-500)] rounded-xl hover:bg-[var(--color-primary-400)] shadow-md transition-colors"
+                    className="flex items-center justify-center w-full py-3 text-sm font-bold text-[var(--color-primary-950)] bg-[var(--color-primary-500)] rounded-xl hover:bg-[var(--color-primary-400)] shadow-md transition-colors"
                   >
                     Cadastrar
                   </Link>
@@ -561,7 +561,7 @@ export function Navbar() {
                 // Admin, Manager, Hotel, Walker Mobile
                 <div className="flex flex-col gap-3 px-4">
                   <div className="flex items-center gap-3 mb-2">
-                    <div className="h-10 w-10 rounded-full bg-[var(--color-primary-500)] flex items-center justify-center text-slate-950 text-base font-bold">
+                    <div className="h-10 w-10 rounded-full bg-[var(--color-primary-500)] flex items-center justify-center text-[var(--color-primary-950)] text-base font-bold">
                       {initials}
                     </div>
                     <div>
@@ -588,7 +588,7 @@ export function Navbar() {
                 // Tutor e parceiro ainda não aprovado (mobile)
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center gap-3 mb-2 px-4 pt-2">
-                    <div className="h-10 w-10 rounded-full bg-[var(--color-primary-500)] flex items-center justify-center text-slate-950 text-base font-bold shadow-sm">
+                    <div className="h-10 w-10 rounded-full bg-[var(--color-primary-500)] flex items-center justify-center text-[var(--color-primary-950)] text-base font-bold shadow-sm">
                       {initials}
                     </div>
                     <div>

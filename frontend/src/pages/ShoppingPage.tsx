@@ -372,7 +372,7 @@ export function ShoppingPage() {
       case "Novo":
         return "bg-blue-700";
       case "Popular":
-        return "bg-[var(--color-primary-500)] !text-slate-950";
+        return "bg-[var(--color-primary-500)] !text-[var(--color-primary-950)]";
       case "Premium":
         return "bg-amber-700";
       default:
@@ -491,7 +491,7 @@ export function ShoppingPage() {
                   <SlidersHorizontal className="h-4 w-4" />
                   Filtros
                   {hasActiveFilters && (
-                    <span className="h-5 w-5 flex items-center justify-center rounded-full bg-[var(--color-primary-500)] text-slate-950 text-[10px] font-bold">
+                    <span className="h-5 w-5 flex items-center justify-center rounded-full bg-[var(--color-primary-500)] text-[var(--color-primary-950)] text-[10px] font-bold">
                       !
                     </span>
                   )}
@@ -640,7 +640,7 @@ export function ShoppingPage() {
                                 : `Esgotado: ${product.name}`
                             }
                             title={product.available ? undefined : "Esgotado"}
-                            className="shrink-0 h-8 w-8 sm:h-9 sm:w-9 rounded-lg sm:rounded-xl bg-[var(--color-primary-500)] hover:bg-[var(--color-primary-400)] text-slate-950 flex items-center justify-center shadow-md shadow-orange-200 transition-colors disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600 disabled:shadow-none"
+                            className="shrink-0 h-8 w-8 sm:h-9 sm:w-9 rounded-lg sm:rounded-xl bg-[var(--color-primary-500)] hover:bg-[var(--color-primary-400)] text-[var(--color-primary-950)] flex items-center justify-center shadow-md shadow-orange-200 transition-colors disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600 disabled:shadow-none"
                           >
                             <ShoppingCart className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                           </button>
@@ -701,7 +701,7 @@ export function ShoppingPage() {
               <div className="p-4 border-t border-slate-100">
                 <button
                   onClick={() => setMobileFiltersOpen(false)}
-                  className="w-full py-3 bg-[var(--color-primary-500)] hover:bg-[var(--color-primary-400)] text-slate-950 font-bold rounded-xl transition-colors"
+                  className="w-full py-3 bg-[var(--color-primary-500)] hover:bg-[var(--color-primary-400)] text-[var(--color-primary-950)] font-bold rounded-xl transition-colors"
                 >
                   Ver {filtered.length} produto{filtered.length !== 1 ? "s" : ""}
                 </button>

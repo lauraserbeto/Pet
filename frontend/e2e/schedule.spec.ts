@@ -158,9 +158,11 @@ for (const role of [3, 4]) {
     await page.getByRole("button", { name: "Concluir atendimento", exact: true }).click();
     await expect(started.getByText("Concluído", { exact: true })).toBeVisible();
     expect(changes).toEqual(["CONFIRMADO", "CANCELADO", "RECUSADO", "CONCLUIDO"]);
-    await schedule.getByRole("combobox", { name: "Status" }).selectOption("RECUSADO");
+    await schedule.getByRole("combobox", { name: "Status" }).click();
+    await page.getByRole("option", { name: "Recusado", exact: true }).click();
     await expect(schedule.getByRole("article")).toHaveCount(1);
-    await schedule.getByRole("combobox", { name: "Status" }).selectOption("all");
+    await schedule.getByRole("combobox", { name: "Status" }).click();
+    await page.getByRole("option", { name: "Todos", exact: true }).click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true
     );

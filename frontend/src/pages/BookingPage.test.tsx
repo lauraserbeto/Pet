@@ -49,16 +49,28 @@ function renderPage(element = <BookingPage />, path = "/tutor/agendar/p") {
     </QueryClientProvider>
   );
 }
+// O Select do sistema (Radix) não abre no jsdom: o formulário parte do rascunho salvo.
+function seedDraft() {
+  sessionStorage.setItem(
+    "petplus_booking:tutor:p",
+    JSON.stringify({
+      service: "s",
+      pet: "pet",
+      start: "2099-01-10T10:00",
+      end: "2099-01-11T10:00",
+      notes: "",
+      uncertain: false,
+      createdId: "",
+    })
+  );
+}
 async function fill() {
   await screen.findByText("Hotel Teste");
-  fireEvent.change(screen.getByRole("combobox", { name: /^Serviço/ }), { target: { value: "s" } });
-  fireEvent.change(screen.getByRole("combobox", { name: /^Pet/ }), { target: { value: "pet" } });
-  fireEvent.change(screen.getByLabelText("Início (horário local)"), {
-    target: { value: "2099-01-10T10:00" },
-  });
-  fireEvent.change(screen.getByLabelText("Fim (horário local)"), {
-    target: { value: "2099-01-11T10:00" },
-  });
+  await waitFor(() =>
+    expect(
+      screen.getByRole("button", { name: "Enviar solicitação" }).hasAttribute("disabled")
+    ).toBe(false)
+  );
 }
 beforeEach(() => {
   sessionStorage.clear();
@@ -91,6 +103,7 @@ afterEach(() => {
 });
 
 test("envia serviço/pet e datas ISO uma vez, sem confiar no preço do cliente", async () => {
+  seedDraft();
   renderPage();
   await fill();
   const button = screen.getByRole("button", { name: "Enviar solicitação" });
@@ -114,6 +127,7 @@ test("recupera um envio incerto pelo histórico sem criar de novo", async () => 
   vi.mocked(appointmentService.create).mockRejectedValue(
     new ApiError(0, "TIMEOUT", "Tempo esgotado")
   );
+  seedDraft();
   renderPage();
   await fill();
   fireEvent.click(screen.getByRole("button", { name: "Enviar solicitação" }));
@@ -131,6 +145,7 @@ test("falha na conferência do envio mantém bloqueio de reenvio", async () => {
     new ApiError(0, "TIMEOUT", "Tempo esgotado")
   );
   vi.mocked(appointmentService.mine).mockRejectedValue(new Error("offline"));
+  seedDraft();
   renderPage();
   await fill();
   fireEvent.click(screen.getByRole("button", { name: "Enviar solicitação" }));
@@ -150,6 +165,7 @@ test("presencial não anuncia confirmação e não oferece pagamento", async () 
     ...appointment,
     payment_policy: "PRESENCIAL",
   });
+  seedDraft();
   renderPage();
   await fill();
   fireEvent.click(screen.getByRole("button", { name: "Enviar solicitação" }));
@@ -160,6 +176,7 @@ test("erro incerto bloqueia reenvio e mantém proteção após recarregar", asyn
   vi.mocked(appointmentService.create).mockRejectedValue(
     new ApiError(0, "TIMEOUT", "Tempo esgotado")
   );
+  seedDraft();
   const first = renderPage();
   await fill();
   fireEvent.click(screen.getByRole("button", { name: "Enviar solicitação" }));
@@ -177,6 +194,7 @@ test("conflito conhecido mantém os campos e permite corrigir sem sucesso falso"
   vi.mocked(appointmentService.create).mockRejectedValue(
     new ApiError(409, "SCHEDULE_CONFLICT", "Horário indisponível")
   );
+  seedDraft();
   renderPage();
   await fill();
   fireEvent.click(screen.getByRole("button", { name: "Enviar solicitação" }));
@@ -190,9 +208,10 @@ test("sem pets oferece cadastro e não cria reserva", async () => {
   vi.mocked(petService.list).mockResolvedValue([]);
   renderPage();
   expect(await screen.findByText("Você ainda não possui pets cadastrados.")).toBeTruthy();
-  expect(screen.getByRole("link", { name: "Cadastrar pet" }).getAttribute("href")).toBe(
-    "/tutor/pets"
-  );
+  fireEvent.click(screen.getByRole("button", { name: "Novo pet" }));
+  expect(await screen.findByRole("dialog", { name: "Novo Pet" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(screen.getByRole("button", { name: "Enviar solicitação" }).hasAttribute("disabled")).toBe(
     true
   );

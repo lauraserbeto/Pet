@@ -41,7 +41,7 @@ function Calendar({
         ),
         day_range_end: "day-range-end",
         day_selected:
-          "bg-[var(--color-primary-500)] text-slate-950 hover:bg-[var(--color-primary-400)] hover:text-slate-950 focus:bg-[var(--color-primary-500)] focus:text-slate-950",
+          "bg-[var(--color-primary-500)] text-[var(--color-primary-950)] hover:bg-[var(--color-primary-400)] hover:text-[var(--color-primary-950)] focus:bg-[var(--color-primary-500)] focus:text-[var(--color-primary-950)]",
         day_today: "bg-slate-100 text-slate-900",
         day_outside:
           "day-outside text-slate-500 opacity-50 aria-selected:bg-slate-100/50 aria-selected:text-slate-500 aria-selected:opacity-30",

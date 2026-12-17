@@ -5,6 +5,8 @@ import { Button } from "../components/ui/button";
 
 export function NotFound() {
   const navigate = useNavigate();
+  // O React Router numera as páginas: sem uma anterior no Pet+, não há para onde voltar.
+  const canGoBack = (window.history.state?.idx ?? 0) > 0;
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-6 text-center font-[family-name:var(--font-body)] overflow-hidden">
@@ -115,13 +117,14 @@ export function NotFound() {
         <div className="flex flex-col sm:flex-row gap-4 items-center justify-center px-4">
           <Button
             size="lg"
-            className="w-full sm:w-auto rounded-full bg-[var(--color-primary-500)] hover:bg-[var(--color-primary-400)] text-slate-950 px-8 h-14 font-bold shadow-lg shadow-primary-500/20 active:scale-95 transition-all"
+            className="w-full sm:w-auto rounded-full bg-[var(--color-primary-500)] hover:bg-[var(--color-primary-400)] text-[var(--color-primary-950)] px-8 h-14 font-bold shadow-lg shadow-primary-500/20 active:scale-95 transition-all"
             onClick={() => navigate("/")}
           >
             <Home className="mr-2 h-5 w-5" />
             Chamar o Pet de Volta
           </Button>
           
+          {canGoBack && (
           <Button
             variant="ghost"
             size="lg"
@@ -131,6 +134,7 @@ export function NotFound() {
             <ArrowLeft className="mr-2 h-5 w-5" />
             Voltar de onde veio
           </Button>
+          )}
         </div>
       </motion.div>
 

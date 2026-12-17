@@ -204,7 +204,7 @@ export function CheckoutPage() {
                     i < stepIndex
                       ? "bg-emerald-700 text-white"
                       : i === stepIndex
-                        ? "bg-[var(--color-primary-500)] text-slate-950"
+                        ? "bg-[var(--color-primary-500)] text-[var(--color-primary-950)]"
                         : "bg-slate-100 text-slate-600"
                   }`}
                   aria-hidden="true"
@@ -320,7 +320,7 @@ export function CheckoutPage() {
                           <div
                             className={`h-5 w-5 rounded-full border flex items-center justify-center shrink-0 ${
                               isSelected
-                                ? "border-[var(--color-primary-500)] bg-[var(--color-primary-500)] text-slate-950"
+                                ? "border-[var(--color-primary-500)] bg-[var(--color-primary-500)] text-[var(--color-primary-950)]"
                                 : "border-slate-300"
                             }`}
                           >

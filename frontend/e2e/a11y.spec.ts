@@ -134,7 +134,7 @@ test("modais do tutor são diálogos acessíveis: foco dentro e Esc fecha", asyn
   await mockApi(page, tutor);
 
   await page.goto("/tutor/pets");
-  await page.getByRole("button", { name: /Adicionar Pet/ }).click();
+  await page.getByRole("button", { name: "Novo pet" }).click();
   const petForm = page.getByRole("dialog", { name: "Novo Pet" });
   await expect(petForm).toBeVisible();
   await expect(petForm.getByLabel("Nome do Pet")).toBeVisible();

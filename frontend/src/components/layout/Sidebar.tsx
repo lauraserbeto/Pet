@@ -82,7 +82,7 @@ export function Sidebar({
         onClick={onToggleCollapse}
         aria-label={isCollapsed ? "Expandir menu lateral" : "Recolher menu lateral"}
         aria-expanded={!isCollapsed}
-        className="hidden md:flex absolute -right-3 top-20 bg-slate-800 text-white p-1 rounded-full border border-slate-700 hover:bg-[var(--color-primary-500)] hover:text-slate-950 transition-colors z-50"
+        className="hidden md:flex absolute -right-3 top-20 bg-slate-800 text-white p-1 rounded-full border border-slate-700 hover:bg-[var(--color-primary-500)] hover:text-[var(--color-primary-950)] transition-colors z-50"
       >
         {isCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
       </button>
@@ -109,7 +109,7 @@ export function Sidebar({
               cn(
                 "flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 group",
                 isActive
-                  ? "bg-[var(--color-primary-500)] text-slate-950 shadow-md"
+                  ? "bg-[var(--color-primary-500)] text-[var(--color-primary-950)] shadow-md"
                   : "hover:bg-slate-800 hover:text-white",
                 isCollapsed && "justify-center px-0"
               )

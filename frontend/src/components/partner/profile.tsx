@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { ArrowLeft, ChevronLeft, ChevronRight, Heart, Link2, PawPrint } from "lucide-react";
 import { toast } from "sonner";
 import { ImageWithFallback } from "../../app/components/figma/ImageWithFallback";
+import { BackLink } from "../ui/back-link";
 import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "../ui/dialog";
 import { useFavorites } from "../../contexts/FavoritesContext";
@@ -38,13 +39,7 @@ export function ProfileTopBar({
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 py-4">
-      <Link
-        to={backTo}
-        className="inline-flex min-h-11 items-center gap-2 rounded-md font-semibold text-[var(--color-secondary-700)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-secondary-600)]"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        {backLabel}
-      </Link>
+      <BackLink to={backTo}>{backLabel}</BackLink>
       <div className="flex gap-2">
         <Button type="button" variant="outline" onClick={() => void copyLink()}>
           <Link2 className="mr-2 h-4 w-4" aria-hidden="true" />
