@@ -9,6 +9,7 @@ import { useAuth } from "../../contexts/AuthContext";
 import { bookingPreview } from "../../lib/appointmentBooking";
 import { bookingDraftKey, bookingUrl, readDraft } from "../../lib/bookingDraft";
 import { normalizePaymentPolicy } from "../../lib/constants/paymentPolicy";
+import { addHours, defaultEnd, fitEnd, MAX_HOURS, moveEnd, moveStart } from "../../lib/bookingPeriod";
 import { openingTime } from "../../lib/operatingHours";
 import { BILLING_UNIT_LABELS, type BillingUnit } from "../../lib/services/serviceService";
 import { isNonTutorAccount, TUTOR_ONLY_MESSAGE } from "../../lib/tutorOnly";
@@ -21,25 +22,17 @@ export type PublicService = {
   price: number;
   description?: string | null;
   billing_unit?: BillingUnit;
+  category?: string;
 };
 
-const MAX_HOURS = 12;
 const pad = (value: number) => String(value).padStart(2, "0");
 const toDate = (date: Date) =>
   `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-const toLocal = (date: Date) => `${toDate(date)}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 const inDays = (days: number) => {
   const date = new Date();
   date.setDate(date.getDate() + days);
   return date;
 };
-const addHours = (start: string, hours: number) => {
-  const date = new Date(start);
-  if (!Number.isFinite(date.getTime())) return "";
-  date.setHours(date.getHours() + hours);
-  return toLocal(date);
-};
-
 /**
  * Serviço e período escolhidos na página do parceiro.
  *
@@ -59,10 +52,7 @@ export function useBookingChoice(providerId: string, services: PublicService[], 
     const service = services[0];
     const day = inDays(1);
     const start = `${toDate(day)}T${openingTime(hours, day) ?? "09:00"}`;
-    const end =
-      service?.billing_unit === "HORA"
-        ? addHours(start, 1)
-        : `${toDate(inDays(2))}${start.slice(10)}`;
+    const end = defaultEnd(service?.billing_unit ?? "DIARIA", start, service?.category);
     // Rascunho sem período (ou já enviado) também é da pessoa: não sobrescrever calado.
     const kept = !!draft && !!(draft.createdId || draft.uncertain || draft.start || draft.end);
     return { service: service?.id ?? "", start, end, kept };
@@ -92,6 +82,7 @@ export function useBookingChoice(providerId: string, services: PublicService[], 
   }
 
   const touched = Object.keys(change).length > 0;
+  const [periodTouched, setPeriodTouched] = useState(false);
   return {
     ...choice,
     selected: service,
@@ -100,7 +91,11 @@ export function useBookingChoice(providerId: string, services: PublicService[], 
     error,
     /** Parceiro e admin veem preço e serviços, mas não reservam. */
     tutorOnly: isNonTutorAccount(user),
-    update: (next: Partial<typeof choice>) => setChange((current) => ({ ...current, ...next })),
+    periodTouched: periodTouched || initial.kept,
+    update: (next: Partial<typeof choice>) => {
+      if (!next.service) setPeriodTouched(true);
+      setChange((current) => ({ ...current, ...next }));
+    },
     book: () => navigate(bookingUrl(providerId, touched || !initial.kept ? choice : undefined)),
   };
 }
@@ -147,12 +142,16 @@ export function ServiceOptions({
               onChange={() =>
                 booking.update({
                   service: service.id,
-                  // Trocar diária por hora (ou o contrário) pede outro fim.
-                  ...((service.billing_unit ?? "DIARIA") !== booking.unit && {
-                    end:
-                      service.billing_unit === "HORA"
-                        ? addHours(booking.start, 1)
-                        : addHours(booking.start, 24),
+                  // Outra unidade, ou creche no lugar de hospedagem, pede outro fim.
+                  ...(((service.billing_unit ?? "DIARIA") !== booking.unit ||
+                    service.category !== booking.selected?.category) && {
+                    end: fitEnd(
+                      service.billing_unit ?? "DIARIA",
+                      booking.start,
+                      // Sem mudança da pessoa, vale o padrão do serviço novo.
+                      booking.periodTouched ? booking.end : booking.start,
+                      service.category
+                    ),
                   }),
                 })
               }
@@ -234,8 +233,7 @@ export function BookingCard({ booking, partner, paymentPolicy, children }: CardP
                 value={start.slice(0, 10)}
                 onChange={(event) => {
                   const next = event.target.value + start.slice(10);
-                  // Saída antes da entrada: empurra para o dia seguinte.
-                  update({ start: next, ...(end <= next && { end: addHours(next, 24) || end }) });
+                  update({ start: next, end: moveStart(start, end, next) });
                 }}
               />
             </Field>
@@ -245,7 +243,7 @@ export function BookingCard({ booking, partner, paymentPolicy, children }: CardP
                 type="date"
                 min={start.slice(0, 10)}
                 value={end.slice(0, 10)}
-                onChange={(event) => update({ end: event.target.value + end.slice(10) })}
+                onChange={(event) => update({ end: moveEnd(start, end, event.target.value) })}
               />
             </Field>
           </>

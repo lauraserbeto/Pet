@@ -27,7 +27,12 @@ export function bookingPreview(
   if (!Number.isFinite(from.getTime()) || !Number.isFinite(to.getTime()))
     throw new Error("Informe o início e o fim.");
   if (from.getTime() <= now) throw new Error("O início deve estar no futuro.");
-  if (to <= from) throw new Error("O fim deve ser posterior ao início.");
+  if (to <= from)
+    throw new Error(
+      unit === "DIARIA"
+        ? "A saída precisa ser depois da entrada."
+        : "O fim deve ser posterior ao início."
+    );
   if (!Number.isFinite(price) || price <= 0) throw new Error("Serviço sem preço válido.");
   const businessDay = (date: Date) => {
     const value = new Intl.DateTimeFormat("en-CA", {

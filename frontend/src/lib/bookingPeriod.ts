@@ -35,9 +35,48 @@ export function defaultPeriod() {
   return { start, end: addHours(start, 1) };
 }
 
+/** Saída no mesmo dia da entrada: oito horas depois, sem passar da meia-noite. */
+export function sameDayEnd(start: string): string {
+  const end = addHours(start, 8);
+  const { date } = splitLocal(start);
+  return !end || splitLocal(end).date === date ? end : `${date}T23:59`;
+}
+
+/** Ponto de partida do fim: creche é no mesmo dia; hospedagem, no dia seguinte. */
+export function defaultEnd(unit: BillingUnit, start: string, category?: string): string {
+  if (unit === "HORA") return addHours(start, 1);
+  return category === "DAYCARE" ? sameDayEnd(start) : addHours(start, 24);
+}
+
 /** Ajusta o fim ao trocar de serviço: hora vira duração, diária vira saída. */
-export function fitEnd(unit: BillingUnit, start: string, end: string): string {
+export function fitEnd(unit: BillingUnit, start: string, end: string, category?: string): string {
   const hours = hoursBetween(start, end);
-  if (unit === "HORA") return hours >= 1 && hours <= MAX_HOURS ? end : addHours(start, 1);
-  return splitLocal(end).date > splitLocal(start).date ? end : addHours(start, 24);
+  const fits =
+    unit === "HORA"
+      ? hours >= 1 && hours <= MAX_HOURS
+      : splitLocal(end).date > splitLocal(start).date;
+  return fits ? end : defaultEnd(unit, start, category);
+}
+
+/** Nova data de saída. Na mesma data da entrada, o horário precisa ser depois dela. */
+export function moveEnd(start: string, end: string, date: string): string {
+  const next = `${date}T${splitLocal(end).time}`;
+  return date && date === splitLocal(start).date && next <= start ? sameDayEnd(start) : next;
+}
+
+/** Fim depois de mudar a entrada: segue no mesmo dia, ou no dia seguinte se ficou para trás. */
+export function moveStart(start: string, end: string, next: string): string {
+  const from = splitLocal(start);
+  const to = splitLocal(end);
+  const entry = splitLocal(next);
+  if (!entry.date || !entry.time) return end;
+  if (from.date === to.date) {
+    const value = `${entry.date}T${to.time}`;
+    return value > next ? value : sameDayEnd(next);
+  }
+  // Horários iguais continuam iguais; diferentes foram escolhidos pela pessoa.
+  const time = from.time === to.time ? entry.time : to.time;
+  const date =
+    to.date > entry.date ? to.date : splitLocal(addHours(`${entry.date}T12:00`, 24)).date;
+  return `${date}T${time}`;
 }
