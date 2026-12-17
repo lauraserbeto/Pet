@@ -1,7 +1,15 @@
 import { FormField } from "./ui/form-field";
 import { Input } from "./ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
-import { addHours, MAX_HOURS, hoursBetween, splitLocal, toLocal } from "../lib/bookingPeriod";
+import {
+  addHours,
+  hoursBetween,
+  MAX_HOURS,
+  moveEnd,
+  moveStart,
+  splitLocal,
+  toLocal,
+} from "../lib/bookingPeriod";
 import type { BillingUnit } from "../lib/services/serviceService";
 
 /** Hotel escolhe entrada e saída; serviço por hora escolhe data, início e duração. */
@@ -21,11 +29,13 @@ export function BookingPeriodFields({
   const today = toLocal(new Date()).slice(0, 10);
 
   if (unit === "DIARIA") {
-    // Entrada e saída usam o mesmo horário; a diária conta os dias.
-    const update = (startDate: string, endDate: string, time: string) =>
-      onChange(`${startDate}T${time}`, `${endDate}T${time}`);
+    // A diária conta os dias; entrada e saída no mesmo dia valem uma.
+    const changeStart = (date: string, time: string) => {
+      const next = `${date}T${time}`;
+      onChange(next, moveStart(start, end, next));
+    };
     return (
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2">
         <FormField id="booking-start" label="Entrada" required>
           <Input
             id="booking-start"
@@ -33,13 +43,16 @@ export function BookingPeriodFields({
             required
             min={today}
             value={from.date}
-            onChange={(event) => {
-              const date = event.target.value;
-              // Saída antes da entrada: empurra para o dia seguinte.
-              const next =
-                date && to.date <= date ? splitLocal(addHours(`${date}T12:00`, 24)).date : to.date;
-              update(date, next, from.time);
-            }}
+            onChange={(event) => changeStart(event.target.value, from.time)}
+          />
+        </FormField>
+        <FormField id="booking-time" label="Horário de entrada" required>
+          <Input
+            id="booking-time"
+            type="time"
+            required
+            value={from.time}
+            onChange={(event) => changeStart(from.date, event.target.value)}
           />
         </FormField>
         <FormField id="booking-end" label="Saída" required>
@@ -49,16 +62,16 @@ export function BookingPeriodFields({
             required
             min={from.date || today}
             value={to.date}
-            onChange={(event) => update(from.date, event.target.value, from.time)}
+            onChange={(event) => onChange(start, moveEnd(start, end, event.target.value))}
           />
         </FormField>
-        <FormField id="booking-time" label="Horário" required>
+        <FormField id="booking-end-time" label="Horário de saída" required>
           <Input
-            id="booking-time"
+            id="booking-end-time"
             type="time"
             required
-            value={from.time}
-            onChange={(event) => update(from.date, to.date, event.target.value)}
+            value={to.time}
+            onChange={(event) => onChange(start, `${to.date}T${event.target.value}`)}
           />
         </FormField>
       </div>

@@ -142,11 +142,13 @@ function BookingForm({ providerId, userId }: { providerId: string; userId: strin
   const update = (value: Partial<typeof draft>) =>
     setDraft((current) => ({ ...current, ...value }));
   const chooseService = (id: string) => {
-    const unit = services.find((item) => item.id === id)?.billing_unit;
+    const next = services.find((item) => item.id === id);
     setDraft((current) => ({
       ...current,
       service: id,
-      ...(unit && { end: fitEnd(unit, current.start, current.end) }),
+      ...(next?.billing_unit && {
+        end: fitEnd(next.billing_unit, current.start, current.end, next.category),
+      }),
     }));
   };
   // O pet novo entra na lista na hora e já fica escolhido.
