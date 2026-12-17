@@ -8,9 +8,11 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-[var(--color-primary-500)] text-slate-950 hover:bg-[var(--color-primary-400)] shadow-sm",
+        default: "bg-[var(--color-primary-500)] text-[var(--color-primary-950)] hover:bg-[var(--color-primary-400)] shadow-sm",
         secondary: "bg-[var(--color-secondary-500)] text-white hover:bg-[var(--color-secondary-600)] shadow-sm",
         destructive: "bg-red-600 text-white hover:bg-red-700 shadow-sm",
+        // Ação de apoio: mesma família da principal, sem disputar com ela.
+        soft: "border border-[var(--color-primary-200)] bg-[var(--color-primary-50)] text-[var(--color-primary-800)] hover:bg-[var(--color-primary-100)]",
         outline: "border border-slate-200 bg-white hover:bg-slate-100 text-slate-900 hover:text-slate-900",
         ghost: "hover:bg-slate-100 hover:text-slate-900",
         link: "text-[var(--color-primary-700)] underline-offset-4 hover:underline",

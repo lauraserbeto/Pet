@@ -87,13 +87,22 @@ for (const policy of ["PRESENCIAL", "PRE_PAGO"]) {
         return route.fulfill({ json: { items: [], totals: { total_items: 0 } } });
       });
       await page.goto("/tutor/agendar/partner");
-      await page.getByRole("combobox", { name: /^Serviço/ }).selectOption("service");
-      await page.getByRole("combobox", { name: /^Pet/ }).selectOption("pet");
-      await page.getByLabel("Início (horário local)").fill("2099-01-10T10:00");
-      await page
-        .getByLabel("Fim (horário local)")
-        .fill(hotel ? "2099-01-11T10:00" : "2099-01-10T11:30");
-      await expect(page.getByText(/Prévia:/)).toContainText(hotel ? "80,00" : "160,00");
+      await page.getByRole("combobox", { name: /^Serviço/ }).click();
+      await page.getByRole("option", { name: new RegExp(service.name) }).click();
+      await page.getByRole("combobox", { name: /^Pet/ }).click();
+      await page.getByRole("option", { name: /^Rex/ }).click();
+      if (hotel) {
+        await page.locator("#booking-start").fill("2099-01-10");
+        await page.locator("#booking-end").fill("2099-01-11");
+      } else {
+        await page.locator("#booking-day").fill("2099-01-10");
+        await page.getByRole("combobox", { name: /^Duração/ }).click();
+        await page.getByRole("option", { name: "2 horas", exact: true }).click();
+      }
+      await page.locator("#booking-time").fill("10:00");
+      await expect(page.getByRole("complementary", { name: "Resumo" })).toContainText(
+        hotel ? "80,00" : "160,00"
+      );
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true
       );

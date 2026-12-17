@@ -235,7 +235,7 @@ export function ProductDetailPage() {
                     onClick={addToCart}
                     disabled={!hasStock}
                     // No celular o container é coluna: flex-1 encolhia a altura para 24px (G15).
-                    className="w-full shrink-0 sm:w-auto sm:flex-1 px-8 h-[52px] bg-gradient-to-br from-[var(--color-primary-500)] to-[var(--color-primary-400)] hover:from-[var(--color-primary-400)] hover:to-[var(--color-primary-400)] text-slate-950 font-black rounded-2xl shadow-[0_10px_25px_-5px_rgba(249,115,22,0.3)] hover:shadow-[0_15px_30px_-5px_rgba(249,115,22,0.4)] active:scale-[0.98] transition-all flex items-center justify-center gap-3 text-base disabled:cursor-not-allowed disabled:from-slate-400 disabled:to-slate-500 disabled:shadow-none disabled:active:scale-100"
+                    className="w-full shrink-0 sm:w-auto sm:flex-1 px-8 h-[52px] bg-gradient-to-br from-[var(--color-primary-500)] to-[var(--color-primary-400)] hover:from-[var(--color-primary-400)] hover:to-[var(--color-primary-400)] text-[var(--color-primary-950)] font-black rounded-2xl shadow-[0_10px_25px_-5px_rgba(249,115,22,0.3)] hover:shadow-[0_15px_30px_-5px_rgba(249,115,22,0.4)] active:scale-[0.98] transition-all flex items-center justify-center gap-3 text-base disabled:cursor-not-allowed disabled:from-slate-400 disabled:to-slate-500 disabled:shadow-none disabled:active:scale-100"
                   >
                     <ShoppingCart className="h-5 w-5" />
                     Adicionar ao Carrinho
@@ -438,7 +438,7 @@ export function ProductDetailPage() {
         <button
           onClick={addToCart}
           disabled={!hasStock}
-          className="flex-1 h-11 bg-[var(--color-primary-500)] text-slate-950 font-bold rounded-xl shadow-lg shadow-orange-100 flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:bg-slate-400 disabled:shadow-none"
+          className="flex-1 h-11 bg-[var(--color-primary-500)] text-[var(--color-primary-950)] font-bold rounded-xl shadow-lg shadow-orange-100 flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:bg-slate-400 disabled:shadow-none"
         >
           <ShoppingCart className="h-4 w-4" />
           Comprar

@@ -251,7 +251,7 @@ function ProductCard({ product }: { product: Product }) {
               toast.success(`${product.name} adicionado ao carrinho!`);
             }
           }}
-          className="mt-1.5 w-full flex items-center justify-center gap-2 py-2 rounded-xl bg-gradient-to-r from-[var(--color-primary-500)] to-[var(--color-primary-400)] text-slate-950 text-xs font-semibold hover:from-[var(--color-primary-400)] hover:to-[var(--color-primary-400)] active:scale-[0.98] transition-all shadow-sm disabled:cursor-not-allowed disabled:from-slate-300 disabled:to-slate-300 disabled:text-slate-700 disabled:shadow-none disabled:active:scale-100"
+          className="mt-1.5 w-full flex items-center justify-center gap-2 py-2 rounded-xl bg-gradient-to-r from-[var(--color-primary-500)] to-[var(--color-primary-400)] text-[var(--color-primary-950)] text-xs font-semibold hover:from-[var(--color-primary-400)] hover:to-[var(--color-primary-400)] active:scale-[0.98] transition-all shadow-sm disabled:cursor-not-allowed disabled:from-slate-300 disabled:to-slate-300 disabled:text-slate-700 disabled:shadow-none disabled:active:scale-100"
         >
           <ShoppingCart className="h-4 w-4" aria-hidden="true" />
           {product.available ? "Adicionar" : "Esgotado"}
@@ -597,7 +597,7 @@ function HeroCarousel() {
                 <Link to={slide.ctaLink}>
                   <Button
                     size="lg"
-                    className="bg-[var(--color-primary-500)] text-slate-950 hover:bg-[var(--color-primary-400)] shadow-lg rounded-full px-10 h-14 text-lg font-bold transition-all hover:scale-105 active:scale-95 border-none"
+                    className="bg-[var(--color-primary-500)] text-[var(--color-primary-950)] hover:bg-[var(--color-primary-400)] shadow-lg rounded-full px-10 h-14 text-lg font-bold transition-all hover:scale-105 active:scale-95 border-none"
                   >
                     {slide.ctaText}
                   </Button>
@@ -853,7 +853,7 @@ export default function LandingPage() {
                 {
                   name: "Pet Sitter",
                   bgColor: "bg-[var(--color-primary-500)]",
-                  textColor: "text-slate-950",
+                  textColor: "text-[var(--color-primary-950)]",
                   gradient: "from-[var(--color-primary-500)] via-[var(--color-primary-500)]/20 to-transparent",
                   desc: "Cuidadores verificados na sua casa ou na deles.",
                   href: "/walkers",
@@ -1011,7 +1011,7 @@ export default function LandingPage() {
                   <Link to="/partners" className="w-full sm:w-auto">
                     <Button
                       size="lg"
-                      className="w-full sm:w-auto bg-[var(--color-primary-500)] hover:bg-[var(--color-primary-400)] text-slate-950 font-bold shadow-md shadow-primary-500/10 px-6 rounded-full h-11 text-sm"
+                      className="w-full sm:w-auto bg-[var(--color-primary-500)] hover:bg-[var(--color-primary-400)] text-[var(--color-primary-950)] font-bold shadow-md shadow-primary-500/10 px-6 rounded-full h-11 text-sm"
                     >
                       Conhecer Área de Parceiros
                     </Button>

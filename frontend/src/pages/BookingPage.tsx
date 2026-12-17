@@ -1,12 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Loader2, Plus } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { providerService } from "../lib/services/providerService";
-import { petService } from "../lib/services/petService";
+import { petService, type Pet } from "../lib/services/petService";
+import { petKind } from "../lib/petDisplay";
 import { appointmentService } from "../lib/services/appointmentService";
 import type { Service } from "../lib/services/serviceService";
-import { bookingPreview, appointmentMoney } from "../lib/appointmentBooking";
+import { appointmentDate, appointmentMoney, bookingPreview } from "../lib/appointmentBooking";
+import { defaultPeriod, fitEnd } from "../lib/bookingPeriod";
 import {
   EMPTY_DRAFT,
   bookingDraftKey,
@@ -15,7 +18,19 @@ import {
   readDraft,
 } from "../lib/bookingDraft";
 import { ApiError } from "../lib/httpClient";
+import { BackLink } from "../components/ui/back-link";
 import { Button } from "../components/ui/button";
+import { FormField } from "../components/ui/form-field";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../components/ui/select";
+import { Textarea } from "../components/ui/textarea";
+import { BookingPeriodFields } from "../components/BookingPeriodFields";
+import { PetFormDialog } from "../components/tutor/PetFormDialog";
 import { HamsterLoader } from "../components/ui/HamsterLoader";
 import { AppointmentSummary } from "../components/AppointmentSummary";
 
@@ -30,7 +45,13 @@ function BookingForm({ providerId, userId }: { providerId: string; userId: strin
   const key = bookingDraftKey(userId, providerId);
   // Serviço e período escolhidos na página do parceiro chegam pela URL, uma vez só.
   const [searchParams, setSearchParams] = useSearchParams();
-  const [draft, setDraft] = useState(() => mergeChoice(readDraft(key), readChoice(searchParams)));
+  const [draft, setDraft] = useState(() => {
+    const value = mergeChoice(readDraft(key), readChoice(searchParams));
+    return value.start || value.createdId || value.uncertain
+      ? value
+      : { ...value, ...defaultPeriod() };
+  });
+  const [petFormOpen, setPetFormOpen] = useState(false);
   const hasChoice = searchParams.has("servico");
   useEffect(() => {
     if (hasChoice) setSearchParams({}, { replace: true });
@@ -117,8 +138,24 @@ function BookingForm({ providerId, userId }: { providerId: string; userId: strin
       setBusy(false);
     }
   };
-  const field = (name: "service" | "pet" | "start" | "end" | "notes", value: string) =>
-    setDraft((current) => ({ ...current, [name]: value }));
+  const update = (value: Partial<typeof draft>) =>
+    setDraft((current) => ({ ...current, ...value }));
+  const chooseService = (id: string) => {
+    const unit = services.find((item) => item.id === id)?.billing_unit;
+    setDraft((current) => ({
+      ...current,
+      service: id,
+      ...(unit && { end: fitEnd(unit, current.start, current.end) }),
+    }));
+  };
+  // O pet novo entra na lista na hora e já fica escolhido.
+  const petCreated = (pet: Pet) => {
+    client.setQueryData<Pet[]>(["booking-pets", userId], (list = []) => [
+      ...list.filter((item) => item.id !== pet.id),
+      pet,
+    ]);
+    update({ pet: pet.id });
+  };
   const reconcile = async () => {
     if (running.current) return;
     running.current = true;
@@ -169,14 +206,27 @@ function BookingForm({ providerId, userId }: { providerId: string; userId: strin
         <Button asChild variant="outline">
           <Link to="/tutor/agendamentos">Meus Agendamentos</Link>
         </Button>
-        <Button variant="ghost" onClick={() => persist(EMPTY_DRAFT)}>
+        <Button variant="ghost" onClick={() => persist({ ...EMPTY_DRAFT, ...defaultPeriod() })}>
           Nova solicitação
         </Button>
       </section>
     );
+  const partnerRole = provider.data?.user?.role_id;
+  const selectedPet = pets.data?.find((item) => item.id === draft.pet);
+  const daily = selected?.billing_unit === "DIARIA";
   return (
-    <section className="mx-auto max-w-3xl space-y-6 px-4 py-8">
-      <h1 className="text-2xl font-bold">Solicitar agendamento</h1>
+    <section className="mx-auto max-w-5xl space-y-6 px-4 py-8">
+      <header>
+        {(partnerRole === 3 || partnerRole === 4) && (
+          <BackLink to={`/${partnerRole === 3 ? "hotels" : "walkers"}/${providerId}`}>
+            {partnerRole === 3 ? "Voltar para o hotel" : "Voltar para o pet sitter"}
+          </BackLink>
+        )}
+        <h1 className="text-2xl font-bold sm:text-3xl">Solicitar agendamento</h1>
+        {provider.data && (
+          <p className="mt-1 break-words text-slate-600">{provider.data.business_name}</p>
+        )}
+      </header>
       {provider.isPending || pets.isPending ? (
         <HamsterLoader message="Carregando serviços e pets..." />
       ) : provider.isError || pets.isError ? (
@@ -191,115 +241,135 @@ function BookingForm({ providerId, userId }: { providerId: string; userId: strin
             Tentar novamente
           </Button>
         </div>
+      ) : !services.length ? (
+        <p>Nenhum serviço disponível para agendamento.</p>
       ) : (
         <>
-          <h2 className="break-words text-lg font-semibold">{provider.data.business_name}</h2>
-          {!services.length ? (
-            <p>Nenhum serviço disponível para agendamento.</p>
-          ) : (
-            <form onSubmit={submit} className="space-y-5">
-              <fieldset
-                disabled={busy || draft.uncertain}
-                className="min-w-0 space-y-4 disabled:opacity-70"
-              >
-                <label className="block space-y-1">
-                  Serviço
-                  <select
-                    required
-                    value={draft.service}
-                    onChange={(event) => field("service", event.target.value)}
-                    className="block w-full rounded-lg border bg-white p-3"
-                  >
-                    <option value="">Selecione um serviço</option>
-                    {services.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.name} — {appointmentMoney(Number(item.price))}{" "}
-                        {item.billing_unit === "DIARIA" ? "por diária" : "por hora"}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="block space-y-1">
-                  Pet
-                  <select
-                    required
-                    value={draft.pet}
-                    onChange={(event) => field("pet", event.target.value)}
-                    className="block w-full rounded-lg border bg-white p-3"
-                  >
-                    <option value="">Selecione seu pet</option>
-                    {pets.data.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                {!pets.data.length && <p>Você ainda não possui pets cadastrados.</p>}
-                <Link
-                  className="inline-block text-sm text-sky-700 underline"
-                  to="/tutor/pets"
-                  state={{ bookingReturnTo: `/tutor/agendar/${providerId}` }}
+          <form
+            onSubmit={submit}
+            className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]"
+          >
+            <fieldset
+              disabled={busy || draft.uncertain}
+              className="min-w-0 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm disabled:opacity-70 sm:p-6"
+            >
+              <legend className="sr-only">Dados do agendamento</legend>
+              <FormField id="booking-service" label="Serviço" required>
+                <Select
+                  value={selected?.id ?? ""}
+                  onValueChange={(value) => value && chooseService(value)}
                 >
-                  Cadastrar pet
-                </Link>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <label className="min-w-0 space-y-1">
-                    Início (horário local)
-                    <input
-                      required
-                      type="datetime-local"
-                      value={draft.start}
-                      onChange={(event) => field("start", event.target.value)}
-                      className="block min-w-0 w-full max-w-full rounded-lg border p-3"
-                    />
-                  </label>
-                  <label className="min-w-0 space-y-1">
-                    Fim (horário local)
-                    <input
-                      required
-                      type="datetime-local"
-                      value={draft.end}
-                      onChange={(event) => field("end", event.target.value)}
-                      className="block min-w-0 w-full max-w-full rounded-lg border p-3"
-                    />
-                  </label>
-                </div>
-                <label className="block space-y-1">
-                  Observações (opcional)
-                  <textarea
-                    maxLength={2000}
-                    value={draft.notes}
-                    onChange={(event) => field("notes", event.target.value)}
-                    className="block w-full rounded-lg border p-3"
-                  />
-                </label>
-              </fieldset>
+                  <SelectTrigger id="booking-service">
+                    <SelectValue placeholder="Selecione um serviço" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {services.map((item) => (
+                      <SelectItem key={item.id} value={item.id}>
+                        {item.name}, {appointmentMoney(Number(item.price))}{" "}
+                        {item.billing_unit === "DIARIA" ? "por diária" : "por hora"}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </FormField>
+
+              <div className="flex items-end gap-2">
+                <FormField id="booking-pet" label="Pet" required className="min-w-0 flex-1">
+                  {/* O Radix põe um select oculto ao lado do campo; o div evita a margem extra. */}
+                  <div>
+                    <Select
+                      value={selectedPet?.id ?? ""}
+                      onValueChange={(value) => value && update({ pet: value })}
+                    >
+                      <SelectTrigger id="booking-pet" disabled={!pets.data.length}>
+                        <SelectValue placeholder="Selecione seu pet" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {pets.data.map((item) => (
+                          <SelectItem key={item.id} value={item.id}>
+                            {[item.name, petKind(item)].filter(Boolean).join(", ")}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </FormField>
+                <Button
+                  type="button"
+                  variant="soft"
+                  className="shrink-0 gap-2"
+                  onClick={() => setPetFormOpen(true)}
+                >
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  Novo pet
+                </Button>
+              </div>
+              {!pets.data.length && (
+                <p className="text-sm text-slate-600">Você ainda não possui pets cadastrados.</p>
+              )}
+
+              <BookingPeriodFields
+                unit={selected?.billing_unit ?? "HORA"}
+                start={draft.start}
+                end={draft.end}
+                onChange={(start, end) => update({ start, end })}
+              />
+
+              <FormField id="booking-notes" label="Observações (opcional)">
+                <Textarea
+                  id="booking-notes"
+                  maxLength={2000}
+                  placeholder="Rotina, medos, medicação"
+                  value={draft.notes}
+                  onChange={(event) => update({ notes: event.target.value })}
+                />
+              </FormField>
+            </fieldset>
+
+            <aside
+              aria-label="Resumo"
+              className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:sticky lg:top-24"
+            >
+              <h2 className="text-lg font-bold">Resumo</h2>
+              <dl className="space-y-2 text-sm">
+                <SummaryRow label="Serviço">{selected?.name ?? "Escolha o serviço"}</SummaryRow>
+                <SummaryRow label="Pet">{selectedPet?.name ?? "Escolha o pet"}</SummaryRow>
+                {preview && (
+                  <>
+                    <SummaryRow label={daily ? "Entrada" : "Início"}>
+                      {appointmentDate(draft.start)}
+                    </SummaryRow>
+                    <SummaryRow label={daily ? "Saída" : "Fim"}>
+                      {appointmentDate(draft.end)}
+                    </SummaryRow>
+                    <SummaryRow label={daily ? "Diárias" : "Horas"}>{preview.quantity}</SummaryRow>
+                  </>
+                )}
+              </dl>
+              <div
+                aria-live="polite"
+                className="flex items-baseline justify-between gap-3 border-t border-slate-200 pt-4"
+              >
+                <span>Total</span>
+                <span className="font-[family-name:var(--font-display)] text-2xl font-black text-[var(--color-secondary-700)]">
+                  {preview ? appointmentMoney(preview.total) : "R$ --"}
+                </span>
+              </div>
               {validation && (
-                <p role="alert" className="text-red-700">
+                <p role="alert" className="text-sm text-red-700">
                   {validation}
                 </p>
               )}
-              {preview && (
-                <p className="font-semibold">
-                  Prévia: {appointmentMoney(preview.total)} · {preview.quantity}{" "}
-                  {selected?.billing_unit === "DIARIA" ? "diária(s)" : "hora(s)"}
-                </p>
-              )}
-              <p className="text-sm text-slate-600">
-                {provider.data.payment_policy === "PRE_PAGO"
-                  ? "Pagamento antecipado simulado antes da confirmação do parceiro."
-                  : provider.data.payment_policy === "PRESENCIAL"
-                    ? "Pagamento presencial. A solicitação depende da confirmação do parceiro."
-                    : "A política de pagamento será informada na solicitação."}
-              </p>
               {error && (
-                <p role="alert" className="text-red-700">
+                <p role="alert" className="text-sm text-red-700">
                   {error}
                 </p>
               )}
               {draft.uncertain && (
-                <div role="alert" className="space-y-2 text-amber-900">
+                <div
+                  role="alert"
+                  className="space-y-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900"
+                >
                   <p>
                     O envio pode ter sido concluído. Confira Meus Agendamentos antes de solicitar
                     novamente.
@@ -318,15 +388,36 @@ function BookingForm({ providerId, userId }: { providerId: string; userId: strin
                 </div>
               )}
               <Button
-                disabled={busy || !preview || !draft.pet || draft.uncertain || !pets.data.length}
                 type="submit"
+                size="lg"
+                className="w-full gap-2"
+                disabled={busy || !preview || !selectedPet || draft.uncertain}
               >
+                {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
                 {busy ? "Enviando..." : "Enviar solicitação"}
               </Button>
-            </form>
-          )}
+              <p className="text-sm text-slate-600">
+                {provider.data.payment_policy === "PRE_PAGO"
+                  ? "Pagamento antecipado simulado antes da confirmação do parceiro."
+                  : provider.data.payment_policy === "PRESENCIAL"
+                    ? "Pagamento presencial. A solicitação depende da confirmação do parceiro."
+                    : "A política de pagamento será informada na solicitação."}
+              </p>
+            </aside>
+          </form>
+          {/* Fora do form: o envio do cadastro não pode disparar a reserva. */}
+          <PetFormDialog open={petFormOpen} onOpenChange={setPetFormOpen} onSaved={petCreated} />
         </>
       )}
     </section>
+  );
+}
+
+function SummaryRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex items-start justify-between gap-4">
+      <dt className="shrink-0 text-slate-600">{label}</dt>
+      <dd className="min-w-0 break-words text-right font-medium text-slate-900">{children}</dd>
+    </div>
   );
 }

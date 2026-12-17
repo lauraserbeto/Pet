@@ -355,7 +355,7 @@ export function AddressesSection() {
               <button
                 type="submit"
                 disabled={isSaving}
-                className="bg-[var(--color-primary-500)] hover:bg-[var(--color-primary-400)] text-slate-950 px-6 py-2 rounded-lg font-medium transition-colors flex items-center gap-2 disabled:opacity-70"
+                className="bg-[var(--color-primary-500)] hover:bg-[var(--color-primary-400)] text-[var(--color-primary-950)] px-6 py-2 rounded-lg font-medium transition-colors flex items-center gap-2 disabled:opacity-70"
               >
                 {isSaving && <Loader2 className="w-4 h-4 animate-spin" />}
                 Salvar Endereço

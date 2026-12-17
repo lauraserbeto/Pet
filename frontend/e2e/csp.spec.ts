@@ -52,7 +52,7 @@ test("formulário validado pelo Zod não dispara eval bloqueado (jitless)", asyn
   // Rotas registradas por último têm prioridade no Playwright.
   await page.route("**/api/v1/users/me", (r) => r.fulfill({ json: tutor }));
   await page.goto("/tutor/pets");
-  await page.getByRole("button", { name: /Adicionar Pet/ }).click();
+  await page.getByRole("button", { name: "Novo pet" }).click();
   // Envio vazio: o zodResolver valida e mostra erros, sem tentar compilar com new Function.
   await page.getByRole("button", { name: "Cadastrar Pet" }).click();
   await expect(page.locator("#pet-name-error")).toBeVisible();
