@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { HamsterLoader } from "../../components/ui/HamsterLoader";
 import { Button } from "../../components/ui/button";
+import { OrderReceipt } from "../../components/orders/OrderReceipt";
 import { OrderShippingAddress } from "../../components/orders/OrderShippingAddress";
 import { paymentConfirmed, paymentUrl } from "../../lib/services/paymentService";
 import {
@@ -368,6 +369,8 @@ export function TutorOrders() {
                   {formatBRL(selectedOrder.total_price)}
                 </span>
               </div>
+
+              {paymentConfirmed(selectedOrder.status) && <OrderReceipt order={selectedOrder} />}
             </div>
           </DialogContent>
         </Dialog>

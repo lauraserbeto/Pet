@@ -34,6 +34,7 @@ Flag ativa com variáveis faltantes impede o boot; flag desativada dispensa as v
 - `GET /api/v1/orders/payment-config`: modo disponível, autenticado, sem segredos.
 - `POST /api/v1/orders/:orderId/payment-preference`: cria/reutiliza a preferência do pedido do tutor; os preços são lidos dos itens salvos.
 - `GET /api/v1/orders/:orderId/payment-status`: pedido e estado do pagamento, restritos ao tutor dono.
+- `GET /api/v1/orders/:orderId/receipt`: dados do comprovante de pedido pago, restritos ao tutor dono. Consulta o pagamento no Mercado Pago na hora e não grava nada.
 - `POST /api/v1/orders/webhook`: público, valida assinatura pelo SDK, consulta o pagamento na API e confere conta de teste, referência, tentativa, valor e moeda.
 - Pagamento `approved` confirma `PAGO` em transação com a tentativa. Lock por tentativa e atualização condicional do pedido impedem efeito duplicado ou sobrescrita de cancelamento.
 - Pagamentos recusados/pendentes não confirmam pedido. Notificações antigas não sobrescrevem um estado mais recente. Cancelamento local antes de uma aprovação exige conciliação manual (`REVIEW_REQUIRED`).

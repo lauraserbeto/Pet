@@ -1,6 +1,7 @@
 const { MERCADO_PAGO } = require('../config/env');
 const prisma = require('../config/database');
 const createPreference = require('../useCases/payments/CreatePaymentPreferenceUseCase');
+const getReceipt = require('../useCases/payments/GetOrderReceiptUseCase');
 const processWebhook = require('../useCases/payments/ProcessPaymentWebhookUseCase');
 const { formatOrder } = require('../utils/orderFormatter');
 const AppError = require('../utils/AppError');
@@ -39,6 +40,16 @@ class PaymentController {
       });
       if (!order) throw AppError.notFound('Pedido não encontrado.');
       return res.json({ order: formatOrder(order), paymentStatus: order.payment_attempt?.status ?? null });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  async receipt(req, res, next) {
+    try {
+      return res.json(await getReceipt.execute({
+        userId: req.userId, userRole: req.userRole, orderId: req.params.orderId,
+      }));
     } catch (error) {
       return next(error);
     }

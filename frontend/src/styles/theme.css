@@ -90,3 +90,25 @@
     cursor: not-allowed;
   }
 }
+
+/* Comprovante: na tela fica oculto; no papel, é a única coisa impressa. */
+.print-sheet {
+  display: none;
+}
+
+@media print {
+  html:has(.print-sheet),
+  body:has(> .print-sheet) {
+    height: auto !important;
+    overflow: visible !important;
+    background: white;
+  }
+
+  body:has(> .print-sheet) > *:not(.print-sheet) {
+    display: none !important;
+  }
+
+  .print-sheet {
+    display: block;
+  }
+}

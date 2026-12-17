@@ -27,6 +27,7 @@ router.use(authMiddleware);
 router.get('/payment-config', PaymentController.configuration);
 router.post('/:orderId/payment-preference', validate({ params: orderIdParamsSchema }), PaymentController.preference);
 router.get('/:orderId/payment-status', validate({ params: orderIdParamsSchema }), PaymentController.status);
+router.get('/:orderId/receipt', validate({ params: orderIdParamsSchema }), PaymentController.receipt);
 
 /**
  * @swagger
