@@ -31,7 +31,7 @@ import { rememberPostLoginRedirect } from "../lib/postLoginRedirect";
 import { useState } from "react";
 
 export function CartPage() {
-  const { items, removeItem, updateQuantity, totalItems, totalPrice, clearCart, syncBlocked, isLoading, cartError } = useCart();
+  const { items, removeItem, updateQuantity, totalItems, totalPrice, clearCart, syncBlocked, isLoading, cartError, purchaseDisabled } = useCart();
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [itemToRemove, setItemToRemove] = useState<any | null>(null);
@@ -55,6 +55,19 @@ export function CartPage() {
     navigate(destination, { state: redirect });
   };
 
+  if (purchaseDisabled)
+    return (
+      <div className="flex min-h-[70vh] flex-col items-center justify-center px-4 text-center">
+        <ShoppingCart className="mb-6 h-16 w-16 text-slate-300" aria-hidden="true" />
+        <h1 className="mb-2 text-2xl font-bold text-slate-900">O carrinho é só para tutores</h1>
+        <p className="mb-8 max-w-sm text-slate-600">
+          Com a sua conta você pode ver os produtos. Para comprar, entre com uma conta de tutor.
+        </p>
+        <Button asChild size="lg">
+          <Link to="/shopping">Ver produtos</Link>
+        </Button>
+      </div>
+    );
   if (syncBlocked || cartError) return <CartSyncNotice />;
   if (isLoading) return <div role="status" className="p-8 text-center">Carregando carrinho...</div>;
   if (items.length === 0) {

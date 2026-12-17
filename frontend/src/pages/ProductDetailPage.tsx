@@ -10,6 +10,7 @@ import { productService } from "../lib/services/productService";
 import { ApiError, isMissingResourceError } from "../lib/httpClient";
 import { ResourceLoadError } from "../components/ResourceLoadError";
 import { useFavorites } from "../contexts/FavoritesContext";
+import { TUTOR_ONLY_MESSAGE } from "../lib/tutorOnly";
 import { useCart } from "../components/cart/CartContext";
 import {
   Heart,
@@ -53,7 +54,7 @@ const fmt = (v: number) => `R$ ${v.toFixed(2).replace(".", ",")}`;
 export function ProductDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { isFavorite: isFav, toggle: toggleFav, favoritesDisabled } = useFavorites();
-  const { addItem } = useCart();
+  const { addItem, purchaseDisabled } = useCart();
 
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState<"desc" | "specs" | "delivery">("desc");
@@ -207,6 +208,9 @@ export function ProductDetailPage() {
                 </div>
 
                 {/* Buy Box */}
+                {purchaseDisabled ? (
+                  <p className="mt-4 rounded-2xl bg-slate-100 text-center font-semibold text-slate-700 p-4">{TUTOR_ONLY_MESSAGE}</p>
+                ) : (
                 <div className="mt-4 flex flex-col sm:flex-row items-stretch gap-3">
                   {/* Modern Quantity Selector */}
                   <div className="flex items-center justify-between p-1 bg-slate-50 rounded-2xl border border-slate-100 w-full sm:w-auto">
@@ -237,6 +241,7 @@ export function ProductDetailPage() {
                     Adicionar ao Carrinho
                   </button>
                 </div>
+                )}
               </div>
             </section>
 
@@ -427,6 +432,9 @@ export function ProductDetailPage() {
           </span>
           <span className="text-[10px] text-slate-600">Preço à vista</span>
         </div>
+        {purchaseDisabled ? (
+          <p className="flex-1 rounded-xl bg-slate-100 text-center font-semibold text-slate-700 p-3 text-sm">{TUTOR_ONLY_MESSAGE}</p>
+        ) : (
         <button
           onClick={addToCart}
           disabled={!hasStock}
@@ -435,6 +443,7 @@ export function ProductDetailPage() {
           <ShoppingCart className="h-4 w-4" />
           Comprar
         </button>
+        )}
       </div>
     </div>
   );

@@ -12,6 +12,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useAuth } from "../../contexts/AuthContext";
+import { isNonTutorAccount } from "../../lib/tutorOnly";
 import { ApiError } from "../../lib/httpClient";
 import {
   cartService,
@@ -56,6 +57,8 @@ type CartContextType = {
   clearCart: () => Promise<boolean>;
   totalItems: number;
   totalPrice: number;
+  /** Lojista, hotel, sitter e admin não compram: o carrinho é do tutor. */
+  purchaseDisabled?: boolean;
   warnings: CartWarning[];
   isLoading: boolean;
   cartError: string;
@@ -130,6 +133,7 @@ function fromAnonItem(item: AnonItem): CartItem {
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const { token, isAuthenticated, user } = useAuth();
+  const purchaseDisabled = isNonTutorAccount(user);
   const queryClient = useQueryClient();
   const cartQueryKey = useMemo(() => ["cart", user?.id], [user?.id]);
 
@@ -231,8 +235,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const addItem = useCallback(
     async (input: CartAddInput, quantity: number = 1): Promise<boolean> => {
       if (sync.syncBlocked) { toast.warning('Resolva a sincronização do carrinho antes de alterar os itens.'); return false; }
-      if (user && user.role_id !== 5) {
-        toast.warning("Funcionalidade indisponível. Apenas clientes podem usar o carrinho.");
+      if (purchaseDisabled) {
+        toast.info("Só contas de tutor podem usar o carrinho.");
         return false;
       }
 
@@ -259,7 +263,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       });
       return true;
     },
-    [isAuthenticated, addMutation, user, sync.syncBlocked]
+    [isAuthenticated, addMutation, purchaseDisabled, sync.syncBlocked]
   );
 
   const removeItem = useCallback(
@@ -358,6 +362,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       clearCart,
       totalItems,
       totalPrice,
+      purchaseDisabled,
       warnings,
       isLoading,
       cartError,
@@ -372,6 +377,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       clearCart,
       totalItems,
       totalPrice,
+      purchaseDisabled,
       warnings,
       isLoading,
       cartError,

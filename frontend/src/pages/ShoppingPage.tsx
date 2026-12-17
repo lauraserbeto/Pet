@@ -117,7 +117,7 @@ export function ShoppingPage() {
   const [selectedPrice, setSelectedPrice] = useState("all");
   const [sortBy, setSortBy] = useState("relevance");
   const { isFavorite, toggle: toggleFavoriteCtx, favoritesDisabled } = useFavorites();
-  const { addItem } = useCart();
+  const { addItem, purchaseDisabled } = useCart();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const [apiProducts, setApiProducts] = useState<Product[]>([]);
@@ -630,6 +630,7 @@ export function ShoppingPage() {
                           <p className="text-sm sm:text-base font-extrabold text-slate-900">
                             R$ {product.price.toFixed(2).replace(".", ",")}
                           </p>
+                          {!purchaseDisabled && (
                           <button
                             onClick={() => product.available && addToCart(product)}
                             disabled={!product.available}
@@ -643,6 +644,7 @@ export function ShoppingPage() {
                           >
                             <ShoppingCart className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                           </button>
+                          )}
                         </div>
                       </div>
                     </div>

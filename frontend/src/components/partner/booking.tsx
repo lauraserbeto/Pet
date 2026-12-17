@@ -11,6 +11,7 @@ import { bookingDraftKey, bookingUrl, readDraft } from "../../lib/bookingDraft";
 import { normalizePaymentPolicy } from "../../lib/constants/paymentPolicy";
 import { openingTime } from "../../lib/operatingHours";
 import { BILLING_UNIT_LABELS, type BillingUnit } from "../../lib/services/serviceService";
+import { isNonTutorAccount, TUTOR_ONLY_MESSAGE } from "../../lib/tutorOnly";
 import { formatMoney } from "../../lib/utils/masks";
 import { cn } from "../../lib/utils";
 
@@ -97,6 +98,8 @@ export function useBookingChoice(providerId: string, services: PublicService[], 
     unit,
     total,
     error,
+    /** Parceiro e admin veem preço e serviços, mas não reservam. */
+    tutorOnly: isNonTutorAccount(user),
     update: (next: Partial<typeof choice>) => setChange((current) => ({ ...current, ...next })),
     book: () => navigate(bookingUrl(providerId, touched || !initial.kept ? choice : undefined)),
   };
@@ -267,20 +270,26 @@ export function BookingCard({ booking, partner, paymentPolicy, children }: CardP
         )}
       </div>
 
-      <Button
-        type="button"
-        disabled={!total}
-        onClick={booking.book}
-        className="h-13 w-full gap-2 rounded-xl text-base font-extrabold"
-      >
-        <CalendarDays className="h-5 w-5" aria-hidden="true" />
-        {actionLabel(partner)}
-      </Button>
-      <p className="mt-3 text-sm text-slate-600">
-        {normalizePaymentPolicy(paymentPolicy) === "PRE_PAGO"
-          ? `Na próxima etapa, você escolhe o pet. O pagamento é antecipado (simulado) e vem antes de ${name} confirmar.`
-          : `Você ainda não paga nada. Na próxima etapa, escolha o pet; ${name} confirma e o pagamento é no local.`}
-      </p>
+      {booking.tutorOnly ? (
+        <p className="rounded-xl bg-slate-100 text-center font-semibold text-slate-700 p-4">{TUTOR_ONLY_MESSAGE}</p>
+      ) : (
+        <>
+          <Button
+            type="button"
+            disabled={!total}
+            onClick={booking.book}
+            className="h-13 w-full gap-2 rounded-xl text-base font-extrabold"
+          >
+            <CalendarDays className="h-5 w-5" aria-hidden="true" />
+            {actionLabel(partner)}
+          </Button>
+          <p className="mt-3 text-sm text-slate-600">
+            {normalizePaymentPolicy(paymentPolicy) === "PRE_PAGO"
+              ? `Na próxima etapa, você escolhe o pet. O pagamento é antecipado (simulado) e vem antes de ${name} confirmar.`
+              : `Você ainda não paga nada. Na próxima etapa, escolha o pet; ${name} confirma e o pagamento é no local.`}
+          </p>
+        </>
+      )}
       {children}
     </section>
   );
@@ -366,15 +375,21 @@ export function MobileBookingBar({ booking, partner }: Pick<CardProps, "booking"
           {booking.total ? formatMoney(booking.total.total) : booking.error}
         </p>
       </div>
-      <Button
-        type="button"
-        disabled={!booking.total}
-        onClick={booking.book}
-        aria-label={`${actionLabel(partner)}, barra inferior`}
-        className="ml-auto h-12 flex-1 rounded-xl text-base font-extrabold sm:max-w-xs"
-      >
-        {actionLabel(partner)}
-      </Button>
+      {booking.tutorOnly ? (
+        <p className="ml-auto flex-1 rounded-xl bg-slate-100 text-center font-semibold text-slate-700 p-3 text-sm sm:max-w-xs">
+          {TUTOR_ONLY_MESSAGE}
+        </p>
+      ) : (
+        <Button
+          type="button"
+          disabled={!booking.total}
+          onClick={booking.book}
+          aria-label={`${actionLabel(partner)}, barra inferior`}
+          className="ml-auto h-12 flex-1 rounded-xl text-base font-extrabold sm:max-w-xs"
+        >
+          {actionLabel(partner)}
+        </Button>
+      )}
     </div>
   );
 }
