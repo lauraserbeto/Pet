@@ -5,6 +5,7 @@ import { HamsterLoader } from "../ui/HamsterLoader";
 import { Outlet, Link, useLocation, useNavigate } from "react-router";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Sidebar } from "./Sidebar";
+import { AcademicNotice } from "../AcademicNotice";
 import { authService } from "../../lib/services/authService";
 import { Dialog, DialogContent, DialogTitle } from "../ui/dialog";
 import { ConfirmDialog } from "../ConfirmDialog";
@@ -341,6 +342,7 @@ export function DashboardLayout() {
              >
                <Outlet />
              </Suspense>
+             <AcademicNotice className="mt-10 border-t border-slate-200 pt-4 text-center text-xs leading-relaxed text-slate-600" />
            </div>
         </main>
       </div>

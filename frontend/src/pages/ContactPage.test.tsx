@@ -49,7 +49,7 @@ afterEach(() => {
 it("abre o e-mail com a mensagem pronta e não anuncia envio que não aconteceu (E-20)", async () => {
   render(
     <MemoryRouter>
-      <ContactPage />
+      <ContactPage contactEmail="equipe@petplus.test" />
     </MemoryRouter>
   );
 
@@ -62,7 +62,7 @@ it("abre o e-mail com a mensagem pronta e não anuncia envio que não aconteceu 
 
   fireEvent.click(screen.getByRole("button", { name: /Abrir e-mail com a mensagem/ }));
 
-  expect(href.startsWith("mailto:contato@petplus.com.br?")).toBe(true);
+  expect(href.startsWith("mailto:equipe@petplus.test?")).toBe(true);
   expect(decodeURIComponent(href)).toContain("[Pet+] Sugestão");
   expect(decodeURIComponent(href)).toContain("Dúvida sobre reserva");
   expect(toast.success).not.toHaveBeenCalled();
@@ -73,7 +73,7 @@ it("abre o e-mail com a mensagem pronta e não anuncia envio que não aconteceu 
 it("campos obrigatórios vazios não abrem o e-mail", () => {
   render(
     <MemoryRouter>
-      <ContactPage />
+      <ContactPage contactEmail="equipe@petplus.test" />
     </MemoryRouter>
   );
 
@@ -81,4 +81,18 @@ it("campos obrigatórios vazios não abrem o e-mail", () => {
 
   expect(href).toBe("");
   expect(toast.error).toHaveBeenCalledWith("Preencha todos os campos obrigatórios.");
+});
+
+it("sem e-mail configurado, indica o repositório e não exibe formulário nem contato fictício", () => {
+  render(
+    <MemoryRouter>
+      <ContactPage contactEmail="" />
+    </MemoryRouter>
+  );
+
+  expect(screen.getByRole("link", { name: /Abrir no GitHub/ }).getAttribute("href")).toBe(
+    "https://github.com/lauraserbeto/Pet/issues"
+  );
+  expect(screen.queryByRole("button", { name: /Abrir e-mail/ })).toBeNull();
+  expect(screen.queryByText(/Av\. Paulista|3000-7890|petplus\.com\.br/)).toBeNull();
 });

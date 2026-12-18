@@ -1,3 +1,4 @@
+import { AcademicNotice } from "../../components/AcademicNotice";
 import { Link, useLocation, useNavigate } from "react-router";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
@@ -399,10 +400,7 @@ export function LoginPage() {
           </div>
         </motion.div>
 
-        {/* Copyright */}
-        <p className="text-[10px] text-slate-400/60 mt-4">
-          © {new Date().getFullYear()} Pet+. Todos os direitos reservados.
-        </p>
+        <AcademicNotice className="mt-4 max-w-md px-4 text-center text-xs leading-relaxed text-slate-600" />
       </div>
     </div>
   );

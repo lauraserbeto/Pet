@@ -2,6 +2,7 @@ import { useState, useEffect, type FormEvent } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Link } from "react-router";
 import { toast } from "sonner";
+import { CONTACT_EMAIL, PROJECT_REPOSITORY } from "../config/contact";
 import {
   Select,
   SelectContent,
@@ -13,22 +14,16 @@ import {
   ChevronRight,
   ArrowUp,
   Mail,
-  Phone,
-  MapPin,
-  Clock,
   Send,
-  MessageCircle,
   ChevronDown,
   PawPrint,
   HelpCircle,
-  Building2,
-  Instagram,
-  Facebook,
-  Twitter,
   User,
   AtSign,
   FileText,
   MessageSquare,
+  ExternalLink,
+  GraduationCap,
 } from "lucide-react";
 
 /* ═══════════════════════════════════════════════
@@ -46,7 +41,7 @@ const faqs = [
     id: "faq2",
     question: "Qual o prazo para resposta do atendimento?",
     answer:
-      "Não há prazo de resposta garantido. Esta página prepara uma mensagem no seu aplicativo de e-mail; conclua o envio por lá. A plataforma não oferece chat ao vivo.",
+      "Não há prazo garantido. O Pet+ é um projeto acadêmico, sem atendimento comercial nem chat ao vivo.",
   },
   {
     id: "faq3",
@@ -64,46 +59,9 @@ const faqs = [
     id: "faq5",
     question: "Como reportar um problema com um serviço ou produto?",
     answer:
-      "Descreva a situação e informe o número do pedido ou agendamento na mensagem de contato. A página abre seu aplicativo de e-mail com o texto preparado; revise e conclua o envio nele. Não existe um botão de disputa ou de envio de anexos nesta página.",
+      "Descreva o que aconteceu pelo canal indicado nesta página. Se ele for público, não escreva nome, e-mail, endereço nem outros dados pessoais. Não existe um botão de disputa nesta versão.",
   },
 ];
-
-/* ═══════════════════════════════════════════════
-   CONTACT INFO DATA
-   ═══════════════════════════════════════════════ */
-
-const contactChannels = [
-  {
-    icon: Mail,
-    label: "E-mail",
-    value: "contato@petplus.com.br",
-    href: "mailto:contato@petplus.com.br",
-    color: "bg-blue-50 text-blue-600",
-  },
-  {
-    icon: Phone,
-    label: "Telefone",
-    value: "(11) 3000-7890",
-    href: "tel:+551130007890",
-    color: "bg-green-50 text-green-600",
-  },
-  {
-    icon: MessageCircle,
-    label: "WhatsApp",
-    value: "(11) 99000-7890",
-    href: "https://wa.me/5511990007890",
-    color: "bg-emerald-50 text-emerald-600",
-  },
-  {
-    icon: Clock,
-    label: "Horário",
-    value: "Seg–Sex, 8h às 20h",
-    href: undefined,
-    color: "bg-amber-50 text-amber-600",
-  },
-];
-
-const CONTACT_EMAIL = "contato@petplus.com.br";
 
 const subjects = [
   "Selecione o assunto",
@@ -189,11 +147,44 @@ function FaqItem({
   );
 }
 
+/** Sem e-mail configurado, o canal da equipe é o repositório, que é público. */
+function RepositoryContact() {
+  return (
+    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-8">
+      <div className="flex items-center gap-3 mb-4">
+        <div className="p-2.5 rounded-xl bg-violet-50 text-violet-600">
+          <MessageSquare className="h-5 w-5" aria-hidden="true" />
+        </div>
+        <h2 className="text-lg sm:text-xl font-bold text-slate-900 font-[family-name:var(--font-display)]">
+          Fale com a equipe
+        </h2>
+      </div>
+      <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+        Dúvidas, sugestões e problemas podem ser enviados pela área “Issues” do projeto no GitHub.
+        É preciso ter uma conta lá.
+      </p>
+      <p className="mt-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 leading-relaxed">
+        Essa área é pública. Não escreva dados pessoais nem senhas. Para pedir a cópia ou a exclusão
+        dos seus dados, peça apenas que a equipe entre em contato.
+      </p>
+      <a
+        href={`${PROJECT_REPOSITORY}/issues`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-5 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[var(--color-primary-500)] text-[var(--color-primary-950)] font-semibold text-sm shadow-sm hover:bg-[var(--color-primary-400)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-700)] focus-visible:ring-offset-2"
+      >
+        <ExternalLink className="h-4 w-4" aria-hidden="true" />
+        Abrir no GitHub
+      </a>
+    </div>
+  );
+}
+
 /* ═══════════════════════════════════════════════
    CONTACT PAGE
    ═══════════════════════════════════════════════ */
 
-export function ContactPage() {
+export function ContactPage({ contactEmail = CONTACT_EMAIL }: { contactEmail?: string }) {
   const [showTop, setShowTop] = useState(false);
   const [openFaqs, setOpenFaqs] = useState<Set<string>>(new Set());
   const [submitted, setSubmitted] = useState(false);
@@ -231,7 +222,7 @@ export function ContactPage() {
     // E-20: não há endpoint de contato. Em vez de anunciar um envio que não
     // aconteceu, abrimos o aplicativo de e-mail da pessoa com a mensagem pronta.
     const body = `${message.trim()}\n\n—\n${name.trim()}\n${email.trim()}`;
-    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
+    window.location.href = `mailto:${contactEmail}?subject=${encodeURIComponent(
       `[Pet+] ${subject}`
     )}&body=${encodeURIComponent(body)}`;
     setSubmitted(true);
@@ -273,56 +264,9 @@ export function ContactPage() {
               Como podemos ajudar?
             </h1>
             <p className="mt-3 text-sm sm:text-base text-white/80 max-w-2xl leading-relaxed">
-              Estamos aqui para ouvir você. Tire dúvidas, envie sugestões ou entre em
-              contato com nossa equipe. Responderemos o mais rápido possível!
+              Tire suas dúvidas ou fale com a equipe de estudantes que desenvolve o Pet+.
             </p>
           </motion.div>
-        </div>
-      </section>
-
-      {/* ─── Contact Channels ─── */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 -mt-8 sm:-mt-10 relative z-10">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          {contactChannels.map((ch, i) => {
-            const Icon = ch.icon;
-            const Wrapper = ch.href ? "a" : "div";
-            const linkProps = ch.href
-              ? {
-                  href: ch.href,
-                  target: ch.href.startsWith("http") ? "_blank" : undefined,
-                  rel: ch.href.startsWith("http")
-                    ? "noopener noreferrer"
-                    : undefined,
-                }
-              : {};
-            return (
-              <motion.div
-                key={ch.label}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: i * 0.08 }}
-              >
-                <Wrapper
-                  {...(linkProps as any)}
-                  className={`block bg-white rounded-xl sm:rounded-2xl p-4 sm:p-5 shadow-md border border-slate-100 ${
-                    ch.href
-                      ? "hover:shadow-lg hover:-translate-y-0.5 transition-all cursor-pointer"
-                      : ""
-                  }`}
-                >
-                  <div
-                    className={`inline-flex p-2.5 rounded-xl ${ch.color} mb-3`}
-                  >
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <p className="text-xs text-slate-500 mb-0.5">{ch.label}</p>
-                  <p className="text-sm sm:text-base font-semibold text-slate-800 font-[family-name:var(--font-display)]">
-                    {ch.value}
-                  </p>
-                </Wrapper>
-              </motion.div>
-            );
-          })}
         </div>
       </section>
 
@@ -331,7 +275,8 @@ export function ContactPage() {
         <div className="grid lg:grid-cols-5 gap-8 lg:gap-12">
           {/* Form Column */}
           <div className="lg:col-span-3">
-            <motion.div
+            {!contactEmail && <RepositoryContact />}
+            {contactEmail && <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -375,10 +320,10 @@ export function ContactPage() {
                     <p className="text-sm text-slate-600 max-w-sm mb-6 leading-relaxed">
                       Se nada abriu, escreva para{" "}
                       <a
-                        href={`mailto:${CONTACT_EMAIL}`}
+                        href={`mailto:${contactEmail}`}
                         className="font-semibold text-[var(--color-primary-700)] underline underline-offset-2"
                       >
-                        {CONTACT_EMAIL}
+                        {contactEmail}
                       </a>
                       .
                     </p>
@@ -479,117 +424,33 @@ export function ContactPage() {
                       Abrir e-mail com a mensagem
                     </button>
                     <p className="text-xs text-slate-500">
-                      A mensagem é enviada pelo seu aplicativo de e-mail, para {CONTACT_EMAIL}.
+                      A mensagem é enviada pelo seu aplicativo de e-mail, para {contactEmail}.
                     </p>
                   </motion.form>
                 )}
               </AnimatePresence>
-            </motion.div>
+            </motion.div>}
           </div>
 
           {/* Sidebar */}
           <div className="lg:col-span-2 space-y-6">
-            {/* Address Card */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.4, delay: 0.1 }}
-              className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden"
-            >
-              {/* Map placeholder */}
-              <div className="h-40 bg-gradient-to-br from-slate-200 to-slate-300 relative flex items-center justify-center">
-                <div className="absolute inset-0 opacity-30">
-                  <div className="absolute top-4 left-6 w-20 h-1 bg-slate-400 rounded" />
-                  <div className="absolute top-10 left-10 w-32 h-1 bg-slate-400 rounded" />
-                  <div className="absolute top-16 left-4 w-24 h-1 bg-slate-400 rounded" />
-                  <div className="absolute top-4 right-8 w-16 h-1 bg-slate-400 rounded" />
-                  <div className="absolute bottom-6 right-6 w-20 h-1 bg-slate-400 rounded" />
-                  <div className="absolute bottom-12 left-12 w-28 h-1 bg-slate-400 rounded" />
-                  {/* Vertical lines */}
-                  <div className="absolute top-6 left-16 w-1 h-16 bg-slate-400 rounded" />
-                  <div className="absolute top-10 right-16 w-1 h-20 bg-slate-400 rounded" />
-                  <div className="absolute top-2 left-1/2 w-1 h-28 bg-slate-400 rounded" />
-                </div>
-                <div className="relative z-10 flex flex-col items-center">
-                  <div className="h-10 w-10 rounded-full bg-violet-600 shadow-lg flex items-center justify-center">
-                    <MapPin className="h-5 w-5 text-white" />
-                  </div>
-                  <div className="h-3 w-3 bg-violet-600 rotate-45 -mt-1.5" />
-                </div>
-              </div>
-
-              <div className="p-5">
-                <div className="flex items-center gap-2.5 mb-3">
-                  <Building2 className="h-5 w-5 text-violet-600" />
-                  <h3 className="font-bold text-slate-900 font-[family-name:var(--font-display)]">
-                    Nosso Escritório
-                  </h3>
-                </div>
-                <p className="text-sm text-slate-600 leading-relaxed">
-                  Av. Paulista, 1000 — 10° andar
-                  <br />
-                  Bela Vista, São Paulo — SP
-                  <br />
-                  CEP 01310-100
-                </p>
-              </div>
-            </motion.div>
-
-            {/* Social Links */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: 0.2 }}
               className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5"
             >
-              <h3 className="font-bold text-slate-900 font-[family-name:var(--font-display)] mb-3">
-                Redes Sociais
-              </h3>
-              <p className="text-sm text-slate-500 mb-4">
-                Siga a Pet+ para novidades, dicas e promoções.
-              </p>
-              <div className="flex gap-3">
-                {[
-                  {
-                    icon: Instagram,
-                    label: "Instagram",
-                    color:
-                      "bg-gradient-to-br from-pink-500 to-purple-600 text-white hover:from-pink-600 hover:to-purple-700",
-                  },
-                  {
-                    icon: Facebook,
-                    label: "Facebook",
-                    color:
-                      "bg-blue-600 text-white hover:bg-blue-700",
-                  },
-                  {
-                    icon: Twitter,
-                    label: "X / Twitter",
-                    color:
-                      "bg-slate-800 text-white hover:bg-slate-900",
-                  },
-                ].map((social) => {
-                  const SIcon = social.icon;
-                  return (
-                    <button
-                      key={social.label}
-                      // Perfis fictícios do projeto acadêmico: não anunciar que algo "abriu" (E-20/E-34).
-                      onClick={() =>
-                        toast.info(`${social.label} da Pet+: perfil de demonstração, sem página publicada.`)
-                      }
-                      aria-label={`${social.label} da Pet+ (perfil de demonstração)`}
-                      className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all ${social.color}`}
-                    >
-                      <SIcon className="h-4 w-4" aria-hidden="true" />
-                      <span className="hidden sm:inline">
-                        {social.label}
-                      </span>
-                    </button>
-                  );
-                })}
+              <div className="flex items-center gap-2.5 mb-3">
+                <GraduationCap className="h-5 w-5 text-violet-600" aria-hidden="true" />
+                <h3 className="font-bold text-slate-900 font-[family-name:var(--font-display)]">
+                  Projeto acadêmico
+                </h3>
               </div>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                O Pet+ é um trabalho de Engenharia de Software da UniEVANGÉLICA. Não há
+                escritório, telefone nem atendimento comercial, e nenhum valor real é cobrado.
+              </p>
             </motion.div>
 
             {/* Quick Links */}
@@ -641,8 +502,7 @@ export function ContactPage() {
               Dúvidas mais comuns
             </h2>
             <p className="text-sm text-slate-500 mt-2 max-w-lg mx-auto">
-              Confira as respostas para as perguntas que mais recebemos. Se não
-              encontrar o que procura, envie sua mensagem pelo formulário acima.
+              Se não encontrar o que procura, fale com a equipe pelo canal indicado acima.
             </p>
           </motion.div>
 

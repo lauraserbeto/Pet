@@ -39,7 +39,7 @@ for (const width of [1280, 390])
       if (request.method() === "POST" && request.url().endsWith("/auth/register")) submitted++;
     });
     await page.goto("/register", { waitUntil: "domcontentloaded" });
-    await expect(page.getByText("Versão dos termos: 2026-02-20")).toBeVisible();
+    await expect(page.getByText("Versão dos termos: 2026-12-18")).toBeVisible();
     await fill(page, `e10-tutor-${width}@petplus.test`);
     await page.getByRole("button", { name: "Criar minha conta" }).click();
     await expect(
@@ -59,7 +59,7 @@ for (const width of [1280, 390])
     expect(tutor.status()).toBe(201);
     const user = (await tutor.json()).user;
     expect(user.terms_accepted).toBe(true);
-    expect(user.terms_version).toBe("2026-02-20");
+    expect(user.terms_version).toBe("2026-12-18");
     expect(user.terms_accepted_at).toBeTruthy();
     expect(user.password_hash).toBeUndefined();
     await page.waitForURL("**/login");
@@ -91,7 +91,7 @@ for (const width of [1280, 390])
     // Sonner pausa o fechamento enquanto o ponteiro está sobre a notificação.
     await page.mouse.move(0, 0);
     await expect(page.getByText("Confira o CNPJ", { exact: true })).toBeHidden({ timeout: 10000 });
-    await page.getByText("Versão dos termos: 2026-02-20").click();
+    await page.getByText("Versão dos termos: 2026-12-18").click();
     await page.screenshot({
       path: testInfo.outputPath("cadastro-parceiro.png"),
       fullPage: true,
@@ -106,7 +106,7 @@ for (const width of [1280, 390])
     expect(submitted).toBe(2);
     for (const path of ["/terms", "/privacy"]) {
       await page.goto(path, { waitUntil: "domcontentloaded" });
-      await expect(page.getByText("Versão: 2026-02-20", { exact: true })).toBeVisible();
+      await expect(page.getByText("Versão: 2026-12-18", { exact: true })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true
       );
@@ -133,7 +133,7 @@ test("E-10: falha de metadados bloqueia cadastro e retry consulta a API local", 
   await expect(page.getByRole("button", { name: "Criar minha conta" })).toBeDisabled();
   fail = false;
   await page.getByRole("button", { name: "Tentar novamente" }).click();
-  await expect(page.getByText("Versão dos termos: 2026-02-20")).toBeVisible();
+  await expect(page.getByText("Versão dos termos: 2026-12-18")).toBeVisible();
   await expect(page.getByRole("button", { name: "Criar minha conta" })).toBeEnabled();
 });
 test("E-10: versão diferente do texto incluído no build impede cadastro", async ({ page }) => {
@@ -166,7 +166,7 @@ test("E-10 integrado: Pet Sitter cadastra CPF com máscara e aceite versionado",
   await page.getByLabel(/^Documento\*?$/i).fill("529a98224725");
   await expect(page.getByLabel(/^Documento\*?$/i)).toHaveValue("529.982.247-25");
   await fill(page, "e10-sitter-cpf@petplus.test");
-  await expect(page.getByText("Versão dos termos: 2026-02-20")).toBeVisible();
+  await expect(page.getByText("Versão dos termos: 2026-12-18")).toBeVisible();
   await page.getByRole("checkbox").check();
   const saved = page.waitForResponse((response) => response.url().endsWith("/auth/register"));
   await page.getByRole("button", { name: "Criar minha conta" }).click();

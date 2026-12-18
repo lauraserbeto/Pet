@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { AcademicNotice } from "../AcademicNotice";
 import logo from "../../assets/pet+/logo-horizontal.png";
 import { ImageWithFallback } from "../../app/components/figma/ImageWithFallback";
 
@@ -28,7 +29,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold text-white tracking-wider uppercase mb-4 font-[family-name:var(--font-display)]">Empresa</h3>
+            <h3 className="text-sm font-semibold text-white tracking-wider uppercase mb-4 font-[family-name:var(--font-display)]">O projeto</h3>
             <ul className="space-y-3 text-sm">
               <li><Link to="/about" className="hover:text-white transition-colors">Sobre Nós</Link></li>
               <li><Link to="/contact" className="hover:text-white transition-colors">Contato</Link></li>
@@ -45,7 +46,8 @@ export function Footer() {
           </div>
         </div>
         <div className="mt-8 border-t border-slate-800 pt-8 text-center text-xs text-slate-400">
-          &copy; {new Date().getFullYear()} Pet+. Todos os direitos reservados.
+          <AcademicNotice className="mx-auto mb-4 max-w-3xl text-sm leading-relaxed text-slate-300" />
+          <p>&copy; {new Date().getFullYear()} Pet+</p>
         </div>
       </div>
     </footer>
