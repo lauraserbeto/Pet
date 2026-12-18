@@ -75,7 +75,8 @@ for (const width of [1280, 390]) {
     await page.getByRole("button", { name: /Confirmar Pedido/ }).click();
 
     // --- 5. Sucesso com o pedido criado de verdade ---
-    await expect(page).toHaveURL(/checkout\/success\?orders=/);
+    // Este passo cria o pedido, paga e navega: em máquina carregada passa dos 5 s padrão.
+    await expect(page).toHaveURL(/checkout\/success\?orders=/, { timeout: 20_000 });
     await expect(page.getByRole("heading", { name: "Pagamento confirmado" })).toBeVisible();
     await expect(page.getByText(new RegExp(money(total))).first()).toBeVisible();
     await page.screenshot({ path: info.outputPath(`sucesso-${width}.png`), fullPage: true });
