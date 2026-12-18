@@ -5,6 +5,9 @@ const {
   APPOINTMENT_INCLUDE,
 } = require("../../repositories/AppointmentRepository");
 const calculateAppointmentTotal = require("./CalculateAppointmentTotalUseCase");
+const {
+  assertWithinOperatingHours,
+} = require("../../utils/operatingHours");
 const { normalizePaymentPolicy } = require("../../constants/paymentPolicy");
 const {
   INITIAL_APPOINTMENT_STATUS,
@@ -70,6 +73,7 @@ class CreateAppointmentUseCase {
           select: {
             id: true,
             payment_policy: true,
+            operating_hours: true,
             ...OPERATIONAL_PROVIDER_SELECT,
           },
         },
@@ -161,6 +165,8 @@ class CreateAppointmentUseCase {
     }
 
     const isSitter = providerRole === PROVIDER_ROLES.PET_SITTER;
+    if (isSitter)
+      assertWithinOperatingHours(provider.operating_hours, startDate, endDate);
 
     // 5 e 6. Conflito + gravação, serializados por pet (e por sitter)
     const appointment = await this.db.$transaction(async (tx) => {

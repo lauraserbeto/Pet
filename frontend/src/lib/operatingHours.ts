@@ -52,3 +52,38 @@ export function openingTime(value: unknown, date: Date): string | null {
   const hour = source[day.keys[0]] ?? source[day.keys[1]];
   return hour?.open && /^\d{2}:\d{2}$/.test(hour.start ?? "") ? hour.start! : null;
 }
+
+const isOpen = (hour?: Hour) =>
+  hour?.open === true && !hour.closed && !!hour.start && !!hour.end;
+const dayOf = (source: Record<string, Hour>, date: Date) => {
+  const day = WEEK[(date.getDay() + 6) % 7];
+  return source[day.keys[0]] ?? source[day.keys[1]];
+};
+const hasOpenDay = (source: Record<string, Hour>) =>
+  WEEK.some((day) => isOpen(source[day.keys[0]] ?? source[day.keys[1]]));
+
+/** Por que o período não cabe no horário do pet sitter; vazio quando cabe. A API confere o mesmo. */
+export function operatingHoursError(value: unknown, start: string, end: string): string {
+  if (!value || typeof value !== "object") return "";
+  const source = value as Record<string, Hour>;
+  if (!hasOpenDay(source)) return "";
+  const hour = dayOf(source, new Date(`${start.slice(0, 10)}T12:00`));
+  if (!isOpen(hour)) return "O pet sitter não atende nesse dia. Escolha outra data.";
+  const from = start.slice(11, 16);
+  const to = end.slice(11, 16);
+  if (start.slice(0, 10) !== end.slice(0, 10) || from < hour!.start! || to > hour!.end!)
+    return `Nesse dia, o pet sitter atende das ${short(hour!.start!)} às ${short(hour!.end!)}.`;
+  return "";
+}
+
+/** Primeiro dia aberto a partir da data; a própria data quando não há horário informado. */
+export function nextOpenDay(value: unknown, from: Date): Date {
+  if (!value || typeof value !== "object") return from;
+  const source = value as Record<string, Hour>;
+  for (let index = 0; index < 7; index++) {
+    const day = new Date(from);
+    day.setDate(day.getDate() + index);
+    if (isOpen(dayOf(source, day))) return day;
+  }
+  return from;
+}
