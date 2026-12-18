@@ -189,6 +189,22 @@ router.post(
 
 /**
  * @swagger
+ * /api/v1/users/me/evaluations:
+ *   get:
+ *     summary: Candidatura mais recente do pet sitter, com o motivo da recusa
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Candidatura ou null quando nada foi enviado
+ *       403:
+ *         description: Acesso restrito a pet sitters
+ */
+router.get("/me/evaluations", UserController.getOwnEvaluation);
+
+/**
+ * @swagger
  * /api/v1/users/admin/evaluations:
  *   get:
  *     summary: Lista todas as avaliações pendentes (Admin)

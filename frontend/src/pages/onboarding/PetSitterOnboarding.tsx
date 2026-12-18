@@ -28,6 +28,18 @@ import {
     ArrowLeft
 } from 'lucide-react';
 
+type Answers = Record<string, string>;
+
+/** Respostas gravadas: objeto ou, na experiência, texto JSON. */
+function savedAnswers(value: unknown): Answers {
+    try {
+        const parsed = typeof value === 'string' ? JSON.parse(value) : value;
+        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed as Answers : {};
+    } catch {
+        return {};
+    }
+}
+
 export const PetSitterOnboarding = () => {
     const navigate = useNavigate();
     const { setUser } = useAuth();
@@ -52,6 +64,7 @@ export const PetSitterOnboarding = () => {
         q3: ''
     });
 
+    const [refusal, setRefusal] = useState<string | null>(null);
     const [confirmLogout, setConfirmLogout] = useState(false);
 
     const handleLogout = async () => {
@@ -85,6 +98,18 @@ export const PetSitterOnboarding = () => {
                 if (data.provider_status === 'APROVADO') navigate('/dashboard', { replace: true });
                 else setStatus('UNAVAILABLE');
             } else {
+                // Recusada: volta com o motivo e o que já foi enviado, para corrigir e reenviar.
+                if (data.onboarding_step === 'REJECTED') {
+                    const previous = await userService.getMyEvaluation();
+                    if (previous?.status === 'REJECTED') {
+                        const resume = savedAnswers(previous.experience_details);
+                        const quiz = savedAnswers(previous.quiz_answers);
+                        setRefusal(previous.feedback || 'A equipe não registrou o motivo.');
+                        setResumeData({ experience: resume.experience ?? '', medicines: resume.medicines ?? '', elderly: resume.elderly ?? '' });
+                        setQuizData({ q1: quiz.q1 ?? '', q2: quiz.q2 ?? '', q3: quiz.q3 ?? '' });
+                        setPhotos(Array.isArray(previous.environment_photos) ? previous.environment_photos : []);
+                    }
+                }
                 setStatus('FORM');
             }
         } catch {
@@ -263,17 +288,19 @@ export const PetSitterOnboarding = () => {
                 </button>
             </div>
 
-            <div className="flex-1 w-full flex flex-col items-center py-6 px-4 sm:px-6 lg:px-8">
-                <div className="w-full max-w-3xl flex flex-col h-full">
+            <div className="flex-1 min-h-0 overflow-y-auto w-full flex flex-col items-center py-6 px-4 sm:px-6 lg:px-8">
+                <div className="w-full max-w-3xl flex flex-col">
                     
                     {/* Header & Progress */}
                     <div className="mb-3 text-center shrink-0">
                         <HeartHandshake className="mx-auto h-12 w-12 text-orange-500" />
                         <h2 className=" text-3xl font-extrabold text-gray-900">
-                            Torne-se um Herói
+                            {refusal ? 'Corrija sua candidatura' : 'Torne-se um Herói'}
                         </h2>
                         <p className="mt-2 text-sm text-gray-600">
-                            Complete as etapas abaixo para fazer parte da nossa rede de anfitriões.
+                            {refusal
+                                ? 'Suas respostas continuam aqui. Ajuste o que for preciso e envie de novo.'
+                                : 'Complete as etapas abaixo para fazer parte da nossa rede de anfitriões.'}
                         </p>
                     </div>
 
@@ -287,6 +314,16 @@ export const PetSitterOnboarding = () => {
                             <span className={currentStep >= 3 ? 'text-[var(--color-primary-700)]' : 'text-gray-600'}>Escola</span>
                         </div>
                     </div>
+
+                    {refusal && (
+                        <div role="status" className="mb-4 shrink-0 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
+                            <h3 className="flex items-center gap-2 font-bold">
+                                <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
+                                Sua candidatura não foi aprovada
+                            </h3>
+                            <p className="mt-1 max-h-32 overflow-y-auto whitespace-pre-line break-words text-sm">{refusal}</p>
+                        </div>
+                    )}
 
                     {/* Form Wrapper */}
                     <div className="bg-white py-8 px-6 shadow-xl rounded-2xl border border-gray-100 sm:px-10 max-h-[70vh] overflow-y-auto">

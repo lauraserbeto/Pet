@@ -4,6 +4,7 @@ const AppError = require("../utils/AppError");
 const { listUsersQuery } = require("../schemas/userSchemas");
 const {
   SubmitSitterEvaluationUseCase,
+  GetOwnSitterEvaluationUseCase,
   ReviewSitterEvaluationUseCase,
 } = require("../useCases/users/SitterEvaluationUseCases");
 const setUserActiveUseCase = require("../useCases/users/SetUserActiveUseCase");
@@ -156,6 +157,19 @@ class UserController {
       return res
         .status(201)
         .json({ message: "Avaliação enviada com sucesso", evaluation });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  // Candidatura mais recente do pet sitter autenticado
+  async getOwnEvaluation(req, res, next) {
+    try {
+      const evaluation = await new GetOwnSitterEvaluationUseCase().execute({
+        userId: req.userId,
+        userRole: req.userRole,
+      });
+      return res.status(200).json({ evaluation });
     } catch (error) {
       return next(error);
     }

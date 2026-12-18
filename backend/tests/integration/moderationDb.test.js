@@ -4,6 +4,7 @@ process.env.FRONTEND_URL ||= "http://localhost:5173";
 // E-11 / AUD-15 / DEC-D — moderação de parceiros e candidaturas de Pet Sitter
 // com PostgreSQL real: transições, aprovação do sitter só pela avaliação,
 // candidatura única, revisão só de PENDING e decisões concorrentes.
+const { GetOwnSitterEvaluationUseCase } = require("../../src/useCases/users/SitterEvaluationUseCases");
 const { test, before, beforeEach, after } = require("node:test");
 const assert = require("node:assert/strict");
 const jwt = require("jsonwebtoken");
@@ -226,4 +227,32 @@ test("E-11 DB: envios simultâneos criam uma única candidatura pendente", { ski
     await prisma.sitterEvaluation.count({ where: { user_id: partnerUser.id, status: "PENDING" } }),
     1,
   );
+});
+
+test("Pet sitter consulta só a própria candidatura, a mais recente, com o motivo", { skip }, async () => {
+  const suffix = Date.now();
+  const create = (n) =>
+    prisma.user.create({
+      data: { role_id: 4, full_name: "Sitter QA", email: `own-${suffix}-${n}@petplus.test` },
+    });
+  const [mine, other] = [await create(1), await create(2)];
+  const evaluation = (user_id, feedback, day) =>
+    prisma.sitterEvaluation.create({
+      data: {
+        user_id,
+        feedback,
+        experience_details: "{}",
+        status: "REJECTED",
+        created_at: new Date(Date.UTC(2026, 10, day)),
+      },
+    });
+  await evaluation(mine.id, "primeira", 1);
+  await evaluation(mine.id, "segunda", 2);
+  await evaluation(other.id, "de outra pessoa", 3);
+
+  const useCase = new GetOwnSitterEvaluationUseCase();
+  const result = await useCase.execute({ userId: mine.id, userRole: 4 });
+  assert.equal(result.feedback, "segunda");
+  assert.equal("user_id" in result, false);
+  await assert.rejects(useCase.execute({ userId: mine.id, userRole: 2 }), { statusCode: 403 });
 });

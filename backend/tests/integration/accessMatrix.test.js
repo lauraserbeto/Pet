@@ -56,6 +56,7 @@ const ROUTES = [
   ['get', `/reviews/mine?product_id=${ID}&order_id=${ID}`, [TUTOR]],
   ['post', '/cart/items', [TUTOR], { product_id: ID, quantity: 1 }],
   ['post', '/cart/merge', [TUTOR], { items: [{ product_id: ID, quantity: 1 }] }],
+  ['get', '/users/me/evaluations', [SITTER]],
   ['post', '/users/me/evaluations', [SITTER], { experience_details: 'x' }],
 ];
 
