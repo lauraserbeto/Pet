@@ -1,174 +1,126 @@
 <div align="center">
   <img width="100%" alt="Pet+ Banner" src="https://github.com/user-attachments/assets/42799674-3f05-47d7-ab21-9628e018d885" />
 
-  # 🐾 Pet+ | Ecossistema & Marketplace Pet
+  # 🐾 Pet+
 
-  **Uma plataforma SaaS ponta a ponta projetada para conectar tutores de pets a uma rede qualificada de prestadores de serviços e lojistas.**
+  **Plataforma web que reúne loja de produtos, hospedagem e pet sitters para tutores de animais.**
 
-  [![Deploy Vercel](https://img.shields.io/badge/Vercel-Deployed-000000?style=for-the-badge&logo=vercel)](https://petplus.vercel.app/)
-  [![Swagger Docs](https://img.shields.io/badge/Swagger-API_Docs-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)](https://api-petplus.up.railway.app/api-docs/swagger)
-  ![Railway Hosted](https://img.shields.io/badge/Railway-Hosted-0B0D0E?style=for-the-badge&logo=railway)
+  [![Site](https://img.shields.io/badge/Site-petplus.vercel.app-000000?style=for-the-badge&logo=vercel)](https://petplus.vercel.app/)
+  [![API](https://img.shields.io/badge/API-Swagger-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)](https://api-petplus.up.railway.app/api-docs)
 </div>
 
 ---
 
-## 📖 Sobre o Projeto
+> **Projeto acadêmico.** Trabalho do curso de Engenharia de Software da UniEVANGÉLICA. Não é um serviço comercial: os pagamentos são simulados ou feitos no ambiente de teste do Mercado Pago, e nenhum valor real é cobrado. Parte dos cadastros do site pode ser de demonstração.
 
-O **Pet+** vai além de um simples e-commerce. É um ecossistema completo e centralizado para o mundo pet. A plataforma atende às diferentes necessidades dos animais e de seus tutores, permitindo desde a compra de produtos rotineiros até a contratação de serviços de alto nível de confiança, como hospedagem e cuidados domiciliares.
+## O que está implementado
 
-### ✨ Principais Implementações
-- 🛍️ **Marketplace Integrado:** Compra e venda de produtos pet através de lojistas cadastrados.
-- 🏨 **Booking de Serviços:** Agendamento simplificado de Hotéis, Daycare e Pet Sitters.
-- 🔐 **Sistema Multi-Tenant:** Arquitetura robusta de Role-Based Access Control (RBAC) para diferentes perfis de usuários.
-- 📍 **Automação de Endereços:** Integração com ViaCEP para preenchimento ágil durante os cadastros, com validação server-side e endereço principal por usuário.
-- 🛒 **Carrinho Persistente:** Funciona offline (anônimo, via localStorage) e sincroniza com o servidor ao logar. Inclui snapshot de preço, validação de estoque e limites configuráveis.
-- ❤️ **Favoritos Polimórficos:** Tutores podem favoritar produtos, hotéis ou pet sitters em uma única tabela, com idempotência e validação de tipo.
-- 👤 **Visão do Tutor End-to-End:** Perfil (com foto em base64), endereços, pets, favoritos e carrinho integrados com formulários validados via Zod + React Hook Form.
+| Módulo | Situação | O que faz |
+|:---|:---|:---|
+| Acesso e cadastro | Implementado | Cadastro por perfil, login, recuperação de senha por e-mail, validação de CPF e CNPJ, aceite dos termos com data e versão |
+| Moderação | Implementado | Aprovação e recusa com motivo, correção e reenvio do cadastro, candidatura do pet sitter, desativação de contas |
+| Área do tutor | Implementado | Pets, endereços, favoritos, foto e dados pessoais |
+| Loja e carrinho | Implementado | Catálogo, estoque, carrinho antes e depois do login |
+| Pedidos | Implementado | Um pedido por loja, baixa de estoque na mesma transação, acompanhamento por tutor e lojista, comprovante |
+| Serviços e agendamentos | Implementado | Serviços de hotéis e pet sitters, preço calculado no servidor, conflito de horário, agenda do parceiro |
+| Avaliações | Implementado | Somente de compras e atendimentos concluídos |
+| Avisos no site | Implementado | Mudanças de pedidos e agendamentos |
+| Pagamento de pedidos | Parcial | Simulado ou Mercado Pago em ambiente de teste. Estorno no Mercado Pago é manual |
+| Pagamento de agendamentos | Parcial | Antecipado e estorno integral, ambos simulados |
+| Privacidade | Parcial | Termos, política e aceite. Exclusão da conta e cópia dos dados dependem da equipe |
 
----
+**Ainda não existe:** cobrança real, repasse a parceiros, cálculo de frete, controle de vagas de hotel, cancelamento de pedido pelo tutor e confirmação do CNPJ em órgão oficial.
 
-## 🚀 Tecnologias e Ferramentas
+## Perfis de acesso
 
-A aplicação foi construída visando performance, escalabilidade e uma excelente experiência de usuário (UI/UX), utilizando uma stack moderna:
-
-### Tech Stack Visual
-<div align="center">
-  <a href="https://skillicons.dev">
-    <img src="https://skillicons.dev/icons?i=react,vite,ts,tailwind,nodejs,express,prisma,postgres,vercel,figma,github" alt="Tecnologias Utilizadas" />
-  </a>
-</div>
-
-### 🖥️ Frontend
-* **Core:** [React 18](https://reactjs.org/) + [Vite](https://vitejs.dev/) + TypeScript
-* **Estado remoto:** [TanStack Query](https://tanstack.com/query) (cache, refetch, optimistic updates)
-* **Estado global:** Context API (`AuthContext`, `FavoritesContext`, `CartContext`)
-* **Formulários:** [React Hook Form](https://react-hook-form.com/) + [Zod](https://zod.dev/) + `@hookform/resolvers`
-* **Styling & UI:** [Tailwind CSS v4](https://tailwindcss.com/) + [Radix UI](https://www.radix-ui.com/)
-* **Animações:** [Framer Motion](https://www.framer.com/motion/) + [GSAP](https://gsap.com/)
-* **Ecosystem:** Sonner (Toasts), Lucide React
-* **Hospedagem:** [Vercel](https://vercel.com/)
-
-### ⚙️ Backend
-* **Core:** [Node.js](https://nodejs.org/) + Express
-* **Banco de Dados:** [PostgreSQL](https://www.postgresql.org/) (via [Railway](https://railway.com/))
-* **ORM:** [Prisma](https://www.prisma.io/)
-* **Validação:** [Zod](https://zod.dev/) via middleware `validate({ body?, query?, params? })`
-* **Tratamento de erros:** `AppError` + `errorHandler` central com shape padronizado
-* **Segurança:** JWT, BcryptJS, Middlewares de RBAC customizados
-* **Documentação:** [Swagger](https://swagger.io/) (OpenAPI 3.0) — gerado automaticamente via JSDoc nas rotas
-
----
-
-## 👥 Perfis de Acesso (RBAC)
-
-O sistema adapta as permissões e a interface de acordo com o nível de acesso do usuário autenticado:
-
-| Perfil | Descrição e Permissões |
+| Perfil | O que pode fazer |
 |:---|:---|
-| 👑 **Admin** | Gestão central da plataforma, aprovação de parceiros e moderação. |
-| 🏪 **Lojista** | Gestão do catálogo de produtos, controle de estoque e acompanhamento de vendas. |
-| 🏨 **Hotel** | Administração de vagas, infraestrutura (daycare/hospedagem) e reservas. |
-| 🐕 **Pet Sitter** | Criação de perfil profissional, gestão de serviços de passeio e cuidados domiciliares. |
-| 👤 **Tutor** | Cliente final. Acesso ao marketplace, agendamento de serviços e gestão de seus pets. |
+| Administrador | Analisar parceiros e candidaturas, consultar usuários e indicadores, desativar contas |
+| Lojista | Gerir os próprios produtos e os pedidos recebidos |
+| Hotel | Gerir os próprios serviços, a política de cobrança e a agenda |
+| Pet sitter | O mesmo do hotel, depois da candidatura aprovada |
+| Tutor | Comprar, agendar, avaliar e gerir os próprios pets |
 
----
+As regras são conferidas na API a cada requisição, pelo perfil e pelo dono do recurso. Parceiros só operam com o cadastro aprovado.
 
-## 🔌 Integrações de API
+## Tecnologias
 
-- 🟢 **Ativas:** Integração com **[ViaCEP](https://viacep.com.br/)** para busca automatizada de endereços no onboarding.
-- 🟡 **Em Breve:** Integração com **[Brasil API](https://brasilapi.com.br/)** para validação rigorosa e em tempo real de CPFs e CNPJs de parceiros na entrada da plataforma.
+- **Site:** React 18, TypeScript, Vite, Tailwind CSS 4, Radix UI, React Router 7, TanStack Query, React Hook Form e Zod
+- **API:** Node.js, Express 5, Prisma, Zod, JWT e bcryptjs
+- **Banco:** PostgreSQL
+- **Hospedagem:** Vercel (site) e Railway (API e banco)
+- **Integrações:** ViaCEP, Resend, Mercado Pago em teste (opcional) e Sentry (opcional)
+- **Testes:** node:test e Supertest na API, Vitest no site e Playwright no navegador
 
----
+## Como executar
 
-## 🛠️ Como Executar o Projeto Localmente
+Requisitos: [Node.js](https://nodejs.org/) 24 com npm 11, [Git](https://git-scm.com/) e um [PostgreSQL](https://www.postgresql.org/) local.
 
-### 1. Pré-requisitos
-Certifique-se de ter instalado em sua máquina:
-- [Node.js](https://nodejs.org/en/) 24 LTS (versão validada em `.nvmrc`: 24.22.3) e npm 11 (validado: 11.19.1).
-- [Git](https://git-scm.com/)
-- Um banco de dados [PostgreSQL](https://www.postgresql.org/) rodando (local ou na nuvem).
-
-Instalação por lockfile, imagem Docker, política da auditoria e preparação de release estão no [runbook de deploy](docs/runbooks/deploy-reprodutivel.md). O build do backend usa somente o contexto `backend`, sem arquivos `.env`. As configurações publicadas na Railway/Vercel precisam ser conferidas antes do release.
-
-### 2. Clonando o Repositório
 ```bash
-git clone [https://github.com/lauraserbeto/Pet.git](https://github.com/lauraserbeto/Pet.git)
+git clone https://github.com/lauraserbeto/Pet.git
 cd Pet
 ```
 
-### 2. Configuração do Backend
+### API
+
+Crie `backend/.env` a partir de `backend/.env.example`.
+
+| Variável | Uso |
+|:---|:---|
+| `DATABASE_URL` | Conexão com o PostgreSQL |
+| `JWT_SECRET` | Texto aleatório com 32 caracteres ou mais |
+| `FRONTEND_URL` | Endereço do site, por exemplo `http://localhost:5173` |
+| `RESEND_API_KEY` e `EMAIL_FROM` | Envio de e-mails; obrigatórias em produção |
+| `MERCADO_PAGO_ENABLED` | `false` usa o pagamento simulado |
+
 ```bash
 cd backend
 npm ci
-```
-- Crie um arquivo `.env` baseado no `.env.example`.
-- Certifique-se de configurar a `DATABASE_URL` corretamente (local ou Railway).
-- Aplique as migrations versionadas e gere o Prisma Client:
-```bash
 npx prisma migrate deploy
 npx prisma generate
-```
-> Em bancos já existentes que foram provisionados via `prisma db push`, registre o baseline uma única vez com `npx prisma migrate resolve --applied 20260901000000_init_baseline` antes do primeiro `migrate deploy`.
-
-- Inicie o servidor:
-```bash
+npx prisma db seed
 npm start
 ```
-- A API estará disponível em `http://localhost:3000` e a documentação interativa (Swagger) em `/api-docs`.
 
----
+A API abre em `http://localhost:3000` e a documentação em `http://localhost:3000/api-docs`. O `seed` cria só os perfis de acesso.
 
-## 📚 Documentação da API (Swagger)
+Para ligar o Mercado Pago em teste, veja [a configuração](docs/Sprints/Sprint-3-Servicos-Agendamento/PGT-1-CONFIGURACAO.md).
 
-O projeto utiliza Swagger (OpenAPI 3.0) para documentação automática dos endpoints, permitindo testes interativos diretamente pelo navegador. A geração é feita por `swagger-jsdoc` a partir das anotações `@swagger` nas próprias rotas (`backend/src/routes/*.js`) — novos endpoints aparecem no Swagger sem configuração adicional.
+### Site
 
-- **Local:** [http://localhost:3000/api-docs](http://localhost:3000/api-docs)
-- **Produção:** [https://api-petplus.up.railway.app/api-docs](https://api-petplus.up.railway.app/api-docs)
+Crie `frontend/.env.local` com `VITE_API_URL="http://localhost:3000/api/v1"`.
 
-### 📋 Documentação adicional
-
-Documentação técnica detalhada por área em `docs/`:
-
-- **[Especificação da Visão do Tutor](docs/visao-tutor-spec.md)** — hand-off completo da integração frontend × backend dos fluxos do Tutor (Perfil, Endereços, Pets, Favoritos, Carrinho)
-- [Arquitetura do Backend](docs/backend/01-arquitetura.md)
-- [Banco de Dados](docs/backend/02-banco-de-dados.md)
-- [Endpoints da API](docs/backend/03-api-endpoints.md)
-- [Segurança e Testes](docs/backend/04-seguranca-e-testes.md)
-- [Arquitetura do Frontend](docs/frontend/01-arquitetura.md)
-- [Visão geral funcional](docs/funcional/01-visao-geral.md)
-- [Perfis de usuário](docs/funcional/02-perfis-de-usuario.md)
-- [Regras de negócio](docs/funcional/03-regras-de-negocio.md)
-- [Plano de integração com checklist](integration-plan/tutor-integration-plan.md)
-
----
-
-### 3. Configuração do Frontend
 ```bash
-cd ../frontend
+cd frontend
 npm ci
 npm run dev
 ```
-- O frontend estará disponível em `http://localhost:5173`.
 
----
+O site abre em `http://localhost:5173`.
 
-## 🔐 Variáveis de Ambiente
+## Testes
 
-### Backend (`/backend/.env`)
-```env
-DATABASE_URL="postgresql://user:password@host:port/database" # URL do PostgreSQL (Local ou Railway)
-JWT_SECRET="sua_chave_secreta_aqui"
-FRONTEND_URL="http://localhost:5173"
-PORT=3000
-```
+| Onde | Comando |
+|:---|:---|
+| API | `npm test` em `backend` |
+| API com cobertura | `npm run test:coverage` em `backend` |
+| Site | `npm test` em `frontend` |
+| Site com cobertura | `npm run test:coverage` em `frontend` |
+| Navegador, com API e banco | `./scripts/e2e-full.sh` na raiz |
 
-Procedimento de rotação de `DATABASE_URL` e `JWT_SECRET` no Railway:
-[`docs/runbooks/rotacao-segredos-railway.md`](docs/runbooks/rotacao-segredos-railway.md).
+Os testes com banco só rodam com `RUN_DB_INTEGRATION_TESTS=true` e um PostgreSQL local cujo nome contenha `test`, porque apagam as tabelas. O GitHub Actions roda tudo a cada pull request para a `main`.
 
-### Frontend (`/frontend/.env.local`)
-```env
-VITE_API_URL="http://localhost:3000/api/v1"
-```
+## Documentação
+
+- [Arquitetura da API](docs/backend/01-arquitetura.md)
+- [Banco de dados](docs/backend/02-banco-de-dados.md)
+- [Endpoints](docs/backend/03-api-endpoints.md)
+- [Segurança e testes](docs/backend/04-seguranca-e-testes.md)
+- [Arquitetura do site](docs/frontend/01-arquitetura.md)
+- [Regras de negócio](docs/funcional/03-regras-de-negocio.md)
+- [Deploy](docs/runbooks/deploy-reprodutivel.md) e [rotação de segredos](docs/runbooks/rotacao-segredos-railway.md)
+
+Os documentos em `docs/Sprints` são registros de cada etapa e podem descrever versões anteriores.
 
 ---
 
