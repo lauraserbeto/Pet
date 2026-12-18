@@ -8,6 +8,14 @@
 // - Preserva campo `refund` quando presente (estorno da PAG-2)
 
 const { toPublicProvider } = require("./publicProvider");
+const { APPOINTMENT_STATUS } = require("../constants/appointmentStatus");
+
+// Telefone e endereço do pet sitter são pessoais: só saem com o atendimento
+// confirmado. Lojas e hotéis já publicam o contato no próprio perfil.
+const CONTACT_STATUSES = [
+  APPOINTMENT_STATUS.CONFIRMED,
+  APPOINTMENT_STATUS.COMPLETED,
+];
 
 /** Converte Decimal/string para número; null fica null. */
 function asNumber(value) {
@@ -94,7 +102,7 @@ function formatAppointment(appointment) {
   // Provider — remove campos sensíveis
   if (appointment.provider) {
     const publicProvider = toPublicProvider(appointment.provider, {
-      bookedContact: true,
+      bookedContact: CONTACT_STATUSES.includes(appointment.status),
     });
     result.provider = {
       ...publicProvider,

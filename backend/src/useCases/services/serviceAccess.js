@@ -1,6 +1,6 @@
 const prisma = require('../../config/database');
 const AppError = require('../../utils/AppError');
-const { PROVIDER_STATUS } = require('../../constants/providerStatus');
+const { OPERATIONAL_PROVIDER_SELECT, assertOperationalProvider } = require('../providers/providerAccess');
 const { SERVICE_CATEGORIES } = require('../../schemas/serviceSchemas');
 
 const SERVICE_PROVIDER_ROLES = Object.freeze({
@@ -27,8 +27,7 @@ async function findApprovedServiceProvider({ userId, userRole, providerRepositor
     where: { user_id: userId },
     select: {
       id: true,
-      status: true,
-      user: { select: { role_id: true } },
+      ...OPERATIONAL_PROVIDER_SELECT,
     },
   });
 
@@ -36,11 +35,10 @@ async function findApprovedServiceProvider({ userId, userRole, providerRepositor
     throw AppError.forbidden('Perfil de parceiro não encontrado para este usuário.');
   }
 
-  if (provider.status !== PROVIDER_STATUS.APPROVED) {
-    throw AppError.forbidden('Apenas parceiros aprovados podem gerenciar serviços.');
-  }
-
-  return provider;
+  // RNE-010: cadastro aprovado, conta ativa e, no Pet Sitter, candidatura aprovada.
+  return assertOperationalProvider(provider, {
+    message: 'Apenas parceiros aprovados podem gerenciar serviços.',
+  });
 }
 
 function toNumber(value) {

@@ -1,5 +1,6 @@
 const prisma = require('../../config/database');
 const AppError = require('../../utils/AppError');
+const { withPublicAuthor } = require('../../utils/publicAuthor');
 const { ORDER_STATUS } = require('../../constants/orderStatus');
 const { APPOINTMENT_STATUS } = require('../../constants/appointmentStatus');
 
@@ -111,7 +112,7 @@ class CreateReviewUseCase {
         },
       });
 
-      return review;
+      return withPublicAuthor(review);
     } catch (error) {
       if (error?.code === 'P2002') {
         const msg = order_id

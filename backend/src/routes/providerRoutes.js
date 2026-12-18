@@ -5,6 +5,7 @@ const OrderController = require("../controllers/OrderController");
 const authMiddleware = require("../middlewares/authMiddleware");
 const adminMiddleware = require("../middlewares/adminMiddleware");
 const providerMiddleware = require("../middlewares/providerMiddleware");
+const approvedPartnerMiddleware = require("../middlewares/approvedPartnerMiddleware");
 const validate = require("../middlewares/validate");
 
 /**
@@ -92,7 +93,12 @@ const {
  *       403:
  *         description: Acesso restrito a parceiros cadastrados
  */
-router.get("/orders", authMiddleware, OrderController.listReceived);
+router.get(
+  "/orders",
+  authMiddleware,
+  approvedPartnerMiddleware,
+  OrderController.listReceived,
+);
 
 /**
  * @swagger

@@ -1,5 +1,6 @@
 const prisma = require('../../config/database');
 const AppError = require('../../utils/AppError');
+const { withPublicAuthor } = require('../../utils/publicAuthor');
 const { ReviewRepository, reviewTargetWhere } = require('../../repositories/ReviewRepository');
 
 // Campos públicos do autor — nunca expor password_hash nem document.
@@ -29,14 +30,14 @@ class ListReviewsUseCase {
       }),
     ]);
 
-    return { data: reviews, total, page, limit, totalPages: Math.ceil(total / limit) };
+    return { data: reviews.map(withPublicAuthor), total, page, limit, totalPages: Math.ceil(total / limit) };
   }
 
   summary(target) { return new ReviewRepository({ db: this.db }).summary(target); }
 
   async mine({ userId, userRole, ...origin }) {
     if (userRole !== 5) throw AppError.forbidden('Apenas tutores podem consultar suas avaliações.');
-    return this.db.review.findFirst({ where: { author_id: userId, ...origin }, include: { author: { select: AUTHOR_SELECT } } });
+    return withPublicAuthor(await this.db.review.findFirst({ where: { author_id: userId, ...origin }, include: { author: { select: AUTHOR_SELECT } } }));
   }
 }
 

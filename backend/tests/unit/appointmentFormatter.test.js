@@ -162,3 +162,17 @@ test("formatAppointments lida com array vazio ou nulo com segurança", () => {
   assert.deepEqual(formatAppointments(undefined), []);
   assert.equal(formatAppointment(null), null);
 });
+
+test("telefone e endereço do pet sitter só saem com o atendimento confirmado", () => {
+  const contact = { phone: "(11) 90000-0000", zip_code: "01001000", address_line: "Rua A, 1" };
+  const provider = (role_id) => ({ id: "p1", business_name: "Parceiro", ...contact, user: { role_id } });
+  const format = (status, role_id) =>
+    formatAppointment({ id: "a1", total_price: "10", status, provider: provider(role_id) }).provider;
+
+  for (const status of ["PENDENTE", "AGUARDANDO_CONFIRMACAO", "RECUSADO", "CANCELADO"])
+    for (const field of Object.keys(contact)) assert.equal(field in format(status, 4), false, status);
+  for (const status of ["CONFIRMADO", "CONCLUIDO"])
+    assert.equal(format(status, 4).phone, contact.phone);
+  // Hotel publica o contato no próprio perfil.
+  assert.equal(format("PENDENTE", 3).phone, contact.phone);
+});

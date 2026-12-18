@@ -3,6 +3,7 @@ const router = express.Router();
 const OrderController = require('../controllers/OrderController');
 const PaymentController = require('../controllers/PaymentController');
 const authMiddleware = require('../middlewares/authMiddleware');
+const approvedPartnerMiddleware = require('../middlewares/approvedPartnerMiddleware');
 const validate = require('../middlewares/validate');
 const { orderIdParamsSchema, orderStatusParamsSchema, createOrderSchema } = require('../schemas/orderSchemas');
 
@@ -202,7 +203,7 @@ router.get('/', OrderController.listMine);
  *       403:
  *         description: Acesso restrito a parceiros cadastrados
  */
-router.get('/received', OrderController.listReceived);
+router.get('/received', approvedPartnerMiddleware, OrderController.listReceived);
 
 /**
  * @swagger
@@ -247,6 +248,6 @@ router.get('/received', OrderController.listReceived);
  *       422:
  *         description: Status inválido ou transição não permitida
  */
-router.patch('/:id/status', validate({ params: orderStatusParamsSchema }), OrderController.updateStatus);
+router.patch('/:id/status', approvedPartnerMiddleware, validate({ params: orderStatusParamsSchema }), OrderController.updateStatus);
 
 module.exports = router;

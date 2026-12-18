@@ -13,7 +13,6 @@ const PRODUCT_DETAILS_INCLUDE = {
       created_at: true,
       user: {
         select: {
-          full_name: true,
           avatar_url: true,
         }
       }
