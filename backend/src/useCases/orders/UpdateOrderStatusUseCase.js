@@ -1,6 +1,7 @@
 const prisma = require("../../config/database");
 const AppError = require("../../utils/AppError");
 const { formatOrder } = require("../../utils/orderFormatter");
+const { restockItems } = require("../../utils/orderStock");
 const {
   lockOrder,
   orderConcurrencyError,
@@ -93,25 +94,7 @@ class UpdateOrderStatusUseCase {
               "O estado do pedido mudou durante a atualização.",
             );
           if (target === ORDER_STATUS.CANCELLED) {
-            const quantities = new Map();
-            for (const item of current.items) {
-              if (!Number.isSafeInteger(item.quantity) || item.quantity <= 0)
-                throw AppError.conflict(
-                  "Os itens do pedido precisam de conciliação antes do cancelamento.",
-                );
-              quantities.set(
-                item.product_id,
-                (quantities.get(item.product_id) || 0) + item.quantity,
-              );
-            }
-            for (const [id, quantity] of [...quantities].sort(([a], [b]) =>
-              a.localeCompare(b),
-            )) {
-              await tx.product.update({
-                where: { id },
-                data: { stock_quantity: { increment: quantity } },
-              });
-            }
+            await restockItems(tx, current.items);
           }
           return formatOrder(
             await tx.order.findUnique({

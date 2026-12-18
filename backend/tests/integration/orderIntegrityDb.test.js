@@ -13,6 +13,9 @@ const {
   CreatePaymentPreferenceUseCase,
 } = require("../../src/useCases/payments/CreatePaymentPreferenceUseCase");
 const {
+  CancelOrderUseCase,
+} = require("../../src/useCases/orders/CancelOrderUseCase");
+const {
   ProcessPaymentWebhookUseCase,
 } = require("../../src/useCases/payments/ProcessPaymentWebhookUseCase");
 const {
@@ -514,5 +517,139 @@ test(
       ).status,
       "REVIEW_REQUIRED",
     );
+  },
+);
+
+const tutorCancel = (ctx, authorization = ctx.authorization) =>
+  request(app)
+    .post(`/api/v1/orders/${ctx.order.id}/cancel`)
+    .set("Authorization", authorization);
+const cancelWith = (ctx, service, options = {}) =>
+  new CancelOrderUseCase({ gateway: service, ...options }).execute({
+    userId: ctx.tutor.id,
+    userRole: 5,
+    orderId: ctx.order.id,
+  });
+const attemptOf = (ctx) =>
+  prisma.paymentAttempt.findUnique({ where: { order_id: ctx.order.id } });
+
+test(
+  "Cancelamento do tutor: devolve o estoque uma vez, mesmo com pedidos simultâneos",
+  { skip },
+  async () => {
+    const ctx = await ordered();
+    assert.equal(await stock(ctx.product.id), 8);
+    const results = await Promise.all([tutorCancel(ctx), tutorCancel(ctx), tutorCancel(ctx)]);
+    for (const result of results) {
+      assert.equal(result.status, 200, JSON.stringify(result.body));
+      assert.equal(result.body.status, "CANCELADO");
+    }
+    assert.equal(await stock(ctx.product.id), 10);
+  },
+);
+test(
+  "Cancelamento do tutor: pedido alheio dá 404 e pedido pago dá 409, sem mexer no estoque",
+  { skip },
+  async () => {
+    const ctx = await ordered();
+    const other = await createAuthenticatedTutor();
+    assert.equal((await tutorCancel(ctx, other.authorization)).status, 404);
+    assert.equal((await pay(ctx)).status, 200);
+    assert.equal((await tutorCancel(ctx)).status, 409);
+    assert.equal((await state(ctx.order.id)).status, "PAGO");
+    assert.equal(await stock(ctx.product.id), 8);
+  },
+);
+test(
+  "Cancelamento do tutor: pagar e cancelar juntos têm um só vencedor",
+  { skip },
+  async () => {
+    const ctx = await ordered();
+    const [paid, cancelled] = await Promise.all([pay(ctx), tutorCancel(ctx)]);
+    assert.deepEqual([paid.status, cancelled.status].sort(), [200, 409]);
+    const won = cancelled.status === 200;
+    assert.equal((await state(ctx.order.id)).status, won ? "CANCELADO" : "PAGO");
+    assert.equal(await stock(ctx.product.id), won ? 10 : 8);
+  },
+);
+test(
+  "Cancelamento com Mercado Pago: sem pagamento, encerra o link antes de devolver o estoque",
+  { skip },
+  async () => {
+    const ctx = await ordered();
+    const { service } = await prepareGateway(ctx);
+    const calls = [];
+    service.searchPayments = async (id) => {
+      calls.push(["busca", id]);
+      return [{ status: "rejected" }, { status: "cancelled" }];
+    };
+    service.expirePreference = async (id) => calls.push(["encerra", id]);
+    const result = await cancelWith(ctx, service);
+    assert.equal(result.status, "CANCELADO");
+    assert.deepEqual(calls, [
+      ["busca", ctx.order.id],
+      ["encerra", "qa-preference"],
+      ["busca", ctx.order.id],
+    ]);
+    assert.equal(await stock(ctx.product.id), 10);
+    assert.equal((await attemptOf(ctx)).status, "CANCELLED");
+  },
+);
+test(
+  "Cancelamento com Mercado Pago: pagamento encontrado, antes ou depois de encerrar o link, impede",
+  { skip },
+  async () => {
+    const ctx = await ordered();
+    const { service } = await prepareGateway(ctx);
+    service.expirePreference = async () => {};
+    for (const status of ["approved", "pending", "in_process", "authorized", "refunded"]) {
+      service.searchPayments = async () => [{ status }];
+      await assert.rejects(cancelWith(ctx, service), { statusCode: 409, code: "PAYMENT_FOUND" });
+    }
+    let searches = 0;
+    service.searchPayments = async () => (searches++ ? [{ status: "approved" }] : []);
+    await assert.rejects(cancelWith(ctx, service), { code: "PAYMENT_FOUND" });
+    assert.equal((await state(ctx.order.id)).status, "AGUARDANDO_PAGAMENTO");
+    assert.equal(await stock(ctx.product.id), 8);
+  },
+);
+test(
+  "Cancelamento com Mercado Pago: falha do provedor ou link em geração não cancela",
+  { skip },
+  async () => {
+    const ctx = await ordered();
+    const { service } = await prepareGateway(ctx);
+    service.searchPayments = async () => [];
+    service.expirePreference = async () => {
+      throw Error("fora do ar");
+    };
+    await assert.rejects(cancelWith(ctx, service), /fora do ar/);
+    service.expirePreference = async () => {};
+    await prisma.paymentAttempt.update({
+      where: { order_id: ctx.order.id },
+      data: { preference_id: null, checkout_url: null },
+    });
+    await assert.rejects(cancelWith(ctx, service), { statusCode: 409 });
+    assert.equal((await state(ctx.order.id)).status, "AGUARDANDO_PAGAMENTO");
+    assert.equal(await stock(ctx.product.id), 8);
+    // Passado o prazo, a tentativa que nunca gerou link não prende o pedido.
+    const later = () => Date.now() + 61_000;
+    assert.equal((await cancelWith(ctx, service, { now: later })).status, "CANCELADO");
+    assert.equal(await stock(ctx.product.id), 10);
+  },
+);
+test(
+  "Cancelamento com Mercado Pago: aprovação tardia não reabre o pedido e fica para conciliação",
+  { skip },
+  async () => {
+    const ctx = await ordered();
+    const remote = await prepareGateway(ctx);
+    remote.service.searchPayments = async () => [];
+    remote.service.expirePreference = async () => {};
+    await cancelWith(ctx, remote.service);
+    await remote.notify();
+    assert.equal((await state(ctx.order.id)).status, "CANCELADO");
+    assert.equal(await stock(ctx.product.id), 10);
+    assert.equal((await attemptOf(ctx)).status, "REVIEW_REQUIRED");
   },
 );

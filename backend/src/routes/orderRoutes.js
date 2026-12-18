@@ -103,6 +103,39 @@ router.post(
 
 /**
  * @swagger
+ * /api/v1/orders/{orderId}/cancel:
+ *   post:
+ *     summary: Cancela um pedido próprio ainda não pago e devolve o estoque
+ *     tags: [Orders]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: orderId
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     responses:
+ *       200:
+ *         description: Pedido cancelado; repetir a chamada não altera o estoque
+ *       403:
+ *         description: Acesso restrito a tutores
+ *       404:
+ *         description: Pedido não encontrado para o usuário autenticado
+ *       409:
+ *         description: Pedido já pago ou com pagamento em andamento no Mercado Pago
+ *       502:
+ *         description: Mercado Pago não respondeu; nada foi cancelado
+ */
+router.post(
+  '/:orderId/cancel',
+  validate({ params: orderIdParamsSchema }),
+  PaymentController.cancel
+);
+
+/**
+ * @swagger
  * /api/v1/orders:
  *   get:
  *     summary: Lista os pedidos do tutor autenticado

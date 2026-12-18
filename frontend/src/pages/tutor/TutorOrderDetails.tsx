@@ -8,6 +8,7 @@ import { OrderPayment } from "../../components/orders/OrderPayment";
 import { OrderReviews } from "../../components/orders/OrderReviews";
 import { SituationBanner } from "../../components/ui/situation-banner";
 import { OrderSteps } from "../../components/orders/OrderSteps";
+import { TutorCancelOrder } from "../../components/orders/TutorCancelOrder";
 import { BackLink } from "../../components/ui/back-link";
 import { Button } from "../../components/ui/button";
 import { HamsterLoader } from "../../components/ui/HamsterLoader";
@@ -82,6 +83,7 @@ function Details({ order }: { order: Order }) {
             <OrderSteps status={order.status} />
           </div>
         )}
+        <TutorCancelOrder order={order} />
       </section>
 
       <div className="grid gap-5 md:grid-cols-2">

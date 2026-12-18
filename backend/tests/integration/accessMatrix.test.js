@@ -46,6 +46,7 @@ const ROUTES = [
   ['delete', `/users/me/pets/${ID}`, [TUTOR]],
   ['post', '/orders', [TUTOR], { address_id: ID }],
   ['post', `/orders/${ID}/pay`, [TUTOR]],
+  ['post', `/orders/${ID}/cancel`, [TUTOR]],
   ['post', `/orders/${ID}/payment-preference`, [TUTOR]],
   ['get', `/orders/${ID}/payment-status`, [TUTOR]],
   ['get', `/orders/${ID}/receipt`, [TUTOR]],

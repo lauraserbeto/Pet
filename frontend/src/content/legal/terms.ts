@@ -81,9 +81,9 @@ O Pet+ não cobra taxa, não retém comissão e não repassa valores a parceiros
 • Uma solicitação com pagamento antecipado que não foi paga até o início pode ser encerrada pelos dois.
 
 **Pedidos**:
-• A loja pode cancelar antes do envio, e os itens voltam ao estoque;
-• Pedidos com pagamento iniciado no Mercado Pago não podem ser cancelados pelo site nesta versão;
-• O tutor ainda não tem a opção de cancelar um pedido.`,
+• O tutor pode cancelar enquanto o pedido não foi pago;
+• A loja pode cancelar antes do envio, exceto quando o pagamento foi iniciado no Mercado Pago;
+• No cancelamento, os itens voltam ao estoque da loja.`,
     },
     {
       id: "propriedade",

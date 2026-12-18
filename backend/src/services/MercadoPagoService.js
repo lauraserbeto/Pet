@@ -46,6 +46,31 @@ class MercadoPagoService {
     return new Payment(this.getClient()).get({ id });
   }
 
+  /** Pagamentos ligados ao pedido, do mais recente ao mais antigo. */
+  async searchPayments(orderId) {
+    const { results } = await new Payment(this.getClient()).search({
+      options: { external_reference: orderId, sort: 'date_created', criteria: 'desc' },
+    });
+    // Resposta fora do formato não prova que não houve pagamento.
+    if (!Array.isArray(results)) {
+      throw new AppError('Não foi possível conferir o pagamento no Mercado Pago.', 502, 'PAYMENT_GATEWAY_ERROR');
+    }
+    return results;
+  }
+
+  /** Encerra o link de pagamento: a janela de validade passa a terminar agora. */
+  expirePreference(id) {
+    const now = Date.now();
+    return new Preference(this.getClient()).update({
+      id,
+      updatePreferenceRequest: {
+        expires: true,
+        expiration_date_from: new Date(now - 24 * 60 * 60 * 1000).toISOString(),
+        expiration_date_to: new Date(now).toISOString(),
+      },
+    });
+  }
+
   verifySignature({ signature, requestId, paymentId }) {
     this.assertEnabled();
     if (!signature || !requestId || !paymentId) {

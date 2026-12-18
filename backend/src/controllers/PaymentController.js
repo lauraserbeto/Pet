@@ -1,6 +1,7 @@
 const { MERCADO_PAGO } = require('../config/env');
 const prisma = require('../config/database');
 const createPreference = require('../useCases/payments/CreatePaymentPreferenceUseCase');
+const cancelOrder = require('../useCases/orders/CancelOrderUseCase');
 const getReceipt = require('../useCases/payments/GetOrderReceiptUseCase');
 const processWebhook = require('../useCases/payments/ProcessPaymentWebhookUseCase');
 const { formatOrder } = require('../utils/orderFormatter');
@@ -42,6 +43,16 @@ class PaymentController {
       return res.json({ order: formatOrder(order), paymentStatus: order.payment_attempt?.status ?? null });
     } catch (error) {
       return next(error);
+    }
+  }
+
+  async cancel(req, res, next) {
+    try {
+      return res.json(await cancelOrder.execute({
+        userId: req.userId, userRole: req.userRole, orderId: req.params.orderId,
+      }));
+    } catch (error) {
+      return next(gatewayError(error));
     }
   }
 

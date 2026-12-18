@@ -81,6 +81,12 @@ class CreatePaymentPreferenceUseCase {
       throw new AppError('Link de pagamento inesperado.', 502, 'PAYMENT_GATEWAY_ERROR');
     }
 
+    // O pedido pode ter sido cancelado enquanto o link era gerado: não entregar.
+    const latest = await this.database.order.findFirst({ where: { id: order.id, customer_id: userId } });
+    if (latest?.status !== ORDER_STATUS.AWAITING_PAYMENT) {
+      throw AppError.conflict('Pedido não está aguardando pagamento.');
+    }
+
     // A primeira preferência persistida vence requisições simultâneas.
     await this.database.paymentAttempt.updateMany({
       where: { id: attempt.id, preference_id: null },

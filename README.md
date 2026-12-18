@@ -21,7 +21,7 @@
 | Moderação | Implementado | Aprovação e recusa com motivo, correção e reenvio do cadastro, candidatura do pet sitter, desativação de contas |
 | Área do tutor | Implementado | Pets, endereços, favoritos, foto e dados pessoais |
 | Loja e carrinho | Implementado | Catálogo, estoque, carrinho antes e depois do login |
-| Pedidos | Implementado | Um pedido por loja, baixa de estoque na mesma transação, acompanhamento por tutor e lojista, comprovante |
+| Pedidos | Implementado | Um pedido por loja, baixa de estoque na mesma transação, acompanhamento por tutor e lojista, cancelamento antes do pagamento, comprovante |
 | Serviços e agendamentos | Implementado | Serviços de hotéis e pet sitters, preço calculado no servidor, conflito de horário, agenda do parceiro |
 | Avaliações | Implementado | Somente de compras e atendimentos concluídos |
 | Avisos no site | Implementado | Mudanças de pedidos e agendamentos |
@@ -29,7 +29,7 @@
 | Pagamento de agendamentos | Parcial | Antecipado e estorno integral, ambos simulados |
 | Privacidade | Parcial | Termos, política e aceite. Exclusão da conta e cópia dos dados dependem da equipe |
 
-**Ainda não existe:** cobrança real, repasse a parceiros, cálculo de frete, controle de vagas de hotel, cancelamento de pedido pelo tutor e confirmação do CNPJ em órgão oficial.
+**Ainda não existe:** cobrança real, repasse a parceiros, cálculo de frete, controle de vagas de hotel e confirmação do CNPJ em órgão oficial.
 
 ## Perfis de acesso
 
