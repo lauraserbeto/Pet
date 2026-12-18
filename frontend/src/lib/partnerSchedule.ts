@@ -35,6 +35,14 @@ export function partnerCanTransition(
     item.payment?.status !== "APPROVED"
   )
     return false;
+  // Pré-pago que venceu sem pagamento: a única saída do parceiro é encerrar.
+  if (
+    target === "RECUSADO" &&
+    item.status === "PENDENTE" &&
+    item.payment_policy === "PRE_PAGO" &&
+    now >= start
+  )
+    return true;
   if (target === "CONFIRMADO" || target === "RECUSADO")
     return (
       (item.status === "PENDENTE" && item.payment_policy === "PRESENCIAL") ||
@@ -52,6 +60,12 @@ export function partnerSituation(
   const started = new Date(item.start_time).getTime() <= now;
   switch (item.status) {
     case "PENDENTE":
+      if (item.payment_policy === "PRE_PAGO" && started)
+        return {
+          tone: "ended",
+          title: "O tutor não pagou a tempo",
+          message: "O horário já começou. Recuse para encerrar a solicitação.",
+        };
       if (item.payment_policy === "PRE_PAGO")
         return {
           tone: "waiting",
