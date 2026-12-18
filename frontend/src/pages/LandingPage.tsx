@@ -395,53 +395,6 @@ function SectionHeader({
 }
 
 /* ═══════════════════════════════════════════════
-   COUNTDOWN TIMER
-   ═══════════════════════════════════════════════ */
-
-function CountdownTimer() {
-  const [time, setTime] = useState({ h: 5, m: 23, s: 47 });
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setTime((prev) => {
-        let { h, m, s } = prev;
-        s--;
-        if (s < 0) {
-          s = 59;
-          m--;
-        }
-        if (m < 0) {
-          m = 59;
-          h--;
-        }
-        if (h < 0) return { h: 5, m: 23, s: 47 };
-        return { h, m, s };
-      });
-    }, 1000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const pad = (n: number) => String(n).padStart(2, "0");
-
-  return (
-    <div className="flex items-center gap-2">
-      {[
-        { val: pad(time.h), label: "h" },
-        { val: pad(time.m), label: "m" },
-        { val: pad(time.s), label: "s" },
-      ].map((t, i) => (
-        <div key={t.label} className="flex items-center gap-2">
-          <div className="bg-white/20 backdrop-blur-sm rounded-lg px-2.5 py-1.5 min-w-[40px] text-center">
-            <span className="text-lg sm:text-xl font-bold font-mono text-white">{t.val}</span>
-          </div>
-          {i < 2 && <span className="text-white/60 font-bold text-lg">:</span>}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-/* ═══════════════════════════════════════════════
    HERO CAROUSEL
    ═══════════════════════════════════════════════ */
 
@@ -714,7 +667,6 @@ function HeroCarousel() {
    ═══════════════════════════════════════════════ */
 
 export default function LandingPage() {
-  const [newsletterEmail, setNewsletterEmail] = useState("");
   const [highlights, setHighlights] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -934,16 +886,6 @@ export default function LandingPage() {
               actionHref="/shopping"
             />
 
-            {/* Timer bar */}
-            {/* <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 mb-8 p-4 bg-gradient-to-r from-red-500 to-rose-600 rounded-2xl">
-            <div className="flex items-center gap-2">
-              <Clock className="h-5 w-5 text-white" />
-              <span className="text-sm font-semibold text-white">
-                Ofertas encerram em:
-              </span>
-            </div>
-            <CountdownTimer />
-          </div> */}
 
             <HorizontalCarousel>
               {loading ? (
