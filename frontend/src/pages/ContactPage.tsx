@@ -1,29 +1,15 @@
-import { useState, useEffect, type FormEvent } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Link } from "react-router";
-import { toast } from "sonner";
-import { CONTACT_EMAIL, PROJECT_REPOSITORY } from "../config/contact";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../components/ui/select";
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "../config/contact";
 import {
   ChevronRight,
   ArrowUp,
-  Mail,
-  Send,
   ChevronDown,
   PawPrint,
   HelpCircle,
-  User,
-  AtSign,
-  FileText,
-  MessageSquare,
-  ExternalLink,
   GraduationCap,
+  Instagram,
 } from "lucide-react";
 
 /* ═══════════════════════════════════════════════
@@ -59,19 +45,8 @@ const faqs = [
     id: "faq5",
     question: "Como reportar um problema com um serviço ou produto?",
     answer:
-      "Descreva o que aconteceu pelo canal indicado nesta página. Se ele for público, não escreva nome, e-mail, endereço nem outros dados pessoais. Não existe um botão de disputa nesta versão.",
+      "Descreva o que aconteceu por mensagem direta no Instagram @pet_plusbr. Não escreva dados pessoais nos comentários, que são públicos. Não existe um botão de disputa nesta versão.",
   },
-];
-
-const subjects = [
-  "Selecione o assunto",
-  "Dúvida sobre serviços",
-  "Problema com reserva",
-  "Reclamação",
-  "Sugestão",
-  "Quero ser Parceiro",
-  "Imprensa / Parcerias",
-  "Outro",
 ];
 
 /* ═══════════════════════════════════════════════
@@ -147,34 +122,33 @@ function FaqItem({
   );
 }
 
-/** Sem e-mail configurado, o canal da equipe é o repositório, que é público. */
-function RepositoryContact() {
+function InstagramContact() {
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-8">
       <div className="flex items-center gap-3 mb-4">
         <div className="p-2.5 rounded-xl bg-violet-50 text-violet-600">
-          <MessageSquare className="h-5 w-5" aria-hidden="true" />
+          <Instagram className="h-5 w-5" aria-hidden="true" />
         </div>
         <h2 className="text-lg sm:text-xl font-bold text-slate-900 font-[family-name:var(--font-display)]">
-          Fale com a equipe
+          Nosso Instagram
         </h2>
       </div>
       <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-        Dúvidas, sugestões e problemas podem ser enviados pela área “Issues” do projeto no GitHub.
-        É preciso ter uma conta lá.
+        Envie dúvidas, sugestões e problemas por mensagem direta para{" "}
+        <strong className="font-semibold text-slate-900">{INSTAGRAM_HANDLE}</strong>. Pedidos de
+        cópia ou exclusão dos seus dados também são feitos por lá.
       </p>
       <p className="mt-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 leading-relaxed">
-        Essa área é pública. Não escreva dados pessoais nem senhas. Para pedir a cópia ou a exclusão
-        dos seus dados, peça apenas que a equipe entre em contato.
+        Não escreva dados pessoais nos comentários, que são públicos, e nunca envie a sua senha.
       </p>
       <a
-        href={`${PROJECT_REPOSITORY}/issues`}
+        href={INSTAGRAM_URL}
         target="_blank"
         rel="noopener noreferrer"
         className="mt-5 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[var(--color-primary-500)] text-[var(--color-primary-950)] font-semibold text-sm shadow-sm hover:bg-[var(--color-primary-400)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-700)] focus-visible:ring-offset-2"
       >
-        <ExternalLink className="h-4 w-4" aria-hidden="true" />
-        Abrir no GitHub
+        <Instagram className="h-4 w-4" aria-hidden="true" />
+        Abrir {INSTAGRAM_HANDLE}
       </a>
     </div>
   );
@@ -184,16 +158,9 @@ function RepositoryContact() {
    CONTACT PAGE
    ═══════════════════════════════════════════════ */
 
-export function ContactPage({ contactEmail = CONTACT_EMAIL }: { contactEmail?: string }) {
+export function ContactPage() {
   const [showTop, setShowTop] = useState(false);
   const [openFaqs, setOpenFaqs] = useState<Set<string>>(new Set());
-  const [submitted, setSubmitted] = useState(false);
-
-  // Form state
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [subject, setSubject] = useState("");
-  const [message, setMessage] = useState("");
 
   useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 400);
@@ -207,33 +174,6 @@ export function ContactPage({ contactEmail = CONTACT_EMAIL }: { contactEmail?: s
       next.has(id) ? next.delete(id) : next.add(id);
       return next;
     });
-  };
-
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!name.trim() || !email.trim() || !subject || subject === subjects[0] || !message.trim()) {
-      toast.error("Preencha todos os campos obrigatórios.");
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      toast.error("Informe um e-mail válido.");
-      return;
-    }
-    // E-20: não há endpoint de contato. Em vez de anunciar um envio que não
-    // aconteceu, abrimos o aplicativo de e-mail da pessoa com a mensagem pronta.
-    const body = `${message.trim()}\n\n—\n${name.trim()}\n${email.trim()}`;
-    window.location.href = `mailto:${contactEmail}?subject=${encodeURIComponent(
-      `[Pet+] ${subject}`
-    )}&body=${encodeURIComponent(body)}`;
-    setSubmitted(true);
-  };
-
-  const resetForm = () => {
-    setSubmitted(false);
-    setName("");
-    setEmail("");
-    setSubject("");
-    setMessage("");
   };
 
   return (
@@ -264,7 +204,7 @@ export function ContactPage({ contactEmail = CONTACT_EMAIL }: { contactEmail?: s
               Como podemos ajudar?
             </h1>
             <p className="mt-3 text-sm sm:text-base text-white/80 max-w-2xl leading-relaxed">
-              Tire suas dúvidas ou fale com a equipe de estudantes que desenvolve o Pet+.
+              Tire suas dúvidas ou fale com o Pet+ pelo Instagram.
             </p>
           </motion.div>
         </div>
@@ -275,161 +215,7 @@ export function ContactPage({ contactEmail = CONTACT_EMAIL }: { contactEmail?: s
         <div className="grid lg:grid-cols-5 gap-8 lg:gap-12">
           {/* Form Column */}
           <div className="lg:col-span-3">
-            {!contactEmail && <RepositoryContact />}
-            {contactEmail && <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4 }}
-              className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-8"
-            >
-              <div className="flex items-center gap-3 mb-6">
-                <div className="p-2.5 rounded-xl bg-violet-50 text-violet-600">
-                  <Send className="h-5 w-5" />
-                </div>
-                <div>
-                  <h2 className="text-lg sm:text-xl font-bold text-slate-900 font-[family-name:var(--font-display)]">
-                    Envie sua mensagem
-                  </h2>
-                  <p className="text-xs sm:text-sm text-slate-500">
-                    Preencha o formulário: abriremos seu e-mail com a mensagem
-                    pronta. Revise e conclua o envio no seu aplicativo de e-mail.
-                  </p>
-                </div>
-              </div>
-
-              <AnimatePresence mode="wait">
-                {submitted ? (
-                  <motion.div
-                    key="success"
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    className="flex flex-col items-center justify-center py-12 text-center"
-                  >
-                    <div className="h-16 w-16 rounded-full bg-[var(--color-primary-50)] flex items-center justify-center mb-4">
-                      <Mail className="h-8 w-8 text-[var(--color-primary-700)]" aria-hidden="true" />
-                    </div>
-                    <h3 className="text-lg font-bold text-slate-900 font-[family-name:var(--font-display)] mb-2">
-                      Sua mensagem está pronta
-                    </h3>
-                    <p role="status" className="text-sm text-slate-600 max-w-sm mb-2 leading-relaxed">
-                      Abrimos o seu aplicativo de e-mail com a mensagem preenchida.
-                      Para concluir, envie por lá.
-                    </p>
-                    <p className="text-sm text-slate-600 max-w-sm mb-6 leading-relaxed">
-                      Se nada abriu, escreva para{" "}
-                      <a
-                        href={`mailto:${contactEmail}`}
-                        className="font-semibold text-[var(--color-primary-700)] underline underline-offset-2"
-                      >
-                        {contactEmail}
-                      </a>
-                      .
-                    </p>
-                    <button
-                      onClick={resetForm}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--color-primary-500)] text-[var(--color-primary-950)] text-sm font-semibold hover:bg-[var(--color-primary-400)] transition-colors"
-                    >
-                      <MessageSquare className="h-4 w-4" aria-hidden="true" />
-                      Escrever outra mensagem
-                    </button>
-                  </motion.div>
-                ) : (
-                  <motion.form
-                    key="form"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    onSubmit={handleSubmit}
-                    className="space-y-5"
-                  >
-                    {/* Name + Email row */}
-                    <div className="grid sm:grid-cols-2 gap-4">
-                      <div>
-                        <label htmlFor="contact-name" className="flex items-center gap-1.5 text-sm font-medium text-slate-700 mb-1.5">
-                          <User className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                          Nome completo *
-                        </label>
-                        <input
-                          id="contact-name"
-                          type="text"
-                          value={name}
-                          onChange={(e) => setName(e.target.value)}
-                          placeholder="Seu nome"
-                          className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-400 transition-all"
-                        />
-                      </div>
-                      <div>
-                        <label htmlFor="contact-email" className="flex items-center gap-1.5 text-sm font-medium text-slate-700 mb-1.5">
-                          <AtSign className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                          E-mail *
-                        </label>
-                        <input
-                          id="contact-email"
-                          type="email"
-                          value={email}
-                          onChange={(e) => setEmail(e.target.value)}
-                          placeholder="seu@email.com"
-                          className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-400 transition-all"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Subject */}
-                    <div>
-                      <label htmlFor="contact-subject" className="flex items-center gap-1.5 text-sm font-medium text-slate-700 mb-1.5">
-                        <FileText className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                        Assunto *
-                      </label>
-                      <Select value={subject || undefined} onValueChange={setSubject}>
-                        <SelectTrigger id="contact-subject" className="w-full rounded-xl bg-slate-50 px-4 py-2.5 h-auto">
-                          <SelectValue placeholder={subjects[0]} />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {subjects.slice(1).map((s) => (
-                            <SelectItem key={s} value={s}>
-                              {s}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    {/* Message */}
-                    <div>
-                      <label htmlFor="contact-message" className="flex items-center gap-1.5 text-sm font-medium text-slate-700 mb-1.5">
-                        <MessageSquare className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                        Mensagem *
-                      </label>
-                      <textarea
-                        id="contact-message"
-                        value={message}
-                        onChange={(e) => setMessage(e.target.value)}
-                        rows={5}
-                        placeholder="Descreva como podemos ajudar..."
-                        className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-400 transition-all resize-none"
-                      />
-                      <p className="text-xs text-slate-600 mt-1 text-right">
-                        {message.length}/1000
-                      </p>
-                    </div>
-
-                    {/* Submit */}
-                    <button
-                      type="submit"
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3 rounded-xl bg-[var(--color-primary-500)] text-[var(--color-primary-950)] font-semibold text-sm shadow-sm hover:bg-[var(--color-primary-400)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-700)] focus-visible:ring-offset-2"
-                    >
-                      <Mail className="h-4 w-4" aria-hidden="true" />
-                      Abrir e-mail com a mensagem
-                    </button>
-                    <p className="text-xs text-slate-500">
-                      A mensagem é enviada pelo seu aplicativo de e-mail, para {contactEmail}.
-                    </p>
-                  </motion.form>
-                )}
-              </AnimatePresence>
-            </motion.div>}
+            <InstagramContact />
           </div>
 
           {/* Sidebar */}
@@ -502,7 +288,7 @@ export function ContactPage({ contactEmail = CONTACT_EMAIL }: { contactEmail?: s
               Dúvidas mais comuns
             </h2>
             <p className="text-sm text-slate-500 mt-2 max-w-lg mx-auto">
-              Se não encontrar o que procura, fale com a equipe pelo canal indicado acima.
+              Se não encontrar o que procura, envie uma mensagem pelo Instagram.
             </p>
           </motion.div>
 

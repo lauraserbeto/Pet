@@ -109,7 +109,7 @@ Não dependa do Pet+ para uma necessidade real do seu animal. Em caso de emergê
       title: "10. Fim da conta",
       content: `A administração pode desativar contas que descumpram estes termos ou que tenham sido criadas para teste.
 
-Para encerrar a sua conta, peça à equipe pelo canal da página de Contato. O site ainda não tem essa opção.`,
+Para encerrar a sua conta, peça por mensagem direta no Instagram @pet_plusbr. O site ainda não tem essa opção.`,
     },
     {
       id: "modificacoes",
@@ -121,7 +121,7 @@ Para encerrar a sua conta, peça à equipe pelo canal da página de Contato. O s
       id: "contato",
       icon: Mail,
       title: "12. Contato",
-      content: `Dúvidas, problemas e sugestões podem ser enviados pelo canal indicado na página de Contato do site.`,
+      content: `Dúvidas, problemas e sugestões podem ser enviados por mensagem direta para o Instagram **@pet_plusbr**.`,
     },
   ],
 };

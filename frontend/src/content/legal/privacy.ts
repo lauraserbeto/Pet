@@ -149,7 +149,9 @@ Se souber de um cadastro feito por menor, avise a equipe para que ele seja remov
       title: "12. Contato",
       content: `O projeto é mantido por estudantes e não tem um encarregado de dados formalmente nomeado.
 
-Para dúvidas ou pedidos sobre os seus dados, use a página de Contato do site. Se o canal indicado lá for público, peça apenas que a equipe fale com você, sem escrever dados pessoais na mensagem.`,
+Para dúvidas ou pedidos sobre os seus dados, envie uma mensagem direta para o Instagram **@pet_plusbr**. Não escreva dados pessoais nos comentários, que são públicos, e nunca envie a sua senha.
+
+Ao usar o Instagram, valem também as regras de privacidade dele.`,
     },
   ],
 };
