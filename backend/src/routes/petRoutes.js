@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const PetController = require('../controllers/PetController');
 const authMiddleware = require('../middlewares/authMiddleware');
+const tutorMiddleware = require('../middlewares/tutorMiddleware');
 const validate = require('../middlewares/validate');
 const {
   createPetSchema,
@@ -9,7 +10,7 @@ const {
   petIdParamsSchema,
 } = require('../schemas/petSchemas');
 
-router.use(authMiddleware);
+router.use(authMiddleware, tutorMiddleware);
 
 /**
  * @swagger

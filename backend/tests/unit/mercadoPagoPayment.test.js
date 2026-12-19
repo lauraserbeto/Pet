@@ -168,3 +168,34 @@ test('webhook sem assinatura válida não consulta API nem altera pedido', async
   await assert.rejects(notify(fixture));
   assert.equal(call.mock.calls.length, 0);
 });
+
+test('pedido cancelado durante a geração do link não recebe o link', async () => {
+  const fixture = paymentFixture();
+  const original = fixture.gateway.createPreference;
+  fixture.gateway.createPreference = async (...args) => {
+    const preference = await original(...args);
+    fixture.state.order.status = 'CANCELADO';
+    return preference;
+  };
+  await assert.rejects(create(fixture), { statusCode: 409 });
+  assert.equal(fixture.state.attempt.checkout_url, null);
+});
+
+test('consulta por pedido e encerramento do link usam os campos do Mercado Pago', async (t) => {
+  const { Payment, Preference } = require('mercadopago');
+  const service = new MercadoPagoService({ enabled: true, accessToken: 'TEST' });
+  const search = t.mock.method(Payment.prototype, 'search', async () => ({ results: [] }));
+  const update = t.mock.method(Preference.prototype, 'update', async () => ({}));
+
+  assert.deepEqual(await service.searchPayments('pedido-1'), []);
+  assert.equal(search.mock.calls[0].arguments[0].options.external_reference, 'pedido-1');
+  await service.expirePreference('pref-1');
+  const { id, updatePreferenceRequest: body } = update.mock.calls[0].arguments[0];
+  assert.equal(id, 'pref-1');
+  assert.equal(body.expires, true);
+  assert.ok(new Date(body.expiration_date_to).getTime() <= Date.now());
+  assert.ok(body.expiration_date_from < body.expiration_date_to);
+
+  search.mock.mockImplementation(async () => ({}));
+  await assert.rejects(service.searchPayments('pedido-1'), { statusCode: 502 });
+});

@@ -165,3 +165,11 @@ test('CONCLUIDO, RECUSADO e CANCELADO são terminais', () => {
 test('status desconhecido não transita para lugar nenhum', () => {
   assertDenied(decide('INVENTADO', S.CONFIRMED, A.PROVIDER), 'INVALID_TRANSITION');
 });
+
+test('PRE_PAGO vencido sem pagamento: tutor cancela e parceiro recusa, sem abrir outras saídas', () => {
+  assertAllowed(decide(S.PENDING, S.CANCELLED, A.TUTOR, PRE_PAGO, START));
+  assertAllowed(decide(S.PENDING, S.REJECTED, A.PROVIDER, PRE_PAGO, AFTER));
+  assertDenied(decide(S.PENDING, S.CONFIRMED, A.PROVIDER, PRE_PAGO, AFTER), 'PAYMENT_REQUIRED');
+  assertDenied(decide(S.PENDING, S.CANCELLED, A.PROVIDER, PRE_PAGO, AFTER), 'FORBIDDEN_ACTOR');
+  assertDenied(decide(S.PENDING, S.REJECTED, A.TUTOR, PRE_PAGO, AFTER), 'FORBIDDEN_ACTOR');
+});

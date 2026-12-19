@@ -16,8 +16,8 @@ beforeEach(() => {
     }
   );
   vi.spyOn(httpClient, "get").mockResolvedValue({
-    version: "2026-02-20",
-    published_at: "2026-02-20",
+    version: "2026-12-18",
+    published_at: "2026-12-18",
   });
   vi.spyOn(authService, "register").mockResolvedValue({ success: true });
 });
@@ -48,7 +48,7 @@ function fill() {
 }
 test("cadastro envia o aceite marcado e a versão recebida da API", async () => {
   mount();
-  await screen.findByText("Versão dos termos: 2026-02-20");
+  await screen.findByText("Versão dos termos: 2026-12-18");
   fill();
   fireEvent.click(screen.getByRole("button", { name: "Criar minha conta" }));
   expect(authService.register).not.toHaveBeenCalled();
@@ -56,7 +56,7 @@ test("cadastro envia o aceite marcado e a versão recebida da API", async () => 
   fireEvent.click(screen.getByRole("button", { name: "Criar minha conta" }));
   await waitFor(() =>
     expect(authService.register).toHaveBeenCalledWith(
-      expect.objectContaining({ terms_accepted: true, terms_version: "2026-02-20" })
+      expect.objectContaining({ terms_accepted: true, terms_version: "2026-12-18" })
     )
   );
   expect(screen.getByRole("link", { name: "Termos de Uso" }).getAttribute("target")).toBe("_blank");
@@ -69,7 +69,7 @@ test("falha nos metadados bloqueia cadastro e permite tentar novamente", async (
     (screen.getByRole("button", { name: "Criar minha conta" }) as HTMLButtonElement).disabled
   ).toBe(true);
   fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
-  await screen.findByText("Versão dos termos: 2026-02-20");
+  await screen.findByText("Versão dos termos: 2026-12-18");
   expect(
     (screen.getByRole("button", { name: "Criar minha conta" }) as HTMLButtonElement).disabled
   ).toBe(false);
@@ -89,7 +89,7 @@ test("frontend com textos antigos não aceita versão diferente recebida da API"
 });
 test("mudança da versão em cache remove o aceite anterior", async () => {
   mount();
-  await screen.findByText("Versão dos termos: 2026-02-20");
+  await screen.findByText("Versão dos termos: 2026-12-18");
   fireEvent.click(screen.getByRole("checkbox"));
   expect(screen.getByRole("checkbox").getAttribute("aria-checked")).toBe("true");
   act(() =>

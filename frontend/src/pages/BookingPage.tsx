@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Plus } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
+import { operatingHoursError } from "../lib/operatingHours";
 import { providerService } from "../lib/services/providerService";
 import { petService, type Pet } from "../lib/services/petService";
 import { petKind } from "../lib/petDisplay";
@@ -103,6 +104,9 @@ function BookingForm({ providerId, userId }: { providerId: string; userId: strin
         draft.start,
         draft.end
       );
+      if (selected.billing_unit === "HORA")
+        validation = operatingHoursError(provider.data?.operating_hours, draft.start, draft.end);
+      if (validation) preview = undefined;
     } catch (err) {
       validation = (err as Error).message;
     }

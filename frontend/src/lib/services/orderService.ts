@@ -265,6 +265,10 @@ export const orderService = {
     return response;
   },
 
+  /** Só o tutor dono e só antes do pagamento; a API confere o Mercado Pago. */
+  cancelOrder: (orderId: string) =>
+    httpClient.post<Order>(`/orders/${encodeURIComponent(orderId)}/cancel`),
+
   // 3. Lista os pedidos do tutor autenticado (GET /orders)
   listMyOrders: async (params?: { page?: number; limit?: number }): Promise<Order[]> => {
     const response = await httpClient.get<Order[] | { orders: Order[] }>('/orders', {

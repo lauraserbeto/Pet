@@ -21,9 +21,6 @@ import { DASHBOARD_ROLES, DASHBOARD_ACCESS } from "../lib/routeAccess";
 const LandingPage = lazy(() =>
   import("../pages/LandingPage").then((m) => ({ default: m.LandingPage }))
 );
-const StyleGuide = lazy(() =>
-  import("../pages/StyleGuide").then((m) => ({ default: m.StyleGuide }))
-);
 const HotelsPage = lazy(() =>
   import("../pages/HotelsPage").then((m) => ({ default: m.HotelsPage }))
 );
@@ -182,10 +179,6 @@ export const rootRoutes: RouteObject[] = [
       {
         index: true,
         Component: LandingPage,
-      },
-      {
-        path: "style-guide",
-        Component: StyleGuide,
       },
       {
         path: "hotels",

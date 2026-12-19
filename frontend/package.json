@@ -2,7 +2,10 @@
   "name": "pet-plus",
   "private": true,
   "version": "0.0.1",
-  "engines": { "node": "24.x", "npm": "11.x" },
+  "engines": {
+    "node": "24.x",
+    "npm": "11.x"
+  },
   "packageManager": "npm@11.19.1",
   "type": "module",
   "scripts": {
@@ -14,6 +17,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage --pool=forks --maxWorkers=2 --testTimeout=30000",
     "test:watch": "vitest",
     "test:e2e": "playwright test"
   },
@@ -93,6 +97,7 @@
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "4.7.0",
+    "@vitest/coverage-v8": "4.1.12",
     "eslint": "^10.7.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-react-hooks": "^7.1.1",

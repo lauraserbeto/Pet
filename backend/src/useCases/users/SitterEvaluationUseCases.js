@@ -70,6 +70,32 @@ class SubmitSitterEvaluationUseCase {
   }
 }
 
+class GetOwnSitterEvaluationUseCase {
+  constructor({ db = prisma } = {}) {
+    this.db = db;
+  }
+
+  /** Candidatura mais recente do próprio pet sitter, com o retorno da análise. */
+  async execute({ userId, userRole }) {
+    if (userRole !== PROVIDER_ROLES.PET_SITTER)
+      throw AppError.forbidden('Apenas Pet Sitters possuem candidatura.');
+
+    return this.db.sitterEvaluation.findFirst({
+      where: { user_id: userId },
+      orderBy: [{ created_at: 'desc' }, { id: 'desc' }],
+      select: {
+        id: true,
+        status: true,
+        feedback: true,
+        experience_details: true,
+        environment_photos: true,
+        quiz_answers: true,
+        created_at: true,
+      },
+    });
+  }
+}
+
 class ReviewSitterEvaluationUseCase {
   constructor({ db = prisma } = {}) {
     this.db = db;
@@ -119,4 +145,9 @@ class ReviewSitterEvaluationUseCase {
   }
 }
 
-module.exports = { SubmitSitterEvaluationUseCase, ReviewSitterEvaluationUseCase, EVALUATION };
+module.exports = {
+  SubmitSitterEvaluationUseCase,
+  GetOwnSitterEvaluationUseCase,
+  ReviewSitterEvaluationUseCase,
+  EVALUATION,
+};

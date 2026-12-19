@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const AppointmentController = require('../controllers/AppointmentController');
 const authMiddleware = require('../middlewares/authMiddleware');
+const approvedPartnerMiddleware = require('../middlewares/approvedPartnerMiddleware');
 const validate = require('../middlewares/validate');
 const {
   createAppointmentSchema,
@@ -9,7 +10,8 @@ const {
   appointmentIdParamsSchema,
 } = require('../schemas/appointmentSchemas');
 
-router.use(authMiddleware);
+// Parceiro ainda em análise não consulta nem altera atendimentos; tutor segue normal.
+router.use(authMiddleware, approvedPartnerMiddleware);
 
 /**
  * @swagger

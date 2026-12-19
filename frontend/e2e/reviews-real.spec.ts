@@ -60,7 +60,7 @@ for (const kind of ["product", "hotel", "sitter"]) {
       { waitUntil: "domcontentloaded" }
     );
     const panel = page.getByRole("region", { name: "Avaliações de clientes", exact: true });
-    await expect(panel.getByText("Tutora Avaliações QA", { exact: true })).toBeVisible();
+    await expect(panel.getByText("Tutora Q.", { exact: true })).toBeVisible();
     await expect(
       panel.getByText(`Minha experiência ${kind} foi positiva.`, { exact: true })
     ).toBeVisible();

@@ -1,5 +1,10 @@
 import { expect, test } from "vitest";
-import { appointmentsOnDay, partnerCanTransition, scheduleDays } from "./partnerSchedule";
+import {
+  appointmentsOnDay,
+  partnerCanTransition,
+  partnerSituation,
+  scheduleDays,
+} from "./partnerSchedule";
 import type { Appointment } from "./services/appointmentService";
 
 const now = new Date(2026, 10, 16, 12).getTime();
@@ -55,4 +60,19 @@ test("cancelamento e conclusão respeitam a fronteira exata do início", () => {
   expect(partnerCanTransition(confirmed, "CONCLUIDO", start - 1)).toBe(false);
   expect(partnerCanTransition(confirmed, "CANCELADO", start)).toBe(false);
   expect(partnerCanTransition(confirmed, "CONCLUIDO", start)).toBe(true);
+});
+
+test("pré-pago vencido sem pagamento só pode ser recusado pelo parceiro", () => {
+  const start = new Date("2026-12-20T14:00:00-03:00");
+  const item = {
+    status: "PENDENTE",
+    payment_policy: "PRE_PAGO",
+    payment: null,
+    start_time: start.toISOString(),
+  } as unknown as Appointment;
+
+  expect(partnerCanTransition(item, "RECUSADO", start.getTime() - 1)).toBe(false);
+  expect(partnerCanTransition(item, "RECUSADO", start.getTime())).toBe(true);
+  expect(partnerCanTransition(item, "CONFIRMADO", start.getTime())).toBe(false);
+  expect(partnerSituation(item, start.getTime()).title).toBe("O tutor não pagou a tempo");
 });

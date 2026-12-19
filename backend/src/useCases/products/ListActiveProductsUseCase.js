@@ -11,7 +11,6 @@ const PROVIDER_INCLUDE = {
       user: {
         select: {
           avatar_url: true,
-          full_name: true,
         },
       },
     },

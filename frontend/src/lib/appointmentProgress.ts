@@ -13,7 +13,10 @@ export function tutorActions(item: Item, now = Date.now()) {
       item.status === "PENDENTE" &&
       item.payment_policy === "PRE_PAGO" &&
       !item.payment,
-    canCancel: future && ["PENDENTE", "AGUARDANDO_CONFIRMACAO", "CONFIRMADO"].includes(item.status),
+    // Pré-pago vencido sem pagamento ainda pode ser encerrado pelo tutor.
+    canCancel: future
+      ? ["PENDENTE", "AGUARDANDO_CONFIRMACAO", "CONFIRMADO"].includes(item.status)
+      : item.status === "PENDENTE" && item.payment_policy === "PRE_PAGO",
   };
 }
 
@@ -34,7 +37,7 @@ export function tutorSituation(
           title: "O horário já passou",
           message:
             item.payment_policy === "PRE_PAGO"
-              ? "O pagamento não foi feito antes do início. Peça outro horário em uma nova solicitação."
+              ? "O pagamento não foi feito antes do início. Cancele esta solicitação e peça outro horário."
               : "O parceiro não confirmou antes do início. Peça outro horário em uma nova solicitação.",
         };
       if (item.payment_policy === "PRE_PAGO")

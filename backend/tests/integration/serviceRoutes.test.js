@@ -34,7 +34,11 @@ function approvedProvider(roleId = 3, status = 'APROVADO') {
   return {
     id: providerId,
     status,
-    user: { role_id: roleId },
+    user: {
+      role_id: roleId,
+      is_active: true,
+      sitter_evaluations: roleId === 4 ? [{ status: 'APPROVED' }] : [],
+    },
   };
 }
 
@@ -143,6 +147,28 @@ test('POST /providers/services: pet sitter aprovado recebe unidade de cobrança 
 
   assert.equal(response.status, 201);
   assert.equal(response.body.service.billing_unit, 'HORA');
+});
+
+test('RNE-010: pet sitter aprovado sem candidatura aprovada não gerencia serviços', async () => {
+  prisma.provider.findUnique = async () => {
+    const provider = approvedProvider(4);
+    return { ...provider, user: { ...provider.user, sitter_evaluations: [] } };
+  };
+  const auth = `Bearer ${token(4)}`;
+  const path = '/api/v1/providers/services';
+  const body = { name: 'Passeio', category: 'WALKING', price: 50 };
+
+  const responses = [
+    await request(app).get(path).set('Authorization', auth),
+    await request(app).post(path).set('Authorization', auth).send(body),
+    await request(app).put(`${path}/${serviceId}`).set('Authorization', auth).send(body),
+    await request(app).delete(`${path}/${serviceId}`).set('Authorization', auth),
+  ];
+
+  for (const response of responses) {
+    assert.equal(response.status, 403);
+    assert.equal(response.body.error.code, 'PROVIDER_NOT_OPERATIONAL');
+  }
 });
 
 test('PUT /providers/services/:id: bloqueia serviço de outro parceiro', async () => {

@@ -24,6 +24,7 @@ import { HamsterLoader } from "../components/ui/HamsterLoader";
 import { isApprovedProviderStatus } from "../lib/constants/providerStatus";
 import { isMissingResourceError } from "../lib/httpClient";
 import { publicServices } from "../lib/publicServices";
+import { groupOperatingHours } from "../lib/operatingHours";
 import { providerService, type ProviderDetails } from "../lib/services/providerService";
 
 type Sitter = {
@@ -36,6 +37,7 @@ type Sitter = {
   approved: boolean;
   services: PublicService[];
   paymentPolicy?: string;
+  hours: unknown;
   rating_avg: ProviderDetails["rating_avg"];
   rating_count: ProviderDetails["rating_count"];
 };
@@ -53,6 +55,7 @@ function toSitter(data: ProviderDetails): Sitter {
     approved: isApprovedProviderStatus(data.status),
     services: publicServices(data.services),
     paymentPolicy: data.payment_policy,
+    hours: data.operating_hours,
     rating_avg: data.rating_avg,
     rating_count: data.rating_count,
   };
@@ -125,7 +128,8 @@ export function WalkerDetailsPage() {
 }
 
 function SitterProfile({ id, sitter }: { id: string; sitter: Sitter }) {
-  const booking = useBookingChoice(id, sitter.services);
+  const booking = useBookingChoice(id, sitter.services, sitter.hours);
+  const hours = groupOperatingHours(sitter.hours);
 
   return (
     <div className="bg-white pb-28 text-slate-700 lg:pb-16">
@@ -230,6 +234,18 @@ function SitterProfile({ id, sitter }: { id: string; sitter: Sitter }) {
                   emptyText="Este profissional ainda não tem serviços ativos."
                 />
               </ProfileSection>
+              {hours.length > 0 && (
+                <ProfileSection title="Horário de atendimento">
+                  <dl className="max-w-md space-y-2 text-[17px]">
+                    {hours.map((row) => (
+                      <div key={row.days} className="flex justify-between gap-4">
+                        <dt>{row.days}</dt>
+                        <dd className="font-semibold text-slate-900">{row.hours}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </ProfileSection>
+              )}
             </>
           }
           booking={

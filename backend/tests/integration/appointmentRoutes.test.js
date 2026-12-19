@@ -48,8 +48,10 @@ const APPOINTMENT_ID = "00000000-0000-4000-a000-000000000099";
 // Os use cases usam o relógio real: as datas são relativas a agora.
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
+// Um só instante por execução: 2 horas não viram 2 horas e 1 ms.
+const NOW = Date.now();
 const fromNow = (days, hours = 0) =>
-  new Date(Date.now() + days * DAY + hours * HOUR);
+  new Date(NOW + days * DAY + hours * HOUR);
 const iso = (days, hours = 0) => fromNow(days, hours).toISOString();
 
 /** Substitui métodos do Prisma ('model.method' ou '$method') até o fim do teste. */

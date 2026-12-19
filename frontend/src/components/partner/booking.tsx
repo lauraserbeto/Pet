@@ -10,7 +10,7 @@ import { bookingPreview } from "../../lib/appointmentBooking";
 import { bookingDraftKey, bookingUrl, readDraft } from "../../lib/bookingDraft";
 import { normalizePaymentPolicy } from "../../lib/constants/paymentPolicy";
 import { addHours, defaultEnd, fitEnd, MAX_HOURS, moveEnd, moveStart } from "../../lib/bookingPeriod";
-import { openingTime } from "../../lib/operatingHours";
+import { nextOpenDay, openingTime, operatingHoursError } from "../../lib/operatingHours";
 import { BILLING_UNIT_LABELS, type BillingUnit } from "../../lib/services/serviceService";
 import { isNonTutorAccount, TUTOR_ONLY_MESSAGE } from "../../lib/tutorOnly";
 import { formatMoney } from "../../lib/utils/masks";
@@ -50,7 +50,8 @@ export function useBookingChoice(providerId: string, services: PublicService[], 
       return { service: draft.service, start: draft.start, end: draft.end, kept: true };
 
     const service = services[0];
-    const day = inDays(1);
+    // Atendimento por hora começa no primeiro dia em que o pet sitter atende.
+    const day = service?.billing_unit === "HORA" ? nextOpenDay(hours, inDays(1)) : inDays(1);
     const start = `${toDate(day)}T${openingTime(hours, day) ?? "09:00"}`;
     const end = defaultEnd(service?.billing_unit ?? "DIARIA", start, service?.category);
     // Rascunho sem período (ou já enviado) também é da pessoa: não sobrescrever calado.
@@ -76,6 +77,8 @@ export function useBookingChoice(providerId: string, services: PublicService[], 
   if (service) {
     try {
       total = bookingPreview(service.price, unit, choice.start, choice.end);
+      if (unit === "HORA") error = operatingHoursError(hours, choice.start, choice.end);
+      if (error) total = null;
     } catch (err) {
       error = (err as Error).message;
     }

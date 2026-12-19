@@ -68,11 +68,13 @@ const PAYMENT_REQUIRED = Object.freeze({
 /**
  * Regras de transição (DEC-A). `policies` restringe à política gravada no
  * agendamento (`policyError` diz o motivo da recusa); `beforeStart`/`afterStart`
- * comparam com o horário de início.
+ * comparam com o horário de início. `closesUnpaid` libera o encerramento de um
+ * PRE_PAGO que venceu sem pagamento: o prazo de pagar acabou e, sem essa saída,
+ * ele ficaria PENDENTE para sempre, ocupando a agenda e travando o pet.
  */
 const APPOINTMENT_TRANSITION_RULES = Object.freeze([
   { from: S.PENDING, to: S.CONFIRMED, actors: [PROVIDER], policies: [PAYMENT_POLICY.ON_SITE], policyError: PAYMENT_REQUIRED },
-  { from: S.PENDING, to: S.REJECTED, actors: [PROVIDER], policies: [PAYMENT_POLICY.ON_SITE], policyError: PAYMENT_REQUIRED },
+  { from: S.PENDING, to: S.REJECTED, actors: [PROVIDER], policies: [PAYMENT_POLICY.ON_SITE], policyError: PAYMENT_REQUIRED, closesUnpaid: true },
   {
     from: S.PENDING,
     to: S.AWAITING_CONFIRMATION,
@@ -83,7 +85,7 @@ const APPOINTMENT_TRANSITION_RULES = Object.freeze([
       message: 'Agendamento com pagamento presencial não passa por AGUARDANDO_CONFIRMACAO.',
     },
   },
-  { from: S.PENDING, to: S.CANCELLED, actors: [TUTOR], beforeStart: true },
+  { from: S.PENDING, to: S.CANCELLED, actors: [TUTOR], beforeStart: true, closesUnpaid: true },
   { from: S.AWAITING_CONFIRMATION, to: S.CONFIRMED, actors: [PROVIDER] },
   { from: S.AWAITING_CONFIRMATION, to: S.REJECTED, actors: [PROVIDER] },
   { from: S.AWAITING_CONFIRMATION, to: S.CANCELLED, actors: [TUTOR], beforeStart: true },
@@ -160,11 +162,15 @@ function canTransition({ from, to, actor, policy, now, startTime }) {
     };
   }
 
+  const start = startTime instanceof Date ? startTime : new Date(startTime);
+  if (rule.closesUnpaid && normalizePaymentPolicy(policy) === PAYMENT_POLICY.PREPAID && now >= start) {
+    return { allowed: true };
+  }
+
   if (rule.policies && !rule.policies.includes(normalizePaymentPolicy(policy))) {
     return { allowed: false, ...rule.policyError };
   }
 
-  const start = startTime instanceof Date ? startTime : new Date(startTime);
   if (rule.beforeStart && now >= start) {
     return {
       allowed: false,

@@ -3,6 +3,7 @@ const router = express.Router();
 const OrderController = require('../controllers/OrderController');
 const PaymentController = require('../controllers/PaymentController');
 const authMiddleware = require('../middlewares/authMiddleware');
+const approvedPartnerMiddleware = require('../middlewares/approvedPartnerMiddleware');
 const validate = require('../middlewares/validate');
 const { orderIdParamsSchema, orderStatusParamsSchema, createOrderSchema } = require('../schemas/orderSchemas');
 
@@ -98,6 +99,39 @@ router.post(
   '/:orderId/pay',
   validate({ params: orderIdParamsSchema }),
   OrderController.pay
+);
+
+/**
+ * @swagger
+ * /api/v1/orders/{orderId}/cancel:
+ *   post:
+ *     summary: Cancela um pedido próprio ainda não pago e devolve o estoque
+ *     tags: [Orders]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: orderId
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     responses:
+ *       200:
+ *         description: Pedido cancelado; repetir a chamada não altera o estoque
+ *       403:
+ *         description: Acesso restrito a tutores
+ *       404:
+ *         description: Pedido não encontrado para o usuário autenticado
+ *       409:
+ *         description: Pedido já pago ou com pagamento em andamento no Mercado Pago
+ *       502:
+ *         description: Mercado Pago não respondeu; nada foi cancelado
+ */
+router.post(
+  '/:orderId/cancel',
+  validate({ params: orderIdParamsSchema }),
+  PaymentController.cancel
 );
 
 /**
@@ -202,7 +236,7 @@ router.get('/', OrderController.listMine);
  *       403:
  *         description: Acesso restrito a parceiros cadastrados
  */
-router.get('/received', OrderController.listReceived);
+router.get('/received', approvedPartnerMiddleware, OrderController.listReceived);
 
 /**
  * @swagger
@@ -247,6 +281,6 @@ router.get('/received', OrderController.listReceived);
  *       422:
  *         description: Status inválido ou transição não permitida
  */
-router.patch('/:id/status', validate({ params: orderStatusParamsSchema }), OrderController.updateStatus);
+router.patch('/:id/status', approvedPartnerMiddleware, validate({ params: orderStatusParamsSchema }), OrderController.updateStatus);
 
 module.exports = router;

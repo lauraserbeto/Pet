@@ -162,6 +162,27 @@ describe("CreateAppointmentUseCase (DEC-A, DEC-B, P2, P3)", () => {
     });
   });
 
+  test("horário informado vale para o pet sitter e não para o hotel", async () => {
+    // 10/11/2026 é terça, dia fechado para os dois.
+    const operating_hours = { mon: { open: true, start: "08:00", end: "18:00" } };
+    const sitter = fakeCreateDb({ service: serviceOf(partner(4, { operating_hours })) });
+    await rejectsWith(
+      createWith(sitter.db).execute(
+        booking({
+          start_time: "2026-11-10T14:00:00Z",
+          end_time: "2026-11-10T16:00:00Z",
+        }),
+      ),
+      422,
+      "OUTSIDE_OPERATING_HOURS",
+    );
+    assert.equal(sitter.calls.created, null);
+
+    const hotel = fakeCreateDb({ service: serviceOf(partner(3, { operating_hours })) });
+    await createWith(hotel.db).execute(booking());
+    assert.equal(hotel.calls.created.status, S.PENDING);
+  });
+
   test("parceiro sem política definida grava PRESENCIAL", async () => {
     const { db, calls } = fakeCreateDb({
       service: serviceOf(partner(3, { payment_policy: null })),

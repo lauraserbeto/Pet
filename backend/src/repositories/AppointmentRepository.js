@@ -15,7 +15,8 @@ const APPOINTMENT_INCLUDE = {
   payment: true,
   pet: { include: { tutor: { select: APPOINTMENT_TUTOR_SELECT } } },
   service: true,
-  provider: true,
+  // O papel decide se o contato do parceiro já é público (ver appointmentFormatter).
+  provider: { include: { user: { select: { role_id: true } } } },
 };
 
 class AppointmentRepository {

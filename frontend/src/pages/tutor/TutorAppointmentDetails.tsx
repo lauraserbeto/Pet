@@ -145,6 +145,11 @@ function Details({
                 {provider.phone}
               </p>
             )}
+            {!hotel &&
+              !provider?.phone &&
+              ["PENDENTE", "AGUARDANDO_CONFIRMACAO"].includes(item.status) && (
+                <p>O telefone aparece aqui depois que o pet sitter confirmar.</p>
+              )}
             {item.pet?.name && (
               <p className="flex items-start gap-1.5">
                 <PawPrint className="mt-0.5 size-4 shrink-0" aria-hidden="true" />

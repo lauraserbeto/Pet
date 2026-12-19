@@ -102,6 +102,6 @@ test("E-10: versão dos textos do frontend acompanha a política publicada pela 
       path.resolve(__dirname, "../../../frontend/src/content/legal", filename),
       "utf8",
     );
-    assert.match(text, /lastUpdated: "20 de fevereiro de 2026"/);
+    assert.match(text, /lastUpdated: "18 de dezembro de 2026"/);
   }
 });
