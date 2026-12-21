@@ -1,5 +1,7 @@
 # Pet+ - Plano de retomada e fechamento
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 Preparado em 16/11/2026. Status: **proposta para análise, sem implementação autorizada por este documento**.
 
 Atualização de 16/11: execução autorizada pela Laura, em entregas sequenciais, sem divisão entre colegas e sem commits por enquanto. O status original acima corresponde à preparação do plano; os registros finais identificam as entregas implementadas localmente.

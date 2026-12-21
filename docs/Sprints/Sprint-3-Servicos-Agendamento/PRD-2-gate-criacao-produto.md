@@ -1,5 +1,7 @@
 # PRD-2 — Gate de criação de produto (só lojista aprovado)
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 3 · Semana 7 (06–12/out) · Backend · Prioridade Alta · Esforço M · Responsável R2
 
 ## Contexto

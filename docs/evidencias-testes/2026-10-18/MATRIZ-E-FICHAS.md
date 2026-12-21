@@ -1,5 +1,7 @@
 # Evidências de testes e rastreabilidade de requisitos
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 Execução registrada em 18/10/2026, branch `Tasks-Laura`, commit `176e5a42156870d5e18c755fa70e8508099ecff1`, Node.js v24.18.0.
 
 ## Resultado efetivamente obtido

@@ -1,5 +1,7 @@
 # Textos para atualização do documento do projeto
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 Revisão em 17/10/2026, considerando a referência remota `origin/main`, atualizada para o commit `c1d53f0`. A branch de trabalho não foi mesclada nem atualizada com essas alterações; o conteúdo da main foi consultado diretamente pelo Git.
 
 As seções abaixo estão prontas para transposição ao documento acadêmico. Elas distinguem implementação no backend, integração da interface e funcionalidades ainda planejadas. A consulta ao código não representa uma nova validação de produção ou do Mercado Pago Sandbox.

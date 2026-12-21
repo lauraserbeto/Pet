@@ -1,5 +1,7 @@
 # PED-2 — GET /orders + PATCH status (parte 2)
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 1 · Semana 3 (08–14/set) · Backend · Prioridade Crítico · Esforço M · Responsável R1
 
 ## Contexto

@@ -1,5 +1,7 @@
 # QA-1 — Infra de testes de integração (carrinho/pedido)
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 1 · Semana 3 (08–14/set) · QA · Prioridade Alta · Esforço M · Responsável R4
 
 ## Contexto

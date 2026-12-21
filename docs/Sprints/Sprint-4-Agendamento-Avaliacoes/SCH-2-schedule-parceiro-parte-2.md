@@ -1,5 +1,7 @@
 # SCH-2 — Schedule do parceiro (parte 2)
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 4 · Semana 9 (20–26/out) · Frontend · Prioridade Alta · Esforço M · Responsável R4
 
 > **Atualizada em 23/10/2026** conforme a decisão DEC-A da Fase 0 de estabilização (`PLANO-DESENVOLVIMENTO.md` §3). Mudanças: concluir só depois do horário de início; o parceiro pode cancelar um `CONFIRMADO` antes do início, com estorno se houve pagamento.

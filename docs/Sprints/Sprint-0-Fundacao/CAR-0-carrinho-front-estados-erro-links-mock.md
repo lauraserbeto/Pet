@@ -1,5 +1,7 @@
 # CAR-0 — Corrigir carrinho (front) + estados de erro + links mock
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 0 · Semana 1 (25–31/ago) · Frontend · Prioridade Crítico · Esforço P · Responsável R3
 
 ## Contexto

@@ -1,5 +1,7 @@
 # CHK-2 — Ligar Checkout ao POST /orders + Success real
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 2 · Semana 4 (15–21/set) · Frontend · Prioridade Crítico · Esforço G · Responsável R3
 
 > ⚠️ **Atualizado em 23/10/2026.** A decisão DEC-C da Fase 0 de estabilização definiu a regra dos valores exibidos no carrinho e no checkout. O texto original foi mantido; ver a seção [Atualização pós-auditoria](#atualização-pós-auditoria-23102026), ao final.

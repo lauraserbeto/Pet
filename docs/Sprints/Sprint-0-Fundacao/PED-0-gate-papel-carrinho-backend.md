@@ -1,5 +1,7 @@
 # PED-0 — Corrigir gate de papel do carrinho (backend)
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 0 · Semana 1 (25–31/ago) · Backend · Prioridade Crítico · Esforço P · Responsável R1
 
 ## Contexto

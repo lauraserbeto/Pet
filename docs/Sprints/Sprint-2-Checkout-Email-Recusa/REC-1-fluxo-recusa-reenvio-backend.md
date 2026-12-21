@@ -1,5 +1,7 @@
 # REC-1 — Fluxo recusa/reenvio (backend)
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 2 · Semana 5 (22–28/set) · Backend · Prioridade Alta · Esforço M · Responsável R2
 
 ## Contexto

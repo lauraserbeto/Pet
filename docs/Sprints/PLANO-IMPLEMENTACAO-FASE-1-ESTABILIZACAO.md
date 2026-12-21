@@ -1,5 +1,7 @@
 # Plano de Implementação — Fase 1 de Estabilização (E-01 a E-06)
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > **Status:** planejado e **aprovado em 23/10/2026**, incluindo as recomendações P1 a P6. **Nada foi implementado.** A execução começa pelo E-02, depois que a branch for criada a partir da `main` atualizada, e segue item por item com revisão do diff.
 >
 > **Base técnica:** `origin/main` em `c1d53f0`; referências de linha valem para esse commit.

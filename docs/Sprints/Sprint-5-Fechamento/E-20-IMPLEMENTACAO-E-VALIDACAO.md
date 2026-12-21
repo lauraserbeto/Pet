@@ -1,5 +1,7 @@
 # E-20 — Nenhuma confirmação de sucesso sem resposta 2xx: implementação e validação
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 22/11/2026 · branch `tasks-laura` · alterações locais, **sem commit, push ou deploy**. Sem mudança de backend ou migration.
 
 Origem: auditoria pré-Sprint 4, E-20 / AUD-21. Critério: nenhuma tela anuncia sucesso sem resposta 2xx. As configurações (CFG-1) devem ser implementadas ou marcadas como demonstrativas, sem ações de segurança simuladas. O Contato deve enviar de verdade ou ser marcado como demonstrativo. "Reservar/Agendar" fica desabilitado até a BKG.

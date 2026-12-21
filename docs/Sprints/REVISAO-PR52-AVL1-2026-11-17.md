@@ -1,5 +1,7 @@
 # Revisão do PR #52 — AVL-1 e menção à PRD-2
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 Revisão realizada em 17/11/2026. Commit analisado: `ad21e2666de5bed9f9c77bacf7046c648d04d553`, de Layssafernandes, na branch `feature/reviews-avl-1`.
 
 PR: https://github.com/lauraserbeto/Pet/pull/52

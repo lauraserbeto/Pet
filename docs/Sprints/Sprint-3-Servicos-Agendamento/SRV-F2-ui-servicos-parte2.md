@@ -1,5 +1,7 @@
 # SRV-F2 — UI de gestão de Serviços (parte 2)
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 3 · Semana 7 (06–12/out) · Frontend · Prioridade Alta · Esforço M · Responsável R4
 
 ## Contexto

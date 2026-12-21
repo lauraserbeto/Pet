@@ -1,5 +1,7 @@
 # CHK-3 — Refino de checkout/pedidos (erros/estoque)
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 3 · Semana 6 (29/set–05/out) · Frontend · Prioridade Alta · Esforço M · Responsável R3
 
 ## Contexto

@@ -1,5 +1,7 @@
 # E-17 — Dados demonstrativos restantes nas jornadas públicas
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 22/11/2026, branch `tasks-laura`, sobre `34c7fa8`. Alterações locais, sem commit/push/deploy. Nenhuma alteração de API, banco, migrations ou ambiente.
 
 ## Diagnóstico

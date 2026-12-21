@@ -1,5 +1,7 @@
 # E-13 — Retorno e correção do cadastro recusado
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 Entrega local de 22/11/2026, na branch `tasks-laura`, sobre HEAD `d593b03` e as alterações anteriores. Sem commit, push, deploy, migration nova ou acesso ao banco publicado.
 
 ## Reprodução e escopo

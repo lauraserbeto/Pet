@@ -1,5 +1,7 @@
 # Sprint 5 — Fechamento
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Semanas 10–11 (27/out–08/nov) · Marco **M5 = 08/nov** · Pet+ (marketplace de pets: loja + hotéis + pet sitters)
 
 ## Objetivo do Sprint

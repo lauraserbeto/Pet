@@ -1,5 +1,7 @@
 # E-08 — Integridade de pedidos, estoque e pagamento
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 Entrega local de 19/11/2026, na branch `tasks-laura`, sobre a main `d593b03` e as entregas locais anteriores. Sem commit, push, publicação ou acesso ao banco de produção.
 
 ## Problemas confirmados na base

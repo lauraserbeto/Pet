@@ -1,5 +1,7 @@
 # Sprint 1 — Pedidos e Segurança
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Marco **M1 = 14/set** · Semana 2 (01–07/set) + Semana 3 (08–14/set)
 
 ## Objetivo do Sprint

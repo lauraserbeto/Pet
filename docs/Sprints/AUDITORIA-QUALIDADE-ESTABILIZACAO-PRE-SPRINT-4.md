@@ -1,5 +1,7 @@
 # Auditoria de Qualidade e Plano de Estabilização — Sprints Anteriores à Sprint 4
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Acompanhamento de 23/11/2026: decidido que as configurações da plataforma com backend real (G07 / CFG-1) **não serão implementadas**. A tela de Configurações continua informativa, restrita ao Admin e sem ações simuladas; as decisões D1–D3 do [plano G07](../auditoria-visual/2026-11-20/G07-PLANO-BACKEND-CONFIGURACOES.md) ficam encerradas.
 
 > Acompanhamento de 22/11/2026: E-35 (AUD-41) concluída localmente, sem commit/publicação; a CSP só vale em produção após deploy autorizado. `vercel.json` passou a servir `Content-Security-Policy` efetivo (fim do Report-Only), sem `unsafe-eval` nem script externo, com `blob:` para a prévia do onboarding e a região DE do Sentry; o `vite preview` lê o mesmo arquivo. Zod em `jitless`. Varredura real no build: 35 rotas, 0 violações e 0 quebras; contraprovas de bloqueio. Guarda do token avaliada: mantido o `localStorage` com CSP efetiva; refresh token `httpOnly` registrado como dívida e redução da validade do JWT como decisão pendente. Registro em [E-35-IMPLEMENTACAO-E-VALIDACAO.md](Sprint-5-Fechamento/E-35-IMPLEMENTACAO-E-VALIDACAO.md).

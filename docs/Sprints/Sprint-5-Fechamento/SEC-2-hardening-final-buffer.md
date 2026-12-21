@@ -1,5 +1,7 @@
 # SEC-2 — Hardening final + buffer
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 5 · Semana 11 (02–08/nov) · Segurança · Prioridade Alta · Esforço M · Responsável R1
 
 > Atualização de 20/11/2026: escopo técnico implementado e validado localmente, junto às pendências reproduzidas E-07/E-14/E-15. Sem commit/publicação. Critérios, política de limites, evidências e ressalvas em [SEC-2-IMPLEMENTACAO-E-VALIDACAO.md](SEC-2-IMPLEMENTACAO-E-VALIDACAO.md). O contexto abaixo registra o diagnóstico original; não descreve o estado atual após a correção. Não representa aceite de release ou encerramento de todas as pendências dos demais tracks.

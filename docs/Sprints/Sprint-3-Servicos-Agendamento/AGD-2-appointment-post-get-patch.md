@@ -1,5 +1,7 @@
 # AGD-2 — Appointment POST/GET/PATCH respeitando payment_policy (parte 2)
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 3 · Semana 6 (29/set–05/out) · Backend · Prioridade Crítico · Esforço G · Responsável R1
 
 > ⚠️ **Atualizado em 23/10/2026.** O estado inicial por política, a fonte do preço e o tratamento do estorno descritos abaixo foram substituídos pelas decisões DEC-A, DEC-B e DEC-D da Fase 0 de estabilização. O texto original foi mantido como registro do que foi pedido e entregue. A regra vigente está na seção [Atualização pós-auditoria](#atualização-pós-auditoria-23102026), ao final.

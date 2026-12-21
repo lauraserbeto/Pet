@@ -1,5 +1,7 @@
 # PGT-1 — Mercado Pago sandbox no checkout (OPCIONAL)
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 3 · Semana 7 (06–12/out) · Backend · Prioridade Opcional · Esforço G · Responsável R1
 
 ## Contexto

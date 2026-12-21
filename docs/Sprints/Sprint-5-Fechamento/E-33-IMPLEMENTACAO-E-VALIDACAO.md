@@ -1,5 +1,7 @@
 # E-33 — Permissões de rotas e retomada após login
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 Implementação local de 22/11/2026, branch `tasks-laura`, HEAD `d593b03`, preservando todas as entregas anteriores. Sem commit, push, deploy, migration nova ou alteração do banco publicado.
 
 ## Reprodução

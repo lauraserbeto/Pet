@@ -1,5 +1,7 @@
 # E-34 — Acessibilidade: implementação e validação
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 22/11/2026 · branch `tasks-laura`, sobre `34c7fa8` · alterações locais, **sem commit, push ou deploy**. Somente frontend; sem backend nem migration.
 
 Origem: auditoria pré-Sprint 4, E-34 / AUD-40. Critérios:

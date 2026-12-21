@@ -1,5 +1,7 @@
 # CHK-1 — Reescrever Checkout com validação real
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 1 · Semana 2 (01–07/set) · Frontend · Prioridade Alta · Esforço M · Responsável R3
 
 ## Contexto

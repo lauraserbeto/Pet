@@ -1,5 +1,7 @@
 # AVL-2 — Agregados reais e integração de AVL-1
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 Implementação local em 18/11/2026 na branch `tasks-laura`, atualizada por fast-forward para a main `d593b03` após o merge do PR #52. Sem commit de entrega ou publicação.
 
 ## Atualização da base

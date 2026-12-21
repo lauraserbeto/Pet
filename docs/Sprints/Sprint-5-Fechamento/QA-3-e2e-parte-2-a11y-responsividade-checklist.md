@@ -1,5 +1,7 @@
 # QA-3 — E2E (parte 2) + a11y/responsividade + checklist de release
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 5 · Semana 11 (02–08/nov) · QA · Prioridade Alta · Esforço G · Responsável R4
 
 ## Contexto

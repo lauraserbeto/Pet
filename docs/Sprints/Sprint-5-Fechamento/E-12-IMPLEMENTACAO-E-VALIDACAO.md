@@ -1,5 +1,7 @@
 # E-12 — Remoção de pets e endereços
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 Entrega local de 20/11/2026, sobre `d593b03` e as entregas anteriores da branch `tasks-laura`. Sem commit, push, publicação ou acesso ao banco de produção.
 
 ## Problemas confirmados e comportamento adotado

@@ -1,5 +1,7 @@
 # Auditoria visual — Fase 4 (P2): implementação e validação
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 22/11/2026 · branch `tasks-laura` · alterações locais, **sem commit, push ou deploy**.
 
 Origem: [relatório](index.html), grupos G16–G21, com a decisão G20 (“remover”) da [Fase 0](FASE0-DECISOES.md). Nenhuma mudança de backend nesta fase.

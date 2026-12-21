@@ -1,5 +1,7 @@
 # Auditoria visual — Fase 2 (fundações): implementação e validação
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 20/11/2026 · branch `tasks-laura` · alterações locais, **sem commit, push ou deploy**.
 
 Origem: [relatório](index.html), grupos G01, G02, G03, G04 e G05, com a decisão de contraste da [Fase 0](FASE0-DECISOES.md).

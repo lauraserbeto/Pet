@@ -1,5 +1,7 @@
 # PAG-1 — Pagamento simulado no POST /orders
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 2 · Semana 4 (15–21/set) · Backend · Prioridade Crítico · Esforço M · Responsável R1
 
 ## Contexto

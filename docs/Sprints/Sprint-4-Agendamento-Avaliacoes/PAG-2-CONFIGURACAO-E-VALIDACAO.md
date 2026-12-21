@@ -1,5 +1,7 @@
 # PAG-2 - Pagamento simulado e estorno de agendamentos
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 Implementação local em 16/11/2026, branch tasks-laura, sobre main 5d11b7e. Alterações ainda sem commit e sem publicação.
 
 ## Contrato

@@ -1,5 +1,7 @@
 # SRV-1 — CRUD /providers/services (só hotel/sitter aprovado)
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 3 · Semana 6 (29/set–05/out) · Backend · Prioridade Crítico · Esforço G · Responsável R2
 
 ## Contexto

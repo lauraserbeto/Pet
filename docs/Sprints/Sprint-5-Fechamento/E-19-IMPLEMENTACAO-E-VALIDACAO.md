@@ -1,5 +1,7 @@
 # E-19 — Paginação e totais reais dos pedidos
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 Entrega local de 22/11/2026 sobre `d593b03`, branch `tasks-laura`, preservando todas as alterações anteriores. Sem commit, push, deploy, migration nova ou acesso ao banco publicado.
 
 ## Reprodução e correção

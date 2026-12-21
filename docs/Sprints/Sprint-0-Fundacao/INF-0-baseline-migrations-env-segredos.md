@@ -1,5 +1,7 @@
 # INF-0 — Baseline de migrations Prisma + validação de env + `.env.example` + rotacionar segredos
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 0 · Semana 1 (25–31/ago) · Infra · Prioridade Crítico · Esforço M · Responsável R2
 
 ## Contexto

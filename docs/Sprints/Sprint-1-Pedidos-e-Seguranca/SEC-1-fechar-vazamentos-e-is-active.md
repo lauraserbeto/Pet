@@ -1,5 +1,7 @@
 # SEC-1 — Fechar vazamentos (password_hash, document público) + is_active no login
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 1 · Semana 2 (01–07/set) · Segurança · Prioridade Crítico · Esforço M · Responsável R2
 
 ## Contexto

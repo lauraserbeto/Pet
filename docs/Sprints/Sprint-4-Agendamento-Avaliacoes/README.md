@@ -1,5 +1,7 @@
 # Sprint 4 — Agendamento e Avaliações
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Semana 8 (13–19/out) + Semana 9 (20–26/out) · Marco **M4 = 26/out** · Pet+ (marketplace de pets: loja + hotéis + pet sitters)
 
 ## Objetivo do Sprint

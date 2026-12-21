@@ -1,5 +1,7 @@
 # Sprint 3 — Serviços e Agendamento
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Marco **M3 = 12/out** · Semana 6 (29/set–05/out) + Semana 7 (06–12/out)
 
 ## Objetivo do Sprint

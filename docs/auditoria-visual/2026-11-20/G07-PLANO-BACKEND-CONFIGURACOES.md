@@ -1,5 +1,7 @@
 # G07 — Plano: Configurações da Plataforma com backend real
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > **Decisão de 23/11/2026 (Laura): este plano não será implementado.** A tela de Configurações permanece apenas informativa, restrita ao Admin e sem ações simuladas (Fase 1 da auditoria visual). As decisões D1–D3 ficam encerradas. O conteúdo abaixo fica como registro histórico.
 
 Elaborado em 20/11/2026. **Somente planejamento**: nada aqui foi implementado, migrado, commitado ou publicado. Origem: decisão G07 → “Planejar backend” em [FASE0-DECISOES.md](FASE0-DECISOES.md); a tela atual é a versão informativa da Fase 1 ([FASE1-IMPLEMENTACAO-E-VALIDACAO.md](FASE1-IMPLEMENTACAO-E-VALIDACAO.md)). Corresponde à pendência **CFG-1** do [plano de retomada](../../Sprints/PLANO-RETOMADA-E-FECHAMENTO-2026-11-16.md).

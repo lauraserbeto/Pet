@@ -1,5 +1,7 @@
 # Textos revisados para o documento do projeto Pet+
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 Base da revisão: 15/10/2026, commit `176e5a4`. Estes blocos mantêm os IDs e as prioridades apresentados nas imagens. Cada bloco contém os campos para preencher a tabela e o texto para o parágrafo de detalhamento.
 
 Complementação em 16/10/2026: detalhamentos individuais das regras de negócio RNE-009 a RNE-023.
