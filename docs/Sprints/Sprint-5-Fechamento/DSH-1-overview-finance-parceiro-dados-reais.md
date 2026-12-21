@@ -1,5 +1,7 @@
 # DSH-1 — Overview/Finance do parceiro com dados reais
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Implementada localmente em 19/11/2026, junto à DSH-2; sem commit ou publicação. Regras, critérios e evidências em [DSH-IMPLEMENTACAO-E-VALIDACAO.md](DSH-IMPLEMENTACAO-E-VALIDACAO.md). A receita utiliza estados pagos e posteriores e a data de criação do pedido; não é fluxo de caixa. Pré-pagamentos/estornos simulados de agendamentos ficam separados. Os exemplos de mocks abaixo registram o diagnóstico original.
 
 > Sprint 5 · Semana 10 (27/out–01/nov) · Backend · Prioridade Alta · Esforço M · Responsável R2

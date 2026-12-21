@@ -1,5 +1,7 @@
 # STA-1 — Provider.status → enum + migração + DELETE /products
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 1 · Semana 3 (08–14/set) · Backend · Prioridade Crítico · Esforço M · Responsável R2
 
 ## Contexto

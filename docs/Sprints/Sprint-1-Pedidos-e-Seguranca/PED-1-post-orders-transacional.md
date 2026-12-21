@@ -1,5 +1,7 @@
 # PED-1 — POST /orders transacional (parte 1)
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 1 · Semana 2 (01–07/set) · Backend · Prioridade Crítico · Esforço G · Responsável R1
 
 ## Contexto

@@ -1,5 +1,7 @@
 # Sprint 2 — Checkout, E-mail e Recusa
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Semanas 4–5 (15–28/set) · Marco **M2 = 28/set** · Pet+ (marketplace de pets: loja + hotéis + pet sitters)
 
 ## Objetivo do Sprint

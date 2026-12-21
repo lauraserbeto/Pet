@@ -1,5 +1,7 @@
 # AVL-2 — Avaliações backend (parte 2)
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 4 · Semana 9 (20–26/out) · Backend · Prioridade Alta · Esforço M · Responsável R2
 
 > Implementação local em 18/11/2026 sobre main `d593b03`, sem commit/publicação. Estratégia definida: **on-read**, com GROUP BY em lote, `rating_avg` arredondado a uma casa decimal e `rating_count`; sem reviews, `null`/`0`. Detalhes e validação em `AVL-2-IMPLEMENTACAO-E-VALIDACAO.md`. O contexto abaixo preserva a descrição original da task.

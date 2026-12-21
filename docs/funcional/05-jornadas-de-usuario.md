@@ -1,65 +1,61 @@
-# 05. Jornadas e Fluxos de Navegação
+# 05. Jornadas de Usuário
 
-Este documento descreve os fluxos de navegação e as jornadas principais para os cinco perfis de usuários da plataforma Pet+. O objetivo é mapear a experiência do usuário desde o acesso inicial até a conclusão de suas tarefas principais.
+Caminho principal de cada perfil no Pet+. As permissões estão em [Perfis de usuário](02-perfis-de-usuario.md).
 
----
+## 1. Administrador
 
-## 🛡️ 1. Fluxo do Administrador (Admin Master)
-**Objetivo:** Gerenciar a plataforma, moderar parceiros e garantir a qualidade dos serviços.
+**Objetivo:** analisar parceiros e acompanhar a plataforma.
 
-1.  **Acesso:** Login via `/auth/login`.
-2.  **Dashboard:** Visualização de indicadores gerais (total de usuários, parceiros pendentes).
-3.  **Moderação:** Navegação para a lista de "Parceiros Pendentes".
-4.  **Revisão:** Análise detalhada de perfil (fotos, biografia, respostas do quiz).
-5.  **Ação:** Aprovação ou Rejeição do cadastro.
-6.  **Gestão:** Monitoramento de usuários ativos e relatórios de atividades.
+1. Entra na conta e acessa o painel administrativo.
+2. Consulta os indicadores e os cadastros pendentes.
+3. Aprova ou recusa cadastros de lojistas e hotéis. A recusa exige um motivo.
+4. Analisa as candidaturas de pet sitter, com experiência, fotos e questionário.
+5. Consulta usuários e desativa ou reativa contas de parceiros aprovados.
 
----
+## 2. Lojista
 
-## 🛒 2. Fluxo do Lojista
-**Objetivo:** Gerenciar catálogo de produtos e processar vendas.
+**Objetivo:** vender produtos e acompanhar pedidos.
 
-1.  **Acesso:** Cadastro ou Login via `/auth/register` (Role: Lojista).
-2.  **Onboarding Comercial:** Preenchimento de dados da loja (Endereço, CNPJ, Contato).
-3.  **Dashboard:** Resumo de vendas e status de estoque.
-4.  **Inventário:** Adição de novos produtos (Nome, Preço, Categoria, Foto).
-5.  **Pedidos:** Visualização e atualização de status de pedidos recebidos.
-6.  **Configurações:** Edição de perfil comercial e dados de conta.
+1. Cria a conta com CNPJ e aguarda a aprovação.
+2. Em caso de recusa, vê o motivo, corrige e reenvia o cadastro.
+3. Completa o perfil da loja.
+4. Cadastra produtos com preço, categoria, foto e estoque.
+5. Consulta os pedidos recebidos e avança por preparação, envio e conclusão.
+6. Acompanha os indicadores no painel financeiro.
 
----
+## 3. Hotel
 
-## 🏨 3. Fluxo do Hotel
-**Objetivo:** Gerenciar disponibilidade de vagas e reservas de hospedagem/daycare.
+**Objetivo:** oferecer hospedagem e creche e responder às solicitações.
 
-1.  **Acesso:** Login no painel de parceiros.
-2.  **Configuração de Vagas:** Definição da capacidade máxima e tipos de pets aceitos.
-3.  **Calendário:** Gestão de disponibilidade e datas bloqueadas.
-4.  **Reservas:** Visualização de solicitações de tutores.
-5.  **Check-in/Out:** Controle de entrada e saída dos animais.
-6.  **Perfil:** Atualização da vitrine com fotos das instalações e serviços oferecidos.
+1. Cria a conta com CNPJ e aguarda a aprovação.
+2. Completa o perfil público, com fotos, animais aceitos e comodidades.
+3. Cadastra os serviços com preço por diária e escolhe pagamento presencial ou antecipado.
+4. Consulta as solicitações na agenda.
+5. Confirma, recusa, cancela ou conclui os atendimentos.
+6. Acompanha os indicadores no painel financeiro.
 
----
+O hotel não tem controle de vagas, bloqueio de datas nem registro de entrada e saída do animal.
 
-## 🐕 4. Fluxo do Pet Sitter / Passeador
-**Objetivo:** Oferecer serviços de cuidado e passeio, gerenciando sua agenda.
+## 4. Pet sitter
 
-1.  **Acesso:** Cadastro inicial e seleção da modalidade de serviço.
-2.  **Onboarding Técnico:** Preenchimento do quiz de experiência e envio de fotos do ambiente/cuidados.
-3.  **Status:** Aguarda aprovação do Admin (Perfil fica como PENDENTE).
-4.  **Dashboard (Pós-Aprovação):** Gestão de agenda e definição de taxas por serviço.
-5.  **Atendimento:** Recebimento de solicitações de passeio ou visita.
-6.  **Histórico:** Acompanhamento de serviços realizados e avaliações recebidas.
+**Objetivo:** oferecer cuidados e passeios e organizar os atendimentos.
 
----
+1. Cria a conta com CPF ou CNPJ, entra e envia a candidatura em três etapas.
+2. Aguarda a análise. Em caso de recusa, vê o motivo, corrige e reenvia.
+3. Completa o perfil com cidade, modalidades de atuação e horários de atendimento.
+4. Cadastra os serviços com preço por hora e escolhe a forma de pagamento.
+5. Confirma, recusa, cancela ou conclui os atendimentos na agenda.
+6. Acompanha os indicadores no painel financeiro. As avaliações recebidas aparecem no perfil público.
 
-## 👤 5. Fluxo do Tutor (Cliente Final)
-**Objetivo:** Encontrar serviços/produtos de qualidade para seus pets.
+## 5. Tutor
 
-1.  **Acesso:** Login ou navegação como convidado na Landing Page.
-2.  **Perfil Pet:** Cadastro dos animais (Nome, Espécie, Raça, Idade).
-3.  **Busca:** Pesquisa por serviços (Hotéis, Sitters) ou produtos através de filtros e localização.
-4.  **Seleção:** Visualização dos detalhes do parceiro (Avaliações, Preços, Galeria).
-5.  **Ação:** 
-    *   **E-commerce:** Adiciona produtos ao carrinho e finaliza compra.
-    *   **Serviços:** Solicita reserva ou agendamento para uma data específica.
-6.  **Acompanhamento:** Gestão de pedidos e reservas no painel "Meus Agendamentos".
+**Objetivo:** comprar produtos e contratar serviços para o pet.
+
+1. Consulta produtos, hotéis e pet sitters sem precisar entrar na conta.
+2. Usa a busca por nome, cidade ou serviço e consulta preços e avaliações.
+3. **Para produtos:** adiciona ao carrinho, entra na conta, escolhe o endereço e paga.
+4. **Para serviços:** entra na conta, escolhe serviço, pet e período e envia a solicitação. No pagamento antecipado, paga antes da resposta do parceiro.
+5. Acompanha pedidos e atendimentos. Pode cancelar conforme as regras [RNE-010 e RNE-013](03-regras-de-negocio.md).
+6. Avalia a compra ou o atendimento após a conclusão.
+
+Todos os pagamentos são simulados ou feitos em ambiente de teste.

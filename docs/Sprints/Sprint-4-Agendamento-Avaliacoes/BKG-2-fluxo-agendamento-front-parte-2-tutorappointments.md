@@ -1,5 +1,7 @@
 # BKG-2 — Fluxo de agendamento (front) parte 2 + TutorAppointments real
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 4 · Semana 9 (20–26/out) · Frontend · Prioridade Crítico · Esforço G · Responsável R3
 
 > **Atualizada em 23/10/2026** conforme as decisões DEC-A e DEC-C da Fase 0 de estabilização (`PLANO-DESENVOLVIMENTO.md` §3). Mudanças: PRE_PAGO não pago continua `PENDENTE` (pagar depois ou cancelar); regras de cancelamento por status; aviso de pagamento simulado.

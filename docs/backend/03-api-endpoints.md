@@ -1,160 +1,189 @@
 # 03. Endpoints da API
 
-A API segue o padrão RESTful e está disponível sob o prefixo `/api/v1`.
+As rotas do sistema usam o prefixo `/api/v1`. As de diagnóstico usam `/api`.
 
----
-
-## 📚 Documentação Interativa (Swagger)
-
-A documentação detalhada de cada endpoint, incluindo esquemas de entrada/saída e testes em tempo real, está disponível via Swagger:
+## Swagger
 
 - **Local:** [http://localhost:3000/api-docs](http://localhost:3000/api-docs)
-- **Produção:** [https://api-petplus.up.railway.app/api-docs](https://api-petplus.up.railway.app/api-docs)
+- **Publicado:** [https://api-petplus.up.railway.app/api-docs](https://api-petplus.up.railway.app/api-docs)
 
-A documentação é gerada automaticamente a partir das anotações JSDoc `@swagger` nas próprias rotas (`routes/*.js`) e controllers — sempre que um endpoint novo é adicionado com a anotação, ele aparece no Swagger sem configuração extra.
+O Swagger é gerado pelas anotações `@swagger` no código. Oito rotas ainda não têm anotação e só aparecem neste documento: as quatro de serviços e as de configuração, preferência, consulta e comprovante de pagamento.
 
----
+## Como ler as tabelas
 
-## 🔐 Autenticação (`/auth`)
+A coluna **Acesso** indica quem pode usar a rota:
 
-- **POST `/register`**: Cadastro de novos usuários (Tutor ou Parceiro).
-- **POST `/login`**: Retorna o JWT e dados básicos do usuário.
-- **POST `/forgot-password`**: Inicia fluxo de recuperação de senha.
-- **POST `/reset-password`**: Redefine a senha com token.
+- **Público:** sem entrar na conta.
+- **Conta:** qualquer pessoa conectada, sempre com os próprios dados.
+- **Tutor, Lojista, Hotel, Pet sitter, Parceiro ou Admin:** somente esse perfil. Parceiro reúne lojista, hotel e pet sitter.
 
----
+Um parceiro com cadastro recusado só acessa as rotas necessárias para corrigir e reenviar o cadastro.
 
-## 👤 Usuários (`/users`)
+## Autenticação (`/auth`)
 
-### Próprio perfil
-- **GET `/me`**: Retorna dados do perfil logado (id, nome, email, telefone, avatar, role, onboarding_step).
-- **PUT `/me`**: Atualiza nome, telefone e avatar_url. **Email é imutável** por esta rota. Retorna o usuário atualizado.
-- **PATCH `/me/password`**: Troca a senha. Requer `currentPassword` (validada via bcrypt). `newPassword` deve ter ≥8 chars com ≥1 letra e ≥1 dígito. Invalida tokens de reset pendentes.
-- **POST `/me/avatar`**: Upload de foto de perfil em **base64 data URL** (`data:image/{jpeg|png|webp};base64,...`). Limite ~2 MB.
+| Rota | Acesso | O que faz |
+|---|---|---|
+| `POST /register` | Público | Cria conta de tutor, lojista, hotel ou pet sitter. Exige o aceite dos termos vigentes |
+| `POST /login` | Público | Devolve o token, válido por 1 dia, e os dados básicos da conta |
+| `POST /forgot-password` | Público | Envia o link de recuperação. A resposta não revela se o e-mail existe |
+| `POST /reset-password` | Público | Troca a senha com o link, válido por 1 hora e para um único uso |
 
-### Avaliação de Pet Sitter
-- **POST `/me/evaluations`**: Tutor solicita avaliação para virar Pet Sitter (envia quiz + fotos do ambiente).
+**Regra de senha:** mínimo de 8 caracteres, uma letra maiúscula e um número. Vale no cadastro, na troca e na recuperação.
 
-### Admin
-- **GET `/admin/evaluations?status=`**: Lista avaliações de sitter filtradas (`PENDING|APPROVED|REJECTED`). Requer `role_id = 1`.
-- **PATCH `/admin/evaluations/:id`**: Aprova ou rejeita uma avaliação. Atualiza `onboarding_step` do usuário; se aprovado e tem provider, marca `provider.status = ATIVO`.
+## Conta (`/users`)
 
----
+| Rota | Acesso | O que faz |
+|---|---|---|
+| `GET /me` | Conta | Dados da conta |
+| `PUT /me` | Conta | Atualiza nome, telefone e foto. O e-mail não muda |
+| `PATCH /me/password` | Conta | Troca a senha com a senha atual e cancela links de recuperação pendentes |
+| `POST /me/avatar` | Conta | Envia a foto em base64: JPEG, PNG ou WebP, até 2 MB |
+| `GET /me/notices-seen` e `PUT /me/notices-seen` | Conta | Consulta e grava os avisos já vistos |
+| `GET /me/evaluations` | Pet sitter | Candidatura mais recente, com o motivo em caso de recusa |
+| `POST /me/evaluations` | Pet sitter | Envia a candidatura. Não aceita outra enquanto houver uma em análise ou aprovada |
 
-## 🏠 Endereços (`/addresses`)
+## Pets (`/users/me/pets`)
 
-Todos autenticados; sempre operam sobre o usuário logado.
+| Rota | Acesso | O que faz |
+|---|---|---|
+| `GET /` e `GET /:id` | Tutor | Lista e detalhe |
+| `POST /` | Tutor | Cadastra. Limite de 10 pets. Espécie: `DOG`, `CAT` ou `OTHER` |
+| `PUT /:id` | Tutor | Atualiza |
+| `DELETE /:id` | Tutor | Remove. Retorna 409 se houver atendimento em aberto, mesmo com a data vencida. Pet com histórico é arquivado |
 
-- **GET `/`**: Lista os endereços do usuário (ordenados `is_default desc, created_at desc`).
-- **POST `/`**: Cria novo endereço. CEP validado via ViaCEP server-side (fail-open em timeout). Primeiro endereço criado vira default automaticamente. **Limite 5/usuário** (409 quando atingido).
-- **PUT `/:id`**: Atualiza endereço (não altera `is_default` — use o endpoint dedicado).
-- **PATCH `/:id/default`**: Define como endereço principal. Operação transacional: zera os outros, marca o alvo.
-- **DELETE `/:id`**:
-  - Se for o único endereço E houver pedido `PENDING|PREPARING|SHIPPED` → **409**.
-  - Se for o default e há outros → promove o mais recente a default na mesma transação.
-  - Caso contrário, remove direto.
+## Endereços (`/addresses`)
 
----
+| Rota | Acesso | O que faz |
+|---|---|---|
+| `GET /` | Conta | Lista, com o principal primeiro |
+| `POST /` | Conta | Cadastra. Limite de 5. O primeiro vira o principal. O CEP é conferido no ViaCEP |
+| `PUT /:id` | Conta | Atualiza |
+| `PATCH /:id/default` | Conta | Define o principal |
+| `DELETE /:id` | Conta | Remove. Retorna 409 se for o único endereço e houver pedido em aberto |
 
-## 🐶 Pets (`/users/me/pets`)
+## Favoritos (`/favorites`)
 
-Todos autenticados; ownership por `tutor_id = req.userId`.
+| Rota | Acesso | O que faz |
+|---|---|---|
+| `GET /` | Conta | Lista com os dados do item. Aceita `?type=PRODUCT`, `HOTEL` ou `SITTER` |
+| `GET /ids` | Conta | Lista só os identificadores |
+| `POST /` | Conta | Adiciona. Repetir não cria outro |
+| `DELETE /:type/:targetId` | Conta | Remove |
 
-- **GET `/`**: Lista os pets do tutor.
-- **POST `/`**: Cria novo pet. **Limite 10/tutor**. `species ∈ {DOG, CAT, OTHER}`, `weight_kg ∈ (0, 200]`, `birth_date ≤ hoje`.
-- **GET `/:id`**: Detalhe do pet.
-- **PUT `/:id`**: Atualiza pet (validações iguais ao POST).
-- **DELETE `/:id`**: Remove pet. **Bloqueia (409)** se houver `Appointment` com `status IN (PENDING, CONFIRMED)` e `start_time > now()`.
+No site, somente o tutor pode favoritar. A API ainda não aplica essa restrição.
 
----
+## Produtos (`/products`)
 
-## ❤️ Favoritos (`/favorites`)
+| Rota | Acesso | O que faz |
+|---|---|---|
+| `GET /` | Público | Produtos ativos de lojas aprovadas |
+| `GET /options` | Público | Categorias e tipos de pet para os filtros |
+| `GET /:id` | Público | Detalhe do produto |
+| `GET /provider` | Parceiro | Produtos do próprio cadastro |
+| `POST /`, `PUT /:id` e `DELETE /:id` | Lojista aprovado | Cadastra, edita e exclui. Produto presente em pedido não pode ser excluído |
 
-Todos autenticados. Suportam alvos polimórficos (`PRODUCT`, `HOTEL`, `SITTER`).
+## Carrinho (`/cart`)
 
-- **GET `/?type=PRODUCT|HOTEL|SITTER`**: Lista favoritos hidratados com o objeto-alvo (produto ou provider). Sem `?type` retorna todos.
-- **GET `/ids`**: Versão enxuta — retorna `[{ target_type, target_id }]`. Usado pela SPA para hidratar ícones de favorito ao boot.
-- **POST `/`**: Adiciona favorito. **Idempotente:** 201 se criou, 200 se já existia. Valida que o `target_id` existe na tabela correta (com checagem de `role_id` para HOTEL/SITTER).
-- **DELETE `/:type/:targetId`**: Remove favorito.
+O servidor calcula todos os valores.
 
----
+| Rota | Acesso | O que faz |
+|---|---|---|
+| `GET /` | Conta | Consulta. Esvazia o carrinho parado há mais de 30 dias |
+| `POST /items` | Tutor | Adiciona. Limite de 50 produtos diferentes e 99 unidades de cada, conforme o estoque |
+| `PATCH /items/:itemId` | Conta | Muda a quantidade. Zero remove o item |
+| `DELETE /items/:itemId` e `DELETE /` | Conta | Remove um item ou todos |
+| `POST /merge` | Tutor | Junta os itens escolhidos antes de entrar na conta |
 
-## 🛒 Carrinho (`/cart`)
+A resposta traz `items`, `totals` e `warnings`. Cada item informa o preço no momento da adição, o preço atual e se houve mudança. Os avisos indicam, por exemplo, quantidade ajustada ou loja indisponível.
 
-Todos autenticados. **Tudo é recalculado no servidor** — front nunca envia totais.
+## Pedidos e pagamento (`/orders`)
 
-- **GET `/`**: Retorna o carrinho do usuário (cria vazio se não existe). Aplica **lazy cleanup** se `updated_at > 30 dias` (esvazia e devolve warning `CART_EXPIRED`).
-- **POST `/items`** `{ product_id, quantity? }`: Adiciona produto. Soma quantidade se já existir. Rejeita `INACTIVE`/`OUT_OF_STOCK` (409). Aplica cap automático em `min(99, stock_quantity)` e devolve warning `STOCK_CAPPED` quando ajusta.
-- **PATCH `/items/:itemId`** `{ quantity }`: Atualiza quantidade. `quantity=0` remove.
-- **DELETE `/items/:itemId`**: Remove item.
-- **DELETE `/`**: Esvazia o carrinho.
-- **POST `/merge`** `{ items: [{product_id, quantity}] }`: Funde o carrinho anônimo (do `localStorage`) ao carrinho do usuário após login. Itens inválidos viram warnings; válidos somam quantidades respeitando estoque e limite de SKUs.
+| Rota | Acesso | O que faz |
+|---|---|---|
+| `POST /` | Tutor | Cria um pedido por loja a partir do carrinho e reserva o estoque |
+| `GET /` | Conta | Pedidos feitos pela conta, com paginação |
+| `GET /received` | Parceiro aprovado | Pedidos recebidos, com busca e filtro por situação |
+| `PATCH /:id/status` | Lojista aprovado | Avança o pedido ou cancela antes do envio |
+| `POST /:orderId/cancel` | Tutor | Cancela o pedido ainda não pago e devolve o estoque |
+| `GET /payment-config` | Conta | Informa se o pagamento é simulado ou pelo Mercado Pago |
+| `POST /:orderId/pay` | Tutor | Pagamento simulado |
+| `POST /:orderId/payment-preference` | Tutor | Abre o pagamento no ambiente de teste do Mercado Pago |
+| `GET /:orderId/payment-status` | Tutor | Situação do pagamento |
+| `GET /:orderId/receipt` | Tutor | Dados do comprovante de um pedido pago |
+| `POST /webhook` | Mercado Pago | Recebe a notificação, com assinatura conferida |
 
-### DTO de resposta (`CartDTO`)
-```ts
-{
-  id, updated_at,
-  items: [
-    {
-      id,                    // cart_item.id (use para PATCH/DELETE)
-      product_id,            // product.id (use para navegação)
-      quantity,
-      unit_price,            // do snapshot
-      current_unit_price,    // do Product agora
-      price_changed,         // true se mudaram preço desde a adição
-      line_total,
-      product: { id, name, image_url, stock_quantity, status, provider? }
-    }
-  ],
-  totals: { subtotal, discount, total, total_items },
-  warnings: [{ code, product_id?, available?, message }]
-}
-```
+`GET /api/v1/providers/orders` é outro endereço para os pedidos recebidos.
 
----
+## Parceiros (`/providers`)
 
-## 🏢 Parceiros (`/providers`)
+| Rota | Acesso | O que faz |
+|---|---|---|
+| `GET /hotels`, `GET /sitters` e `GET /stores` | Público | Parceiros aprovados, ativos e com perfil completo |
+| `GET /:id` | Público | Perfil público. Telefone e endereço só de lojas e hotéis |
+| `GET /me` | Parceiro | Dados do próprio cadastro |
+| `PUT /me` | Parceiro | Atualiza os dados da conta comercial |
+| `PUT /profile` | Parceiro | Atualiza o perfil público |
+| `GET /completeness` | Parceiro | Informa o que falta para o perfil ser publicado |
+| `GET /me/metrics` | Parceiro | Indicadores próprios |
+| `POST /me/resubmit` | Parceiro recusado | Reenvia o cadastro para análise |
+| `GET /` | Admin | Todos os parceiros, com os dados de análise |
+| `PATCH /:id/status` | Admin | Aprova ou recusa. A recusa exige motivo, enviado por e-mail |
 
-### Endpoints Públicos (Vitrine)
-- **GET `/hotels`**: Lista hotéis que passaram no filtro de completitude e estão ativos.
-- **GET `/sitters`**: Lista pet sitters e passeadores ativos.
-- **GET `/stores`**: Lista lojistas com inventário ativo.
-- **GET `/:id`**: Retorna os detalhes completos de um parceiro.
+## Serviços (`/providers/services`)
 
-### Gestão (Privado)
-- **GET `/me`**: Retorna dados do parceiro logado.
-- **PUT `/me`**: Atualiza dados de conta.
-- **PUT `/profile`**: Atualiza dados da vitrine (fotos, taxas, serviços).
-- **GET `/completeness`**: Retorna checklist de campos faltantes no perfil.
+| Rota | Acesso | O que faz |
+|---|---|---|
+| `GET /` | Hotel ou pet sitter aprovado | Serviços próprios |
+| `POST /` e `PUT /:id` | Hotel ou pet sitter aprovado | Cadastra e edita |
+| `DELETE /:id` | Hotel ou pet sitter aprovado | Desativa. O histórico é mantido |
 
----
+Categorias: `BOARDING` (hospedagem), `DAYCARE` (creche), `SITTING` (cuidados) e `WALKING` (passeio).
 
-## 📦 Produtos (`/products`)
+## Atendimentos (`/appointments`)
 
-- **GET `/`**: Lista produtos ativos em toda a plataforma.
-- **GET `/options`**: Categorias e tipos de pet (opções para filtros).
-- **GET `/:id`**: Detalhes de um produto.
-- **POST `/`**: Criação de produto (Somente Lojistas).
-- **PUT `/:id`**: Atualização de produto.
-- **DELETE `/:id`**: Exclusão de produto.
-- **GET `/provider`**: Lista produtos do lojista autenticado.
+| Rota | Acesso | O que faz |
+|---|---|---|
+| `POST /` | Tutor | Solicita um atendimento. O servidor calcula o valor |
+| `POST /:id/pay` | Tutor | Pagamento antecipado simulado |
+| `GET /my` | Conta | Atendimentos dos pets da conta |
+| `GET /provider` | Parceiro aprovado | Atendimentos recebidos |
+| `GET /` | Conta | Atendimentos do tutor ou do parceiro, conforme o perfil |
+| `GET /:id` | Conta | Detalhe, somente para o tutor ou o parceiro do atendimento |
+| `PATCH /:id/status` | Tutor ou parceiro aprovado | Confirma, recusa, conclui ou cancela, conforme as regras |
 
----
+Uma reserva aceita até 30 diárias no hotel e até 12 horas no pet sitter. O horário informado pelo pet sitter é conferido e retorna 422 quando o período fica fora dele.
 
-## 🩺 Health Check
-- **GET `/api/health`**: Verifica conectividade com banco de dados.
+## Avaliações (`/reviews`)
 
----
+| Rota | Acesso | O que faz |
+|---|---|---|
+| `GET /` | Público | Avaliações de um produto ou parceiro |
+| `GET /summary` | Público | Média, quantidade e distribuição das notas |
+| `GET /mine` | Tutor | Avaliação própria de um pedido ou atendimento |
+| `POST /` | Tutor | Avalia uma compra ou um atendimento concluído, uma única vez |
 
-## Convenções gerais
+## Administração
 
-- **Auth**: `Authorization: Bearer <jwt>` em rotas autenticadas. Middleware `authMiddleware` popula `req.userId` e `req.userRole`.
-- **Shape de erro** (4xx/5xx):
-  ```jsonc
-  {
-    "error": { "code": "CONFLICT", "message": "...", "details": ... },
-    "message": "..."
-  }
-  ```
-- **Códigos de status**: 200, 201, 204 (sucesso); 400, 401, 403, 404, 409, 422, 500 (erros).
-- **Validação**: todos os endpoints novos têm Zod schemas em `src/schemas/` aplicados via middleware `validate({ body?, query?, params? })`.
+| Rota | Acesso | O que faz |
+|---|---|---|
+| `GET /admin/metrics` | Admin | Indicadores da plataforma |
+| `GET /users/admin/users` | Admin | Usuários, com filtro por perfil, nome ou e-mail |
+| `PATCH /users/admin/users/:id/active` | Admin | Desativa ou reativa uma conta. Contas de administrador não são alteradas |
+| `GET /users/admin/evaluations` | Admin | Candidaturas de pet sitter |
+| `PATCH /users/admin/evaluations/:id` | Admin | Aprova ou recusa. Ao aprovar, o cadastro passa a `APROVADO`. A recusa exige motivo |
+
+No site, a opção de desativar aparece somente para parceiros aprovados.
+
+## Termos e diagnóstico
+
+| Rota | Acesso | O que faz |
+|---|---|---|
+| `GET /api/v1/legal/policy` | Público | Versão e data dos termos vigentes |
+| `GET /api/health` | Público | Informa se a API acessa o banco |
+| `GET /api/metrics` | Admin | Contagem, erros e tempo de resposta por rota |
+
+## Convenções
+
+- **Sessão:** `Authorization: Bearer <jwt>`.
+- **Erros:** formato e códigos em [Arquitetura](01-arquitetura.md#padronização).
+- **Paginação:** `page` e `limit` na busca. Os totais voltam nos cabeçalhos `X-Total-Count`, `X-Page`, `X-Limit` e `X-Total-Pages`.

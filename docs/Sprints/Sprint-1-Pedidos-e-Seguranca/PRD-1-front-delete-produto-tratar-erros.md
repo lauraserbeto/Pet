@@ -1,5 +1,7 @@
 # PRD-1 — Front: consumir DELETE produto + tratar erros
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 1 · Semana 3 (08–14/set) · Frontend · Prioridade Alta · Esforço P/M · Responsável R3
 
 ## Contexto

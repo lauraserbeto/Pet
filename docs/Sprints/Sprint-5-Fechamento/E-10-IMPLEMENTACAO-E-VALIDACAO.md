@@ -1,5 +1,7 @@
 # E-10 / DEC-F — Documentos e aceite dos termos
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 Entrega local de 20/11/2026, na branch `tasks-laura`, sobre `d593b03` e as entregas locais anteriores. Sem commit, push, publicação ou consulta ao banco de produção.
 
 ## Comportamento implementado

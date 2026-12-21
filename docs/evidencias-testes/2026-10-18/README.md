@@ -1,5 +1,7 @@
 # Evidências de execução de testes
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 Data do registro: 18/10/2026.
 
 Versão do código selecionada: branch `Tasks-Laura`, commit `176e5a42156870d5e18c755fa70e8508099ecff1`.

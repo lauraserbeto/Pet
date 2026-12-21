@@ -1,5 +1,7 @@
 # Auditoria de formatação e apresentação do "PFC Documento"
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 Data: 28/10/2026. O documento não foi alterado.
 
 ## Como a análise foi feita

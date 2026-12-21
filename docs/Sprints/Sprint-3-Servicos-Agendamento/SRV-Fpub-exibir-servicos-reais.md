@@ -1,5 +1,7 @@
 # SRV-Fpub — Front: exibir serviços reais no detalhe (remover campos fake)
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 3 · Semana 7 (06–12/out) · Frontend · Prioridade Alta · Esforço M · Responsável R3
 
 > **Atualizada em 23/10/2026** conforme as decisões DEC-B e DEC-D da Fase 0 de estabilização (`PLANO-DESENVOLVIMENTO.md` §3) e o achado AUD-09 da auditoria. Até essa data a task **não havia sido implementada**. Mudanças:

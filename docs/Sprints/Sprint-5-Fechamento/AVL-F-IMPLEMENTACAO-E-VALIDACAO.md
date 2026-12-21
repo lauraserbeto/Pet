@@ -1,5 +1,7 @@
 # AVL-F1 / AVL-F2 — Interface de avaliações reais
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 Entrega local de 18/11/2026, na branch `tasks-laura`, sobre a main `d593b03` e as entregas locais de SRV-Fpub, PAG-2, BKG, SCH e AVL-2. Sem commit, push, publicação ou acesso ao banco de produção.
 
 ## Comportamento implementado

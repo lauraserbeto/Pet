@@ -1,5 +1,7 @@
 # Pet+ - Estado do projeto e pendências em 16/11/2026
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 ## Base e limites da avaliação
 
 - Referências remotas atualizadas por `git fetch origin` em 16/11/2026.

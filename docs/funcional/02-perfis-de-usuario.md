@@ -1,28 +1,32 @@
-# 02. Perfis de Usuário (Roles)
+# 02. Perfis de Usuário
 
-O sistema Pet+ opera com um modelo de permissão baseado em papéis (RBAC). Cada `role_id` possui acessos e responsabilidades específicas.
+O Pet+ tem cinco perfis, identificados pelo `role_id`. As permissões são conferidas pelo servidor, mesmo quando a opção não aparece na tela.
 
-## 1. Admin Master (`role_id: 1`)
-- **Responsabilidades:** Gestão total da plataforma.
-- **Poderes:** Aprovação/Rejeição de parceiros, visualização de logs, gestão de categorias globais.
-- **Fluxo Principal:** Monitoramento do Dashboard Admin e processamento da fila de aprovação de novos parceiros.
+| `role_id` | Perfil | O que faz | Quando pode entrar |
+|:---|:---|:---|:---|
+| 1 | Administrador | Analisa parceiros e candidaturas, consulta usuários e indicadores e desativa contas de parceiros aprovados | Conta criada pela equipe |
+| 2 | Lojista | Gerencia produtos, pedidos recebidos e perfil comercial | Após a aprovação |
+| 3 | Hotel | Gerencia serviços por diária, forma de pagamento, agenda e perfil comercial | Após a aprovação |
+| 4 | Pet sitter | Gerencia serviços por hora, forma de pagamento, agenda e perfil comercial | Logo após o cadastro, para enviar a candidatura |
+| 5 | Tutor | Cadastra pets, compra produtos, contrata serviços e avalia | Logo após o cadastro |
 
-## 2. Lojista (`role_id: 2`)
-- **Responsabilidades:** Fornecimento de produtos físicos (alimentos, brinquedos, acessórios).
-- **Poderes:** Gestão de inventário (Produtos), SKU, precificação e acompanhamento de pedidos.
-- **Vitrine:** Aparece na seção "Shopping" do app.
+O parceiro recusado também entra na conta, somente para corrigir e reenviar o cadastro ou a candidatura.
 
-## 3. Hotel (`role_id: 3`)
-- **Responsabilidades:** Oferecer hospedagem e daycare em local físico próprio.
-- **Poderes:** Configurar diárias, animais permitidos, amenidades e fotos das instalações.
-- **Vitrine:** Aparece na seção "Hotéis" do app.
+## Matriz de acesso
 
-## 4. Pet Sitter / Passeador (`role_id: 4`)
-- **Responsabilidades:** Cuidados domiciliares e passeios.
-- **Poderes:** Configurar taxas por hora, tipos de serviço prestados (Sitting vs Walking) e agenda.
-- **Vitrine:** Aparece na seção "Pet Sitters" do app.
+| Recurso | Visitante | Tutor | Lojista | Hotel | Pet sitter | Administrador |
+|:---|:---|:---|:---|:---|:---|:---|
+| Consultar produtos, parceiros e avaliações | Sim | Sim | Sim | Sim | Sim | Sim |
+| Gerenciar a própria conta | Não | Sim | Sim | Sim | Sim | Sim |
+| Gerenciar pets | Não | Próprios | Não | Não | Não | Não |
+| Comprar, pagar e cancelar pedido não pago | Não | Próprios | Não | Não | Não | Não |
+| Contratar e pagar atendimentos | Não | Próprios | Não | Não | Não | Não |
+| Avaliar compras e atendimentos | Não | Próprios | Não | Não | Não | Não |
+| Gerenciar produtos e pedidos recebidos | Não | Não | Próprios | Não | Não | Não |
+| Gerenciar serviços e agenda | Não | Não | Não | Próprios | Próprios | Não |
+| Editar perfil comercial e ver indicadores próprios | Não | Não | Próprios | Próprios | Próprios | Não |
+| Enviar candidatura | Não | Não | Não | Não | Própria | Não |
+| Analisar parceiros e candidaturas | Não | Não | Não | Não | Não | Sim |
+| Consultar usuários e indicadores da plataforma | Não | Não | Não | Não | Não | Sim |
 
-## 5. Tutor (`role_id: 5`)
-- **Responsabilidades:** Usuário final, dono de pet.
-- **Poderes:** Cadastro de seus animais (Pets), gestão de endereços, compra de produtos e agendamento de serviços.
-- **Vitrine:** Visão pública e área do cliente.
+"Próprios" indica que a pessoa acessa somente os seus registros. Parceiros precisam estar aprovados para vender ou atender.

@@ -1,5 +1,7 @@
 # E-23 — Pedidos, Financeiro e Perfil Público no design system: implementação e validação
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 22/11/2026 · branch `tasks-laura`, sobre `34c7fa8` · alterações locais, **sem commit, push ou deploy**. Somente frontend; sem backend, migration ou mudança de contrato da API.
 
 Origem: auditoria pré-Sprint 4, E-23 / AUD-31, que fecha a UX-2. Critérios da UX-2:

@@ -1,8 +1,10 @@
 # Sprints — Pet+
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 Planejamento de desenvolvimento em **6 sprints** (25/ago → 08/nov/2026), **4 pessoas**, **1 task principal por pessoa por semana**.
 
-> 📄 Comece pelo documento-guia: [`docs/PLANO-DESENVOLVIMENTO.md`](../docs/PLANO-DESENVOLVIMENTO.md) — contexto atual, decisões de negócio, convenções e ambiente.
+> 📄 Comece pelo documento-guia: [`PLANO-DESENVOLVIMENTO.md`](PLANO-DESENVOLVIMENTO.md) — contexto atual, decisões de negócio, convenções e ambiente.
 >
 > Cada pasta de sprint tem um `README.md` (objetivo + marco + ordem das tasks) e **um arquivo por task**, autossuficiente (contexto, passos, arquivos, critério de aceite, testes e armadilhas).
 

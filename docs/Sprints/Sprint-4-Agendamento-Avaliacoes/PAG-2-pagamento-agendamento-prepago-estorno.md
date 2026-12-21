@@ -1,5 +1,7 @@
 # PAG-2 — Pagamento no agendamento PRE_PAGO + estorno
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 4 · Semana 8 (13–19/out) · Backend · Prioridade Crítico · Esforço M · Responsável R1
 
 > **Atualizada em 23/10/2026** conforme as decisões DEC-A e DEC-B da Fase 0 de estabilização (`PLANO-DESENVOLVIMENTO.md` §3; `PAUTA-FASE-0-DECISOES-ESTABILIZACAO.md`). Pré-requisito novo: item **E-04** do plano de estabilização.

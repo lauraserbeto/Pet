@@ -1,5 +1,7 @@
 # Auditoria visual — Fase 3 (P1 por tela): implementação e validação
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 20/11/2026 · branch `tasks-laura` · alterações locais, **sem commit, push ou deploy**.
 
 Origem: [relatório](index.html), grupos G09, G11, G12, G13, G14 e G15, com a decisão G12 da [Fase 0](FASE0-DECISOES.md).

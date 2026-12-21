@@ -1,5 +1,7 @@
 # SCH-1 e SCH-2 — Agenda real do parceiro
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 Entrega local de 16/11/2026 na branch `tasks-laura`, sobre `5d11b7e`, preservando SRV-Fpub, PAG-2 e BKG-1/BKG-2. Sem commit ou publicação.
 
 ## Comportamento implementado

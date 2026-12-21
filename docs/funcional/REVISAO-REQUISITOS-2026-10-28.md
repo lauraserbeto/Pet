@@ -1,5 +1,7 @@
 # Revisão das seções 13, 14 e 15 do documento do projeto Pet+
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 Data: 28/10/2026. Documento revisado: "PFC Documento" (Google Docs), seções 13 (Regras de Negócio), 14 (Requisitos Funcionais) e 15 (Requisitos Não Funcionais), na versão de 18/10/2026.
 
 Base de verificação: código do commit `45c0e77` (main com o E-06), lido sem alteração; decisões DEC-A a DEC-G em [PAUTA-FASE-0-DECISOES-ESTABILIZACAO.md](../Sprints/PAUTA-FASE-0-DECISOES-ESTABILIZACAO.md); entregas E-01 a E-06 em [PLANO-IMPLEMENTACAO-FASE-1-ESTABILIZACAO.md](../Sprints/PLANO-IMPLEMENTACAO-FASE-1-ESTABILIZACAO.md); revisão anterior em [REVISAO-REQUISITOS-2026-10-15.md](REVISAO-REQUISITOS-2026-10-15.md).

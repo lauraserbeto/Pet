@@ -1,5 +1,7 @@
 # Sprint 0 — Fundação
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Semana 1 (25–31/ago) · Marco **M0 = 31/ago** · Pet+ (marketplace de pets: loja + hotéis + pet sitters)
 
 ## Objetivo do Sprint

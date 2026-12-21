@@ -1,5 +1,7 @@
 # Auditoria visual — Fase 1 (P0): implementação e validação
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 20/11/2026 · branch `tasks-laura` · alterações locais, **sem commit, push ou deploy**.
 
 Origem: [relatório da auditoria](index.html), grupos G06, G07, G08 e G10. Os demais grupos continuam pendentes conforme o plano do relatório.

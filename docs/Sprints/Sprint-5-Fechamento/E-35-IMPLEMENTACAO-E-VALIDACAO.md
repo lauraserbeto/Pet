@@ -1,5 +1,7 @@
 # E-35 — CSP efetiva e avaliação da guarda do token: implementação e validação
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 22/11/2026 · branch `tasks-laura`, sobre `34c7fa8` · alterações locais, **sem commit, push ou deploy**. Somente frontend; sem backend nem migration. **A CSP só passa a valer em produção depois de um deploy autorizado.**
 
 Origem: auditoria pré-Sprint 4, E-35 / AUD-41 (relaciona-se à SEC-2). Critério: tirar a CSP de Report-Only depois de ajustar as fontes necessárias e avaliar a guarda do token (JWT no `localStorage`).

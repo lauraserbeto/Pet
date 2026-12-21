@@ -1,5 +1,7 @@
 # E-11 — Moderação de parceiros e candidaturas de Pet Sitter: implementação e validação
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Correção após o CI do commit `ed8a142` (22/11): a asserção de concorrência exigia sempre 200/422, apesar de a regra permitir REJEITADO → APROVADO. O teste agora verifica as duas serializações válidas, o código da transição recusada quando aplicável e o estado final APROVADO sem motivo de recusa. Acrescentados dois cenários sequenciais determinísticos, sem alterar comportamento da API ou migrations. A suíte focada passou três vezes consecutivas (oito testes por execução); resultado da regressão completa registrado no contexto atualizado.
 
 > Regressão da correção: **561 testes backend aprovados**, sem falhas/ignorados/cancelados, PostgreSQL 16 descartável. Lint direcionado sem avisos/erros e diff-check aprovado. Banco exclusivo de QA removido após a validação; demais bancos preservados. Sem commit, push, acesso a produção ou confirmação de novo CI remoto.

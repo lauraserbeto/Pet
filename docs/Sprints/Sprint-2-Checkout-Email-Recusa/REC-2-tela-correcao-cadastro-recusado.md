@@ -1,5 +1,7 @@
 # REC-2 — Tela de correção de cadastro recusado (exige login)
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 2 · Semana 5 (22–28/set) · Frontend · Prioridade Alta · Esforço M · Responsável R4
 
 ## Contexto

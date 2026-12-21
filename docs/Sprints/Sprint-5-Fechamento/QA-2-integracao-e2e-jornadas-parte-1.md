@@ -1,5 +1,7 @@
 # QA-2 — Testes de integração + E2E das jornadas (parte 1)
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 5 · Semana 10 (27/out–01/nov) · QA · Prioridade Alta · Esforço G · Responsável R4
 
 ## Contexto

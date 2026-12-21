@@ -1,5 +1,7 @@
 # Pet+ — Plano de Desenvolvimento (Ago → Nov 2026)
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Documento-guia único para o time. Reúne o **estado atual** do projeto, as **decisões de negócio** já alinhadas, as **convenções** de código e o **roteiro por sprint** até a primeira semana de novembro de 2026.
 >
 > As tasks detalhadas (uma por arquivo) estão em [`/Sprints`](../Sprints). Cada arquivo é autossuficiente: o dev abre um `.md` e sabe o que fazer, onde, por quê e como validar.

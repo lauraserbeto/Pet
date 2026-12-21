@@ -1,5 +1,7 @@
 # DSH-1 / DSH-2 — Painéis com dados reais
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 Implementação local em 19/11/2026 na branch `tasks-laura`, sobre a main `d593b03` e as entregas locais anteriores. Sem commit, push, publicação ou acesso ao banco de produção. Nenhuma migration nova foi necessária nesta etapa.
 
 ## Diagnóstico e escopo

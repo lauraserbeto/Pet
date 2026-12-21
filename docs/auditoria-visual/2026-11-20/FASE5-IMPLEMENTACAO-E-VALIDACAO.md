@@ -1,5 +1,7 @@
 # Auditoria visual — Fase 5 (P3 e limpeza): implementação e validação
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 22/11/2026 · branch `tasks-laura` · alterações locais, **sem commit, push ou deploy**.
 
 Origem: [relatório](index.html), grupos G22–G26. Sem mudanças de backend nesta fase.

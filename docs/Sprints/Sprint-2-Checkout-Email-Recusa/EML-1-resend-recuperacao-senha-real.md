@@ -1,5 +1,7 @@
 # EML-1 — Integrar Resend + recuperação de senha real
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 2 · Semana 4 (15–21/set) · Backend · Prioridade Crítico · Esforço M · Responsável R2
 
 ## Contexto

@@ -1,5 +1,7 @@
 # AVL-1 — Avaliações backend (parte 1)
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 4 · Semana 8 (13–19/out) · Backend · Prioridade Alta · Esforço G · Responsável R2
 
 > Base implementada no PR #52 e incorporada à main `d593b03`. Em 18/11/2026, a retomada corrigiu localmente o gate de Tutor e a compatibilidade dos índices por nova migration, sem modificar o histórico aplicado. Ver `AVL-2-IMPLEMENTACAO-E-VALIDACAO.md`. O contexto abaixo é a descrição original, anterior à implementação.

@@ -1,5 +1,7 @@
 # INF-2 — Deploy manifest + migrate deploy no boot + fix vulnerabilidades high
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 5 · Semana 10 (27/out–01/nov) · Infra · Prioridade Alta · Esforço M · Responsável R1
 
 > Atualização de 20/11/2026: E-16/INF-2 implementadas e verificadas localmente, sem commit/publicação. Runtime validado: Node 24.22.3/npm 11.19.1, substituindo a recomendação antiga de Node 20 já fora de suporte. O boot já aplicava migrations e foi preservado. Backend sem achados npm; frontend sem high/critical, com quatro moderados registrados. Evidências e limites em [INF-2-IMPLEMENTACAO-E-VALIDACAO.md](INF-2-IMPLEMENTACAO-E-VALIDACAO.md). Confirmar configuração dos provedores, preflights e checks obrigatórios antes de um release; não há aceite de produção.

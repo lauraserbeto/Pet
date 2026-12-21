@@ -1,5 +1,7 @@
 # Checklist de Release — Pet+ (Marco M5, 08/nov)
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Consolidado do Sprint 5 · Preenchido e validado em **QA-3** · Gate final da entrega/apresentação.
 > Marque cada item ao concluir; o release só é aprovado com todos os itens validados.
 

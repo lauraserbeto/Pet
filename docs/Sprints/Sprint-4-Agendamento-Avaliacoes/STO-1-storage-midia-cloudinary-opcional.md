@@ -1,5 +1,7 @@
 # STO-1 — Storage de mídia (Cloudinary) — OPCIONAL
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 4 · Semana 9 (20–26/out) · Infra · Prioridade Opcional · Esforço M · Responsável R1
 
 ## Contexto

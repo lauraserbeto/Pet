@@ -1,5 +1,7 @@
 # Auditoria visual — Fase 0: decisões
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 Decididas por Laura em 20/11/2026, a partir das opções do [relatório](index.html). Nenhuma foi implementada ainda; cada uma indica a fase em que entra.
 
 ## G03 — Contraste da cor primária → **Laranja escuro**

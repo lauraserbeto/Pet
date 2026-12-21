@@ -1,5 +1,7 @@
 # E-31 — Estados de erro honestos: implementação e validação
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 22/11/2026 · branch `tasks-laura`, sobre `34c7fa8` · alterações locais, **sem commit, push ou deploy**. Somente frontend; sem backend nem migration.
 
 Origem: auditoria pré-Sprint 4, E-31 / AUD-22, que fecha a CAR-0. Critério: nenhuma tela trata falha de rede como "não encontrado" nem mostra estado enganoso; "não encontrado" não oferece nova tentativa inútil; buscas por ID descartam respostas tardias.

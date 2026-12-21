@@ -1,5 +1,7 @@
 # UX-2 — Consistência visual + favoritar persistente + fix reload
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 2 · Semana 4 (15–21/set) · Frontend · Prioridade Média · Esforço M · Responsável R4
 
 ## Contexto

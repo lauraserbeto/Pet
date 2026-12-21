@@ -1,5 +1,7 @@
 # Guia Técnico — Integração Front × Back (Visão do Tutor)
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Stack: React/TypeScript (Vite) × Node.js/Express + Prisma + PostgreSQL
 > Escopo: Perfil, Endereços, Pets, Favoritos, Carrinho
 

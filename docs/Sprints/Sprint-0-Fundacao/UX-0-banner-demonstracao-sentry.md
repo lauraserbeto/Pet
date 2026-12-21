@@ -1,5 +1,7 @@
 # UX-0 — Banner "Ambiente de Demonstração" nos dashboards mock + Sentry
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 0 · Semana 1 (25–31/ago) · Frontend · Prioridade Alta · Esforço M · Responsável R4
 
 ## Contexto

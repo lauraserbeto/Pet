@@ -1,5 +1,7 @@
 # PED-F — TutorOrders + Orders do parceiro (front)
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 2 · Semana 5 (22–28/set) · Frontend · Prioridade Crítico · Esforço M · Responsável R3
 
 ## Contexto

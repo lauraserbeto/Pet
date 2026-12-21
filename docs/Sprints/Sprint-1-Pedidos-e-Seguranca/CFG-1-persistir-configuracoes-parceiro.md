@@ -1,5 +1,7 @@
 # CFG-1 — Persistir Configurações do parceiro
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 1 · Semana 2 (01–07/set) · Frontend · Prioridade Alta · Esforço M · Responsável R4
 
 ## Contexto

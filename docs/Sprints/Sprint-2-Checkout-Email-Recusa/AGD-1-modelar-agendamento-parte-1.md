@@ -1,5 +1,7 @@
 # AGD-1 — Modelar Agendamento (parte 1)
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Sprint 2 · Semana 5 (22–28/set) · Backend · Prioridade Crítico · Esforço G · Responsável R1
 
 > ⚠️ **Atualizado em 23/10/2026.** Dois pontos do "Contrato definido" foram substituídos pelas decisões DEC-A e DEC-B da Fase 0 de estabilização: o significado de `AGUARDANDO_CONFIRMACAO` e a fonte do preço. O texto original foi mantido como histórico. A regra vigente está na seção [Atualização pós-auditoria](#atualização-pós-auditoria-23102026), ao final.

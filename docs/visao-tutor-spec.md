@@ -1,5 +1,7 @@
 # Especificação Técnica — Integração da Visão do Tutor
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > Documento de hand-off para desenvolvedores que vão dar continuidade à
 > integração frontend × backend dos fluxos do Tutor (Perfil, Endereços,
 > Pets, Favoritos e Carrinho).
@@ -13,7 +15,7 @@
 ## 1. Visão geral
 
 A entrega cobre 6 fases planejadas em
-[integration-plan/tutor-integration-plan.md](../integration-plan/tutor-integration-plan.md):
+[integration-plan/tutor-integration-plan.md](integration-plan/tutor-integration-plan.md):
 
 | Fase | Domínio | Status |
 |---|---|---|
@@ -136,7 +138,7 @@ type UploadAvatarDTO = {
 
 ### 3.5 Dívida conhecida
 **Avatar em base64 infla `GET /users/me`** em até ~2.7MB por usuário. Aceitável para MVP; em escala, migrar para storage externo (Cloudinary/S3) e guardar só a URL. Já registrado em
-[integration-plan §6](../integration-plan/tutor-integration-plan.md).
+[integration-plan §6](integration-plan/tutor-integration-plan.md).
 
 ---
 
@@ -405,7 +407,7 @@ type CartItemDTO = {
 
 ## 10. Dívidas e roadmap
 
-Itens com `[~]` no [checklist do plano de integração](../integration-plan/tutor-integration-plan.md#7-checklist-de-progresso):
+Itens com `[~]` no [checklist do plano de integração](integration-plan/tutor-integration-plan.md#7-checklist-de-progresso):
 
 - **Storage de imagens externo** (Cloudinary/S3) para avatar — substituir base64 inline.
 - **Token JWT em cookie httpOnly + refresh token** — migrar do `localStorage` atual (vulnerável a XSS).

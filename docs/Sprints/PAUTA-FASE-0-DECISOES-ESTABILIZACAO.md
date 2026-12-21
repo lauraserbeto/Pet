@@ -1,5 +1,7 @@
 # Pauta — Fase 0: Decisões de Estabilização (antes da Sprint 4)
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 > **Origem:** [Auditoria de Qualidade e Plano de Estabilização](AUDITORIA-QUALIDADE-ESTABILIZACAO-PRE-SPRINT-4.md), seção 10 (Fase 0) · **Base técnica:** `origin/main` em `c1d53f0` · **Preparada em:** 23/10/2026
 >
 > **Objetivo da reunião:** tomar as 7 decisões (DEC-A a DEC-G) que bloqueiam a correção dos problemas encontrados e o início das tasks de agendamento da Sprint 4. Nenhuma delas exige código para ser decidida; todas exigem consenso, porque mudam regras de negócio já registradas ou contratos usados por mais de uma pessoa.

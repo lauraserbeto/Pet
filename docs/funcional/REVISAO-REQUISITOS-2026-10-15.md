@@ -1,5 +1,7 @@
 # Revisão dos requisitos do documento do projeto Pet+
 
+> **Registro histórico.** Pode descrever versões anteriores do sistema.
+
 Data: 15/10/2026. Base: imagens enviadas das seções 13, 14 e 15, documentação e código do checkout local, branch `Tasks-Laura`, commit `176e5a4`.
 
 Para atualizar o documento acadêmico, utilizar os [textos prontos para transposição](REQUISITOS-TEXTOS-PARA-DOCUMENTO.md), com descrição, detalhamento, status e prioridade. As regras ainda sujeitas a alinhamento estão identificadas nesse arquivo.
