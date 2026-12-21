@@ -20,10 +20,12 @@
 | Acesso e cadastro | Implementado | Cadastro por perfil, login, recuperação de senha por e-mail, validação de CPF e CNPJ, aceite dos termos com data e versão |
 | Moderação | Implementado | Aprovação e recusa com motivo, correção e reenvio do cadastro, candidatura do pet sitter, desativação de contas |
 | Área do tutor | Implementado | Pets, endereços, favoritos, foto e dados pessoais |
+| Perfil comercial | Implementado | Dados, fotos e horários do parceiro, com aviso do que falta para publicar |
 | Loja e carrinho | Implementado | Catálogo, estoque, carrinho antes e depois do login |
 | Pedidos | Implementado | Um pedido por loja, baixa de estoque na mesma transação, acompanhamento por tutor e lojista, cancelamento antes do pagamento, comprovante |
-| Serviços e agendamentos | Implementado | Serviços de hotéis e pet sitters, preço calculado no servidor, conflito de horário, agenda do parceiro |
+| Serviços e agendamentos | Implementado | Serviços de hotéis e pet sitters, preço calculado no servidor, conflito de horário, horário do pet sitter, agenda do parceiro |
 | Avaliações | Implementado | Somente de compras e atendimentos concluídos |
+| Indicadores | Implementado | Atividade e vendas do parceiro e da plataforma, com pagamentos simulados ou de teste |
 | Avisos no site | Implementado | Mudanças de pedidos e agendamentos |
 | Pagamento de pedidos | Parcial | Simulado ou Mercado Pago em ambiente de teste. Estorno no Mercado Pago é manual |
 | Pagamento de agendamentos | Parcial | Antecipado e estorno integral, ambos simulados |
@@ -35,7 +37,7 @@
 
 | Perfil | O que pode fazer |
 |:---|:---|
-| Administrador | Analisar parceiros e candidaturas, consultar usuários e indicadores, desativar contas |
+| Administrador | Analisar parceiros e candidaturas, consultar usuários e indicadores, desativar contas de parceiros aprovados |
 | Lojista | Gerir os próprios produtos e os pedidos recebidos |
 | Hotel | Gerir os próprios serviços, a política de cobrança e a agenda |
 | Pet sitter | O mesmo do hotel, depois da candidatura aprovada |
@@ -117,10 +119,13 @@ Os testes com banco só rodam com `RUN_DB_INTEGRATION_TESTS=true` e um PostgreSQ
 - [Endpoints](docs/backend/03-api-endpoints.md)
 - [Segurança e testes](docs/backend/04-seguranca-e-testes.md)
 - [Arquitetura do site](docs/frontend/01-arquitetura.md)
+- [Visão geral](docs/funcional/01-visao-geral.md) e [perfis de usuário](docs/funcional/02-perfis-de-usuario.md)
 - [Regras de negócio](docs/funcional/03-regras-de-negocio.md)
+- [Requisitos](docs/funcional/04-requisitos.md) e [jornadas](docs/funcional/05-jornadas-de-usuario.md)
+- [Design system](docs/design-system.md)
 - [Deploy](docs/runbooks/deploy-reprodutivel.md) e [rotação de segredos](docs/runbooks/rotacao-segredos-railway.md)
 
-Os documentos em `docs/Sprints` são registros de cada etapa e podem descrever versões anteriores.
+Os documentos marcados como registro histórico, como os de `docs/Sprints`, podem descrever versões anteriores.
 
 ---
 

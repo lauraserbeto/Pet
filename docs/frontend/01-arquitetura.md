@@ -1,124 +1,108 @@
-# 01. Arquitetura do Frontend
+# 01. Arquitetura do Site
 
-O frontend da plataforma Pet+ foi projetado para ser uma aplicação web moderna, performática e escalável. Utilizamos uma abordagem modular e baseada em componentes, garantindo a reutilização de código e a facilidade de manutenção.
+O site do Pet+ é uma aplicação web em React 18, TypeScript e Vite, hospedada na Vercel. Ele conversa com a API por HTTP e não acessa o banco de dados.
 
----
+## Tecnologias
 
-## 🛠️ Stack Tecnológica
-
-### Core
-- **React 18:** Biblioteca principal para construção da interface baseada em componentes.
-- **Vite:** Ferramenta de build e dev server ultrarrápido.
-- **TypeScript:** Superset de JavaScript que adiciona tipagem estática.
-
-### Dados e Estado de Servidor
-- **TanStack Query (React Query):** gerenciamento de dados remotos — cache, refetch, invalidation, optimistic updates. Configurado em [`src/lib/queryClient.ts`](../../frontend/src/lib/queryClient.ts) com `staleTime: 30s` e sem retry em 4xx.
-- **Cliente HTTP único:** [`src/lib/httpClient.ts`](../../frontend/src/lib/httpClient.ts) — wrapper sobre `fetch` com injeção automática de Bearer, parser de erros padronizado (`ApiError`), e hook `onUnauthorized` que dispara logout global em 401.
-
-### Estado Global de Aplicação (Context API)
-- **`AuthContext`** ([`src/contexts/AuthContext.tsx`](../../frontend/src/contexts/AuthContext.tsx)): `user`, `token`, `isAuthenticated`, `isLoading`, `login`, `logout`, `refetchMe`, `setUser`.
-- **`FavoritesContext`** ([`src/contexts/FavoritesContext.tsx`](../../frontend/src/contexts/FavoritesContext.tsx)): `Set<\`${type}:${id}\`>` hidratado no boot. Expõe `isFavorite(type, id)` e `toggle(type, id)` com otimismo + rollback.
-- **`CartContext`** ([`src/components/cart/CartContext.tsx`](../../frontend/src/components/cart/CartContext.tsx)): **dual-mode** — `localStorage` quando anônimo, servidor quando autenticado. Merge automático ao logar.
-
-### Navegação e Roteamento
-- **React Router v7:** Gerenciamento de rotas SPA, suportando carregamento dinâmico e proteção de rotas via [`ProtectedRoute`](../../frontend/src/components/auth/ProtectedRoute.tsx) (consome `useAuth`).
-
-### Formulários e Validação
-- **React Hook Form:** Manipulação eficiente de formulários.
-- **Zod + `@hookform/resolvers`:** Schemas de validação espelhando o backend (telefone com máscara, CEP com máscara, UF whitelist, etc.).
-- **Máscaras:** [`src/lib/utils/masks.ts`](../../frontend/src/lib/utils/masks.ts) exporta `formatPhone`, `formatCep`, `PHONE_MASKED_REGEX`, `CEP_MASKED_REGEX`.
-
-### Estilização e UI
-- **Tailwind CSS 4:** Framework utilitário para estilização rápida, responsiva e moderna.
-- **Shadcn/UI & Radix UI:** Conjunto de componentes acessíveis e customizáveis.
-- **Lucide React:** Biblioteca de ícones.
-- **`HamsterLoader`** ([`src/components/ui/HamsterLoader.tsx`](../../frontend/src/components/ui/HamsterLoader.tsx)): loader temático Pet+ usado em loaders de **página/seção**. `Loader2` da Lucide continua sendo usado em loaders **inline de botões** (escala apropriada).
-
----
-
-## 📂 Estrutura de Pastas (`/frontend/src/`)
-
-```
-src/
-├── app/
-│   ├── App.tsx          # Composição dos providers (QueryClient > Auth > Favorites > Cart)
-│   └── routes.tsx       # Definição de rotas + ProtectedRoute
-├── components/
-│   ├── ui/              # Componentes base (Shadcn, HamsterLoader)
-│   ├── layout/          # Navbar, DashboardLayout, Sidebar
-│   ├── cart/            # CartContext
-│   ├── auth/            # ProtectedRoute
-│   └── tutor/           # AddressesSection (extraído do TutorProfile)
-├── contexts/
-│   ├── AuthContext.tsx
-│   └── FavoritesContext.tsx
-├── lib/
-│   ├── api.ts           # API_URL e getHeaders legados
-│   ├── httpClient.ts    # cliente HTTP único (use este, não fetch cru)
-│   ├── queryClient.ts   # configuração do TanStack Query
-│   ├── hooks/           # hooks customizados (useProfile, useAddresses, usePets, useCepLookup)
-│   ├── services/        # camada de serviço por domínio
-│   └── utils/           # masks, helpers
-├── pages/
-│   ├── tutor/           # Visão do tutor (TutorProfile, TutorPets, TutorOrders, TutorAppointments)
-│   ├── auth/            # LoginPage, RegisterPage, etc.
-│   ├── dashboard/       # Visões admin/lojista/hotel/sitter
-│   └── onboarding/      # PetSitterOnboarding
-└── styles/              # CSS global
-```
-
----
-
-## 🔌 Camada de Serviços (`lib/services/`)
-
-Cada arquivo encapsula a comunicação com um domínio do backend usando o `httpClient`. Não há `fetch` cru em service novo.
-
-| Service | Domínio | Métodos principais |
-|---|---|---|
-| `userService` | `/users/me`, avaliação de sitter | `getMe`, `updateMe`, `changePassword`, `uploadAvatar`, `submitSitterEvaluation`, métodos admin |
-| `addressService` | `/addresses` | `list`, `create`, `update`, `setDefault`, `remove` |
-| `petService` | `/users/me/pets` | `list`, `get`, `create`, `update`, `remove` |
-| `favoriteService` | `/favorites` | `list`, `listIds`, `add`, `remove` |
-| `cartService` | `/cart` | `get`, `addItem`, `updateItem`, `removeItem`, `clear`, `merge` |
-| `productService` | `/products` | listagem pública + gestão de lojista |
-| `providerService` | `/providers` | hotéis, sitters, stores, detalhes |
-| `authService` | `/auth` | `register`, `logout`, `forgotPassword`, `resetPassword` (login agora pelo `useAuth().login`) |
-
----
-
-## 🪝 Hooks Customizados (`lib/hooks/`)
-
-Hooks são a fachada entre os componentes e a camada de serviços. Encapsulam o uso do TanStack Query, cache invalidation e otimismo.
-
-| Hook | Estado expostos | Mutations |
-|---|---|---|
-| `useProfile` | `profile`, `isLoading`, `isError` | `updateProfile`, `changePassword`, `uploadAvatar` (sincronizam `AuthContext.setUser`) |
-| `useAddresses` | `addresses`, `isLoading`, `isError` | `createAddress`, `updateAddress`, `setDefault`, `removeAddress` (com optimistic update) |
-| `usePets` | `pets`, `isLoading`, `isError` | `createPet`, `updatePet`, `removePet` (optimistic remove) |
-| `useCepLookup` | `isFetchingCep` | `lookupCep(rawCep)` — chama ViaCEP, retorna `{address_line, neighborhood, complement, city, state}` |
-
----
-
-## 🚦 Padrão de Invalidação e Sincronização
-
-| Mutação | Cache invalidado |
+| Uso | Tecnologia |
 |---|---|
-| `updateProfile`, `uploadAvatar` | `['me']` + `AuthContext.setUser` |
-| Endereços (`create/update/setDefault/remove`) | `['addresses']` |
-| Pets (`create/update/remove`) | `['pets']` |
-| Favoritos | `FavoritesContext.refresh()` (set local atualiza otimisticamente) |
-| Carrinho | `['cart']` (mutations já usam `setQueryData` direto) |
-| Login | Limpa cache e refetch `['me']`, `['cart']`, `['favorites']` |
-| Logout | `queryClient.clear()` + redirect |
+| Interface | React 18, Tailwind CSS 4, Radix UI e ícones Lucide |
+| Rotas | React Router 7, com carregamento das páginas sob demanda |
+| Dados do servidor | TanStack Query |
+| Formulários | React Hook Form e Zod nos principais formulários |
+| Avisos na tela | Sonner |
+| Gráficos | Recharts |
+| Animações | Motion |
+| Testes | Vitest e Playwright |
 
----
+## Pastas (`frontend/src/`)
 
-## 🚀 Padrões de Desenvolvimento
+| Pasta | O que tem |
+|---|---|
+| `app/` | `App.tsx`, com os contextos, e `routes.tsx`, com todas as rotas |
+| `components/ui/` | Componentes básicos, como botão, campo, tabela e `HamsterLoader` |
+| `components/layout/` | Menu, rodapé, barra lateral e estrutura do painel |
+| `components/auth/` | `ProtectedRoute`, que controla o acesso às páginas |
+| `components/cart/` | Carrinho e sincronização após o login |
+| `components/dashboard/` | Partes do painel de parceiros e da administração |
+| `components/orders/` | Itens, etapas, pagamento, comprovante e cancelamento de pedidos |
+| `components/partner/` | Perfil público e reserva |
+| `components/reviews/` | Notas e avaliações |
+| `components/notices/` | Avisos de pedidos e atendimentos |
+| `components/tutor/` | Endereços e pets |
+| `components/legal/` e `content/legal/` | Páginas e textos dos Termos e da Política |
+| `components/institutional/` | Blocos das páginas institucionais |
+| `contexts/` | `AuthContext` e `FavoritesContext` |
+| `config/` | Contato e regras de segurança de conteúdo (CSP) |
+| `lib/services/` | Comunicação com a API, por domínio |
+| `lib/hooks/` | Consultas e ações usadas pelas telas |
+| `lib/` | Cliente HTTP, datas, horários, estados e validações |
+| `pages/` | Páginas públicas e as pastas `auth/`, `tutor/`, `dashboard/`, `onboarding/` e `parceiro/` |
+| `styles/` | Estilos globais e cores |
 
-1. **Componentização:** Dividir a interface em pequenos componentes funcionais e puros sempre que possível.
-2. **Hooks Customizados:** Isolar a lógica de negócio e chamadas de API em hooks para manter os componentes focados em renderização.
-3. **Formulários:** sempre RHF + Zod resolver. Schema do front espelha o do backend.
-4. **Erros do servidor:** capturados via `ApiError`; `instanceof ApiError` para extrair `.message` e mostrar em `toast.error`.
-5. **Tipagem estrita:** todas as interfaces de dados recebidas da API têm tipos correspondentes em TypeScript.
-6. **Responsividade:** Mobile-first com Tailwind.
-7. **Loaders:** `HamsterLoader` para tela/seção; `Loader2` da Lucide para botões e ícones inline.
+## Contextos
+
+Em `App.tsx`, a ordem é: erros, dados do servidor, conta, favoritos, carrinho e rotas.
+
+- **`AuthContext`:** conta conectada, entrada e saída. O token e os dados básicos da conta ficam no `localStorage`. Os dados são atualizados com o servidor ao abrir o site.
+- **`FavoritesContext`:** favoritos do tutor. A tela muda na hora e volta atrás se a API recusar.
+- **`CartContext`:** sem entrar na conta, o carrinho fica no navegador. Para o tutor conectado, fica no servidor. Os itens escolhidos antes são juntados após o login.
+
+## Acesso às páginas
+
+`ProtectedRoute` confere se a pessoa entrou, qual é o perfil e a situação do cadastro:
+
+- quem não entrou vai para o login e depois volta à página que queria;
+- o lojista ou hotel recusado vai para a correção do cadastro;
+- o pet sitter não aprovado vai para a candidatura.
+
+A API confere as mesmas permissões. A proteção da tela não substitui a do servidor.
+
+## Serviços (`lib/services/`)
+
+| Serviço | Assunto |
+|---|---|
+| `authService` | Cadastro e recuperação de senha |
+| `userService` | Conta, foto, senha, candidatura e usuários |
+| `addressService` | Endereços |
+| `petService` | Pets |
+| `favoriteService` | Favoritos |
+| `productService` | Catálogo e produtos do lojista |
+| `cartService` | Carrinho |
+| `orderService` | Pedidos do tutor e da loja |
+| `paymentService` | Pagamento e comprovante de pedidos |
+| `providerService` | Parceiros, perfil, reenvio e indicadores |
+| `serviceService` | Serviços de hotéis e pet sitters |
+| `appointmentService` | Atendimentos e pagamento antecipado |
+| `reviewService` | Avaliações |
+| `adminService` | Parceiros e indicadores da plataforma |
+| `noticesSeenService` | Avisos já vistos |
+
+A maior parte usa o `lib/httpClient.ts`, que envia o token, padroniza os erros e encerra a sessão quando a API responde 401. `authService`, parte do `productService` e algumas telas ainda usam `fetch` diretamente.
+
+## Hooks (`lib/hooks/`)
+
+| Hook | O que faz |
+|---|---|
+| `useProfile`, `useAddresses` e `usePets` | Dados do tutor |
+| `useCepLookup` | Preenche o endereço pelo CEP |
+| `useCartSync` | Junta o carrinho após o login |
+| `useAppointments` | Atendimentos do tutor, atualizados a cada 15 segundos |
+| `usePartnerAppointments` | Agenda do parceiro |
+| `useServices` | Serviços do parceiro |
+| `useCompleteness` | O que falta no perfil público |
+| `useProviderMetrics` e `useAdminMetrics` | Indicadores |
+| `useNotices` | Avisos de pedidos e atendimentos |
+| `useLegalPolicy` | Versão vigente dos termos |
+| `usePagedList` | Paginação de listas na tela |
+
+As consultas ficam em cache por 30 segundos. Erros 4xx não são repetidos, e os demais têm até duas novas tentativas.
+
+## Padrões
+
+1. Telas usam hooks e serviços para acessar a API.
+2. Erros da API viram mensagens em português, sem detalhes técnicos.
+3. `HamsterLoader` aparece no carregamento de páginas e seções. Botões usam o ícone de carregamento.
+4. A segurança de conteúdo (CSP) fica em `vercel.json` e é conferida por teste.
+
+As cores, fontes e componentes estão no [Design system](../design-system.md).

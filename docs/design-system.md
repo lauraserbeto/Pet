@@ -2,7 +2,7 @@
 
 > **Documento de referência completo dos componentes visuais, tokens de design e padrões de UI utilizados na plataforma Pet+.**
 >
-> Fonte da verdade: `frontend/src/styles/theme.css`, `frontend/src/styles/fonts.css`, `frontend/src/components/ui/*` e `frontend/src/pages/StyleGuide.tsx`.
+> Fonte da verdade: `frontend/src/styles/theme.css`, `frontend/src/styles/fonts.css` e `frontend/src/components/ui/*`.
 
 ---
 
@@ -181,11 +181,9 @@ className="font-[family-name:var(--font-body)]"
 
 ### 3.2 Hierarquia tipográfica
 
-Conforme `StyleGuide.tsx`:
-
 | Nível | Classe Tailwind | Tamanho | Peso | Família | Uso |
 |---|---|---|---|---|---|
-| **H1** | `text-4xl font-extrabold` | 36px | 800 | Nunito | Hero / títulos de landing e Style Guide |
+| **H1** | `text-4xl font-extrabold` | 36px | 800 | Nunito | Hero / títulos de landing |
 | **H2** | `text-3xl font-bold` | 30px | 700 | Nunito | Seções principais |
 | **H3** | `text-2xl font-bold` | 24px | 700 | Nunito | Subtítulos / títulos de card (`CardTitle`) |
 | **H4** | `text-xl font-semibold` | 20px | 600 | Nunito | Sub-seções |
@@ -287,7 +285,7 @@ Tokens customizados em `theme.css`:
 
 ### 6.2 Biblioteca complementar
 
-**[Material UI Icons](https://mui.com/material-ui/material-icons/)** (`@mui/icons-material@7.3.5`) — uso pontual.
+**[Material UI Icons](https://mui.com/material-ui/material-icons/)** (`@mui/icons-material@7.3.5`): instalada, sem uso no código atual.
 
 ### 6.3 Convenções
 
@@ -411,11 +409,10 @@ Wrapper do Radix Select com mesma estética do Input: borda, focus laranja, popo
 
 ### 7.9 Outros componentes disponíveis
 
-`calendar.tsx`, `dialog.tsx`, `label.tsx`, `loader.tsx`, `table.tsx`, `tabs.tsx`, `textarea.tsx`, `HamsterLoader.tsx`.
+`calendar.tsx`, `dialog.tsx`, `label.tsx`, `table.tsx`, `tabs.tsx`, `textarea.tsx`, `form-field.tsx`, `money-input.tsx`, `back-link.tsx`, `info-card.tsx`, `steps.tsx`, `icon-steps.tsx`, `situation-banner.tsx` e `HamsterLoader.tsx`.
 
 ### 7.10 Componentes de domínio
 
-- **`ServiceCard.tsx`** — card para hotéis/pet sitters/lojas com imagem, badge "Aberto Agora", rating, distância e CTA "Agendar".
 - **`HeroSearch.tsx`** — barra de busca dupla (serviço + localização) com glassmorphism.
 - **`AnimatedHeroIllustration.tsx`** — ilustração animada do herói.
 - **`Navbar.tsx`** / **`Sidebar.tsx`** / **`Footer.tsx`** / **`DashboardLayout.tsx`** / **`Layout.tsx`** — estruturais.
@@ -481,7 +478,6 @@ bg-amber-50 border-amber-200
 ### 9.1 Bibliotecas
 
 - **[Motion (Framer Motion)](https://motion.dev/)** `12.23.24` — animações declarativas em React.
-- **[GSAP](https://gsap.com/)** `3.14.2` — animações complexas/timeline (ex.: hero).
 - **[tw-animate-css](https://www.npmjs.com/package/tw-animate-css)** `1.3.8` — classes utilitárias estilo `animate-*`.
 
 ### 9.2 Padrões de transição
@@ -582,8 +578,8 @@ A dependência está instalada no `package.json`, sinalizando suporte futuro a *
 
 | Camada | Tecnologia | Versão |
 |---|---|---|
-| Framework CSS | **Tailwind CSS** | `4.1.12` |
-| Plugin Vite | `@tailwindcss/vite` | `4.1.12` |
+| Framework CSS | **Tailwind CSS** | `4.1.18` |
+| Plugin Vite | `@tailwindcss/vite` | `4.1.18` |
 | Animações utilitárias | `tw-animate-css` | `1.3.8` |
 | Primitives | **Radix UI** (24+ pacotes: dialog, dropdown, select, checkbox, popover, tabs, …) | — |
 | Variantes | `class-variance-authority` (CVA) | `0.7.1` |
@@ -604,6 +600,8 @@ A dependência está instalada no `package.json`, sinalizando suporte futuro a *
 | Slider (carrossel) | `react-slick` | `0.31.0` |
 | MUI Material | `@mui/material` + `@emotion/*` | `7.3.5` |
 | Dark mode (futuro) | `next-themes` | `0.4.6` |
+
+Algumas bibliotecas da tabela estão instaladas, mas o código atual não as usa: MUI, `gsap`, `input-otp`, `embla-carousel-react`, `vaul`, `react-dnd`, `react-responsive-masonry`, `cmdk`, `react-slick` e `next-themes`.
 
 ### 12.2 Utilitário `cn`
 
@@ -668,11 +666,11 @@ A landing page utiliza imagens de **Unsplash** (URLs assinadas) para produtos e 
 | **Border-radius padrão** | `lg` (8px) para botões / `xl` (12px) para cards |
 | **Foco** | Ring laranja translúcido com `color-mix` |
 | **Iconografia** | Lucide React (exclusivo) |
-| **Animação** | Framer Motion + GSAP + transições Tailwind |
+| **Animação** | Framer Motion + transições Tailwind |
 | **Containers** | `max-w-7xl` com padding responsivo |
 | **Breakpoint principal** | `md` (768px) decide desktop ↔ mobile |
-| **Tema** | Light (dark preparado via next-themes) |
+| **Tema** | Light |
 
 ---
 
-> 📌 **Página de referência viva:** acesse `/style-guide` na aplicação para ver todos os componentes renderizados (`frontend/src/pages/StyleGuide.tsx`).
+> Os componentes podem ser consultados em `frontend/src/components/ui/`.
